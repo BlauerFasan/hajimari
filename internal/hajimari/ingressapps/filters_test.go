@@ -7,7 +7,7 @@ import (
 	"github.com/toboshii/hajimari/internal/config"
 	networkingv1 "k8s.io/api/networking/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-	"k8s.io/client-go/kubernetes/fake"
+	"k8s.io/apimachinery/pkg/runtime"
 )
 
 const testNamespace = "default"
@@ -28,23 +28,14 @@ func newIngress(name string, annotations map[string]string) *networkingv1.Ingres
 func appNames(t *testing.T, appConfig config.Config, ingresses ...*networkingv1.Ingress) []string {
 	t.Helper()
 
-	client := fake.NewSimpleClientset()
+	objects := make([]runtime.Object, 0, len(ingresses))
 	for _, ingress := range ingresses {
-		if err := client.Tracker().Add(ingress); err != nil {
-			t.Fatalf("add ingress %q to fake client: %v", ingress.Name, err)
-		}
-	}
-
-	groups, err := NewList(client, appConfig).Populate(testNamespace).Get()
-	if err != nil {
-		t.Fatalf("list apps: %v", err)
+		objects = append(objects, ingress)
 	}
 
 	var names []string
-	for _, group := range groups {
-		for _, app := range group.Apps {
-			names = append(names, app.Name)
-		}
+	for _, app := range listApps(t, appConfig, objects...) {
+		names = append(names, app.Name)
 	}
 	return names
 }
