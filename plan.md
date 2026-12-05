@@ -1,308 +1,308 @@
-# Plan: Etappe 1, Apps aus der Gateway API (HTTPRoute)
+# Plan: Stage 1, apps from the Gateway API (HTTPRoute)
 
-Testliste für den Ablauf «go» (`agent-docs/workflow.md`). Bei «go» den **ersten nicht abgehakten Test** im ersten offenen Block umsetzen, nur diesen, dann stoppen. Der Mensch committet. Ist ein Block durch einen Schritt des Menschen blockiert (markiert mit 👤), geht «go» zum nächsten Block weiter. Aufbau und Pflege: `agent-docs/plans-and-adrs.md`.
+Test list for the "go" loop (`agent-docs/workflow.md`). On "go", implement the **first unchecked test** in the first open block, only this one, then stop. The human commits. If a block is blocked by a step of the human (marked with 👤), "go" moves on to the next block. Structure and upkeep: `agent-docs/plans-and-adrs.md`.
 
-Quellen: `AGENTS.md` («Ziel», «Stand», «Fachliche Kernregeln»), ADR 0002, ADR 0003 (Entwurf), `README.md`, `config.yaml.example`, [HTTPRoute v1](https://gateway-api.sigs.k8s.io/reference/api-types/httproute/), Wunsch im Original: [toboshii/hajimari#163](https://github.com/toboshii/hajimari/issues/163).
+Sources: `AGENTS.md` ("Goal", "Status", "Core domain rules"), ADR 0002, ADR 0003, `README.md`, `config.yaml.example`, [HTTPRoute v1](https://gateway-api.sigs.k8s.io/reference/api-types/httproute/), request in the original: [toboshii/hajimari#163](https://github.com/toboshii/hajimari/issues/163).
 
-**Ziel der Etappe:** Hajimari findet Apps auch über HTTPRoutes der Gateway API (bei uns Envoy Gateway), mit denselben Annotationen `hajimari.io/*` wie bei Ingresses, und läuft damit wieder im eigenen Cluster (`home-ops`). Heute liegt Hajimari dort im Archiv, weil die Apps nach dem Wechsel von Traefik-Ingress auf Envoy Gateway nur noch HTTPRoutes haben (25 mit Annotationen, ein Ingress).
+**Goal of the stage:** Hajimari also discovers apps through Gateway API HTTPRoutes (Envoy Gateway in our case), with the same `hajimari.io/*` annotations as for Ingresses, and thereby runs in our own cluster again (`home-ops`). Today Hajimari is archived there, because after the move from Traefik Ingress to Envoy Gateway the apps only have HTTPRoutes (25 with annotations, one Ingress).
 
-**Grenze der Etappe:** Nur `HTTPRoute` aus `gateway.networking.k8s.io/v1`. Kein GRPCRoute, TLSRoute oder TCPRoute, kein Update der Kubernetes-Bibliotheken, keine neuen Funktionen in der Oberfläche.
+**Scope of the stage:** only `HTTPRoute` from `gateway.networking.k8s.io/v1`. No GRPCRoute, TLSRoute or TCPRoute, no update of the Kubernetes libraries, no new features in the user interface.
 
-**Entscheide der Etappe:**
+**Decisions of the stage:**
 
-- **C** (2026-12-05): Ohne `hajimari.io/url` kommt das Schema (`https://` oder `http://`) aus dem Listener des Gateways, auf den der `parentRef` zeigt (`sectionName`). Hajimari liest dafür Gateways (`get`, `list`). Ist der Gateway nicht lesbar, gilt `https://`, mit Warnung im Log.
-- **D** (2026-12-05): HTTPRoutes werden automatisch gesucht, wenn die CRD im Cluster existiert. Keine neue Einstellung. Fehlt die CRD, wird das ohne Fehler übersprungen. Für bestehende Installationen mit `defaultEnable: true` erscheinen nach dem Update alle HTTPRoutes ohne `hajimari.io/enable: "false"`, das steht im Changelog.
-- **E** (2026-12-05): HTTPRoutes und Gateways werden über den dynamischen Client gelesen, wie heute die CRD-Apps, mit eigenen kleinen Typen. Keine neue Abhängigkeit, kein Update von client-go in dieser Etappe.
-- **F** (2026-12-05): Die Etappe endet erst mit Hajimari im Einsatz in `home-ops`: eigenes Image in eigener Registry, Chart mit erweitertem RBAC, Hajimari aus `archive/` zurück.
+- **C** (2026-12-05): without `hajimari.io/url` the scheme (`https://` or `http://`) comes from the listener of the Gateway the `parentRef` points to (`sectionName`). For this Hajimari reads Gateways (`get`, `list`). If the Gateway cannot be read, `https://` applies, with a warning in the log.
+- **D** (2026-12-05): HTTPRoutes are discovered automatically when the CRD exists in the cluster. No new setting. If the CRD is missing, it is skipped without an error. For existing installations with `defaultEnable: true` all HTTPRoutes without `hajimari.io/enable: "false"` appear after the update, this goes into the changelog.
+- **E** (2026-12-05): HTTPRoutes and Gateways are read through the dynamic client, like the CRD apps today, with small types of our own. No new dependency, no update of client-go in this stage.
+- **F** (2026-12-05): the stage only ends with Hajimari running in `home-ops`: our own image in our own registry, chart with extended RBAC, Hajimari back from `archive/`.
 
-## Übersicht
+## Overview
 
-| # | Block | Bezug | Stand |
+| # | Block | Reference | State |
 | --- | --- | --- | --- |
-| 1 | Bekannte Befunde beheben (`go vet`, `svelte-check`) | AGENTS.md «Stand» | offen |
-| 2 | Prüfbefehl `make check` | AGENTS.md «Definition of Done» | offen |
-| 3 | Helm-Chart wieder baubar und veröffentlichbar | AGENTS.md «Stand» | offen, Entscheid A gefallen |
-| 4 | Charakterisierungstests Backend | ADR 0002 | offen |
-| 5 | Fehler beheben vor der Erweiterung | ADR 0003, Review 2026-12-05 | offen |
-| 6 | Filter, Replica-Status und Gruppen unabhängig vom Ingress (Tidy First) | Vorbereitung für 7 | offen |
-| 7 | HTTPRoutes als Apps | Ziel, Entscheide C, D, E, G, H | offen |
-| 8 | Chart: RBAC für HTTPRoutes und Gateways | Ziel, ADR 0003 | offen |
-| 9 | CI für Pull Requests | ADR 0001 | offen |
-| 10 | Eigener Namespace (Modul, Image, Chart) | ADR 0002, Entscheid F | offen, Entscheid I gefallen |
-| 11 | Einsatz in `home-ops` | Entscheid F | 👤 nach 10, Änderung im Repo `home-ops` |
+| 1 | Fix known findings (`go vet`, `svelte-check`) | AGENTS.md "Status" | open |
+| 2 | Check command `make check` | AGENTS.md "Definition of Done" | open |
+| 3 | Helm chart buildable and publishable again | AGENTS.md "Status" | open, decision A made |
+| 4 | Characterization tests backend | ADR 0002 | open |
+| 5 | Fix bugs before the extension | ADR 0003, review 2026-12-05 | open |
+| 6 | Filters, replica status and groups independent of Ingress (Tidy First) | Preparation for 7 | open |
+| 7 | HTTPRoutes as apps | Goal, decisions C, D, E, G, H | open |
+| 8 | Chart: RBAC for HTTPRoutes and Gateways | Goal, ADR 0003 | open |
+| 9 | CI for pull requests | ADR 0001 | open |
+| 10 | Own namespace (module, image, chart) | ADR 0002, decision F | open, decision I made |
+| 11 | Deployment in `home-ops` | Decision F | 👤 after 10, change in the repo `home-ops` |
 
-**Reihenfolge:** 1 und 2 zuerst, damit jeder weitere Schritt mit `make check` geprüft werden kann. 4 hält das heutige Verhalten fest, 5 korrigiert gezielt einzelne Fehler (jeweils Test zuerst), 6 baut ohne Verhaltensänderung um, 7 ergänzt HTTPRoutes. 9 und 10 können parallel laufen (Remote seit 2026-12-05, Entscheid I). 11 zuletzt.
+**Order:** 1 and 2 first, so every further step can be checked with `make check`. 4 captures today's behavior, 5 fixes individual bugs in a targeted way (test first each time), 6 restructures without behavior change, 7 adds HTTPRoutes. 9 and 10 can run in parallel (remote since 2026-12-05, decision I). 11 last.
 
-## Block 1: Bekannte Befunde beheben
+## Block 1: Fix known findings
 
-**Ziel:** `go vet`, `go test` und `svelte-check` laufen ohne Befund, damit ein neuer Befund sofort auffällt.
+**Goal:** `go vet`, `go test` and `svelte-check` run without findings, so a new finding stands out immediately.
 
-**Grenze:** Keine Verhaltensänderung, keine Updates von Abhängigkeiten. Nur die gemeldeten Stellen. Commits als `fix:` (Log-Aufruf) und `refactor:` oder `fix:` (Typen im Frontend), getrennt.
-
-### Tests
-
-- [ ] `go vet ./...` ohne Befund: Die Meldung beim Dekodieren einer `Application` in `internal/hajimari/crdapps/apps.go:72` nennt Namespace und Name mit `Errorf`
-- [ ] `go test ./...` endet mit 0 (noch ohne eigene Tests)
-- [ ] `npm run check --prefix frontend/` ohne Fehler (heute 16). Die API-Typen stehen dafür an einer Stelle, nicht in jeder Komponente
-- [ ] Gegenprobe Frontend: `npm run build` erfolgreich, und im Browser zeigen Apps, Lesezeichen, Suche und das Speichern einer eigenen Startseite dasselbe wie vorher (mit `MEMORY=true`, Durchlauf beschreiben)
-
-## Block 2: Prüfbefehl `make check`
-
-**Ziel:** Ein Befehl prüft alles, was lokal ohne Cluster prüfbar ist, und endet mit Fehlercode bei jedem Befund.
-
-**Grenze:** Kein Lint des Charts (Block 3), keine CI (Block 9).
-
-**Entscheide:**
-
-- **B** (2026-12-05): `golangci-lint` und `govulncheck` gehören zu `make check`. Aufruf über `go run <modul>@<version>` mit fester Version im `Makefile`, damit keine lokale Installation nötig ist.
+**Scope:** no behavior change, no dependency updates. Only the reported places. Commits as `fix:` (log call) and `refactor:` or `fix:` (types in the frontend), separately.
 
 ### Tests
 
-- [ ] `make check` baut das Frontend und führt `gofmt -l -s`, `go vet ./...`, `go test -cover ./...` und `npm run check` aus. Auf dem Stand nach Block 1 endet es mit 0
-- [ ] `make check` führt zusätzlich `golangci-lint` und `govulncheck` aus, beide mit fester Version im `Makefile` (Entscheid B). Bestehende Befunde dieser beiden Werkzeuge werden vorher gemeldet und vom Menschen eingeordnet, nicht stillschweigend behoben oder abgeschaltet
-- [ ] Gegenprobe: Eine falsch formatierte Go-Datei lässt `make check` mit Fehlercode enden, und die Ausgabe nennt die Datei
-- [ ] Gegenprobe: Ein fehlschlagender Go-Test lässt `make check` mit Fehlercode enden
-- [ ] Gegenprobe: Ein Typfehler in einer Svelte-Komponente lässt `make check` mit Fehlercode enden
-- [ ] `AGENTS.md` («Stand», «Definition of Done») nennt `make check` statt der Befehlsfolge, die bekannten Befunde sind gestrichen
+- [ ] `go vet ./...` without findings: the message when decoding an `Application` in `internal/hajimari/crdapps/apps.go:72` names namespace and name with `Errorf`
+- [ ] `go test ./...` exits with 0 (still without tests of our own)
+- [ ] `npm run check --prefix frontend/` without errors (16 today). For this the API types live in one place, not in every component
+- [ ] Counter-check frontend: `npm run build` succeeds, and in the browser apps, bookmarks, search and saving a start page of your own show the same as before (with `MEMORY=true`, describe the run)
 
-## Block 3: Helm-Chart wieder baubar
+## Block 2: Check command `make check`
 
-**Ziel:** `helm lint` und `helm template` laufen wieder, damit Änderungen am Chart prüfbar sind.
+**Goal:** one command checks everything that can be checked locally without a cluster, and exits with an error code on any finding.
 
-**Grenze:** Keine neuen Funktionen im Chart, gerenderte Manifeste bleiben inhaltlich gleich.
+**Scope:** no chart lint (block 3), no CI (block 9).
 
-**Entscheide:**
+**Decisions:**
 
-- **A** (2026-12-05): Die Library `common` 0.2.2 kommt neu von `https://bjw-s-labs.github.io/helm-charts`, nur die Adresse in `Chart.yaml` ändert sich. Grundlage, Prüfung vom 2026-12-05:
-  - `https://bjw-s.github.io/helm-charts` liefert 404. GitHub leitet `bjw-s/helm-charts` dauerhaft (301) auf `bjw-s-labs/helm-charts` um: Das Repo wurde umbenannt.
-  - `https://bjw-s-labs.github.io/helm-charts` führt `common` in 74 Versionen, darunter 0.2.2 (`library/common-0.2.2.tgz`, SHA-256 `f6291e195750b25c0d49ca611c9b61835bf683d61d3419e3a3cbc149dd5f11c0`). Das Paket nennt denselben Maintainer (`bjw-s`).
-  - Über OCI (`ghcr.io/bjw-s/helm/common`, `ghcr.io/bjw-s-labs/helm/common`) kam anonym nur 403 zurück, nicht weiter verfolgt.
-  - Probe mit geänderter `repository`-Zeile in einer Kopie: `helm dependency build`, `helm lint` (0 Fehler) und `helm template` laufen, die ClusterRole bleibt bei `get` und `list`.
-  - Ein Wechsel auf eine neuere Major-Version (heute 5.x) ändert die Values und ist ein eigener Punkt unter «Später».
+- **B** (2026-12-05): `golangci-lint` and `govulncheck` are part of `make check`. Invoked through `go run <module>@<version>` with a fixed version in the `Makefile`, so no local installation is needed.
 
 ### Tests
 
-- [ ] `helm dependency build charts/hajimari` lädt `common` 0.2.2 aus der Quelle nach Entscheid A, die Prüfsumme stimmt mit der in Entscheid A überein
-- [ ] `helm lint charts/hajimari` ohne Fehler
-- [ ] `helm template` mit `charts/hajimari/ci/ct-values.yaml` erzeugt Deployment, Service, ServiceAccount, Ingress, PersistentVolumeClaim, ConfigMap, die CRD `applications.hajimari.io`, ClusterRoleBinding und eine ClusterRole nur mit `get` und `list`
-- [ ] Chart-Version erhöht (2.0.2 → 2.0.3), `charts/hajimari/README.md` aus `README.md.gotmpl` neu erzeugt: Die Tabelle der Abhängigkeiten nennt `https://bjw-s-labs.github.io/helm-charts`, nicht mehr die alte Adresse
-- [ ] `make chart-check` führt die Schritte aus und endet bei einem Fehler mit Fehlercode
+- [ ] `make check` builds the frontend and runs `gofmt -l -s`, `go vet ./...`, `go test -cover ./...` and `npm run check`. On the state after block 1 it exits with 0
+- [ ] `make check` additionally runs `golangci-lint` and `govulncheck`, both with a fixed version in the `Makefile` (decision B). Existing findings of these two tools are reported beforehand and classified by the human, not silently fixed or switched off
+- [ ] Counter-check: a badly formatted Go file makes `make check` exit with an error code, and the output names the file
+- [ ] Counter-check: a failing Go test makes `make check` exit with an error code
+- [ ] Counter-check: a type error in a Svelte component makes `make check` exit with an error code
+- [ ] `AGENTS.md` ("Status", "Definition of Done") names `make check` instead of the command sequence, the known findings are removed
 
-## Block 4: Charakterisierungstests Backend
+## Block 3: Helm chart buildable again
 
-**Ziel:** Das heutige Verhalten der App-Erkennung, der Konfiguration und der Startseiten ist mit Tests festgehalten, bevor etwas daran geändert wird (ADR 0002).
+**Goal:** `helm lint` and `helm template` work again, so chart changes can be checked.
 
-**Grenze:** Tests halten fest, was heute passiert, auch wo es fragwürdig ist. Kein Produktionscode ändert sich, ausser kleinen `refactor:`-Schritten, die Testbarkeit herstellen (zum Beispiel eine Funktion exportieren). Fehler, die dabei auffallen, kommen unter «Später». Tests nach `agent-docs/testing-principles.md`, Kubernetes nur mit Fake-Clients.
+**Scope:** no new features in the chart, the rendered manifests stay the same in content.
 
-### Tests
+**Decisions:**
 
-Filter (`internal/hajimari/ingressapps/filters.go`):
-
-- [ ] `defaultEnable: false`, Ingress ohne `hajimari.io/enable`: nicht angezeigt
-- [ ] `defaultEnable: false`, `hajimari.io/enable: "true"`: angezeigt
-- [ ] Gegenprobe: `defaultEnable: false`, `hajimari.io/enable: "True"`: nicht angezeigt (heute nur genau `"true"`)
-- [ ] `defaultEnable: true`, Ingress ohne Annotation: angezeigt. Mit `hajimari.io/enable: "false"`: nicht angezeigt
-- [ ] `instanceName: a`, `hajimari.io/instance: "a,b"`: angezeigt. `"b"`: nicht angezeigt. Ohne Annotation: nicht angezeigt
-- [ ] Gegenprobe: `instanceName: a`, `hajimari.io/instance: "ab"`: nicht angezeigt (ganzer Eintrag, kein Teilstring)
-
-Ingress zu App (`internal/kube/wrappers/ingress.go`):
-
-- [ ] `hajimari.io/url: "https://x.example/pfad"`: URL ist genau diese
-- [ ] `hajimari.io/url` ungültig (`"kein url"`): URL ist leer
-- [ ] TLS-Host `a.example`, Rule-Pfad `/app/`: URL ist `https://a.example/app`
-- [ ] Ohne TLS, Rule-Host `b.example`, ohne Pfad: URL ist `http://b.example`
-- [ ] Ohne Rules und ohne `hajimari.io/url`: URL ist leer
-- [ ] Name: `hajimari.io/appName` vor Ingress-Name. Gruppe: `hajimari.io/group` vor Namespace
-- [ ] `hajimari.io/statusCheckEnabled`: ohne Annotation `true`, `"false"` ergibt `false`, unlesbarer Wert ergibt `false`. `hajimari.io/targetBlank`: ohne Annotation `false`
-
-Namespaces (`internal/kube/util/namespaces.go`, Fake-Client):
-
-- [ ] `namespaceSelector.any: true`: Ergebnis ist genau «alle Namespaces» (leerer Name)
-- [ ] `matchNames` mit Doppeltem (`[a, b, a]`): Ergebnis `[a, b]`
-- [ ] `labelSelector` mit `team: x` und zusätzlich `matchNames: [c]`: Ergebnis sind die Namespaces mit dem Label und `c`, ohne Doppeltes. Gegenprobe: Namespace ohne Label fehlt
-
-Konfiguration (`internal/config`):
-
-- [ ] Ohne Konfigurationsdatei nach `SetDefaults`: `Title` ist `Hajimari`, `DefaultSearchProvider` ist `Google`, es gibt 6 Suchanbieter, `ShowAppStatus` ist `true`, `DefaultEnable` ist `false`
-- [ ] `config.yaml.example` lässt sich lesen: `namespaceSelector.matchNames` ist `[default, downloads, media]`, `defaultEnable` ist `true`
-
-Startseiten (`internal/stores/memory.go`, `internal/handlers/startpage.go` mit `httptest` und Memory-Store):
-
-- [ ] Neue Startseite anlegen: Antwort 201, die ID hat 21 Zeichen, danach liefert `GET /startpage/<id>` sie mit denselben Lesezeichen zurück
-- [ ] `GET /startpage/<unbekannt>`: 404
-- [ ] `PUT /startpage/<id>` ändert den Namen, ein folgendes `GET` liefert den neuen Namen
-- [ ] `DELETE /startpage/<id>`, danach `GET`: 404
-- [ ] `GET /startpage/` ohne ID: Werte aus der Konfiguration und die globalen Lesezeichen
-- [ ] Datei-Store mit Datenverzeichnis als Parameter (vorher `refactor:`, Standard bleibt `/data`): Eine Startseite im heutigen YAML-Format (Beispieldatei unter `internal/stores/testdata/`, erzeugt mit dem heutigen Code) wird gelesen und unverändert zurückgeschrieben
-
-Replica-Status (`internal/kube/util/replicastatusgetter.go`, `ingressapps`):
-
-- [ ] Ingress mit Service aus drei Endpunkten, zwei bereit: `replicas.total` 3, `replicas.available` 2, `replicas.pctReady` heute **100**, weil der Anteil vor `* 100` gerundet wird. Festhalten, Korrektur in Block 5
-- [ ] Ingress mit `hajimari.io/statusCheckEnabled: "false"`: App ohne Status
-
-Ausfall einer Quelle (`internal/services/app.go`, Fakes für alle Quellen, nötige `refactor:`-Schritte für Konstruktor-Abhängigkeiten zuerst):
-
-- [ ] Lesen der Ingresses scheitert: heute liefert `/apps` **keine** Kubernetes-Apps, auch keine `Application`s. Festhalten, Korrektur in Block 5
-- [ ] Fehler beim `List` des dynamischen Fake-Clients für `Application`: heute Absturz, weil `internal/kube/lists/crdapps` nach dem Fehler auf `apps.Items` einer `nil`-Liste zugreift. Festhalten (Test erwartet den Absturz und verweist auf Block 5), Korrektur in Block 5
-
-## Block 5: Fehler beheben vor der Erweiterung
-
-**Ziel:** Die Fehler, die HTTPRoutes im eigenen Cluster sonst sofort treffen würden, sind behoben, jeder mit einem Test, der vorher fehlschlägt.
-
-**Grenze:** Jede Zeile ist ein eigener Commit `fix:` mit Eintrag im Changelog. Kein Umbau ausser dem, was der Test braucht (`refactor:` vorher, getrennt).
+- **A** (2026-12-05): the library `common` 0.2.2 now comes from `https://bjw-s-labs.github.io/helm-charts`, only the address in `Chart.yaml` changes. Basis, checked on 2026-12-05:
+  - `https://bjw-s.github.io/helm-charts` returns 404. GitHub permanently redirects (301) `bjw-s/helm-charts` to `bjw-s-labs/helm-charts`: the repo was renamed.
+  - `https://bjw-s-labs.github.io/helm-charts` lists `common` in 74 versions, including 0.2.2 (`library/common-0.2.2.tgz`, SHA-256 `f6291e195750b25c0d49ca611c9b61835bf683d61d3419e3a3cbc149dd5f11c0`). The package names the same maintainer (`bjw-s`).
+  - Through OCI (`ghcr.io/bjw-s/helm/common`, `ghcr.io/bjw-s-labs/helm/common`) only 403 came back anonymously, not pursued further.
+  - Trial with a changed `repository` line in a copy: `helm dependency build`, `helm lint` (0 errors) and `helm template` work, the ClusterRole stays at `get` and `list`.
+  - A move to a newer major version (5.x today) changes the values and is a separate item under "Later".
 
 ### Tests
 
-- [ ] Jede Quelle fällt einzeln aus (Ingress, `Application`), ausgelöst **am Fake-Client** beim `List` (Reactor), nicht durch eine simulierte Quelle im App-Service: `/apps` liefert die Apps der anderen Quelle und die Custom Apps, ohne Absturz, der Fehler steht mit Quelle und Namespace im Log (ADR 0003, Punkt 6). Die Charakterisierungstests aus Block 4 werden dabei bewusst angepasst, mit Verweis auf diese Zeile
-- [ ] Dasselbe mit gesetztem `instanceName`: Der Fehler aus dem `List` geht nicht verloren, weil der Instanz-Filter ihn überschreibt (heute in `ingressapps.Populate` und `crdapps.Populate`)
-- [ ] Status bei drei Endpunkten, zwei bereit: `replicas.pctReady` ist **67**. Bei null Endpunkten: 0, ohne Division durch null
-- [ ] Gleichzeitiges Lesen und Aktualisieren des App-Caches: Test mit mehreren lesenden Goroutinen während einer Aktualisierung läuft mit `go test -race` ohne Befund
-- [ ] Vorhandene, aber ungültige `startpageID` (`..`, `%2e%2e%2fx`, 200 Zeichen, Sonderzeichen): 404, der Store wird nicht aufgerufen (Fake-Store zählt Aufrufe). Gültige nanoid-IDs (21 Zeichen aus `A-Za-z0-9_-`) funktionieren wie vorher, auch die Beispiel-IDs aus `memory.go`
-- [ ] Gegenprobe: `GET /startpage/` ohne ID liefert weiterhin 200 mit der Standardseite (eigene Route, Test aus Block 4 bleibt grün). Die leere ID wird direkt an der Prüffunktion getestet: abgelehnt
-- [ ] Start ohne lesbare Kubernetes-Konfiguration (kein Cluster, `KUBECONFIG` zeigt ins Leere): Der Server startet und liefert Startseite und Custom Apps, die Kubernetes-Apps bleiben leer, eine Fehlermeldung erklärt warum. Heute: Absturz mit `nil pointer dereference`
-- [ ] `AGENTS.md` («Lokal entwickeln», «Stand») und `project-checks.md` («Typische Ursachen») beschreiben das neue Verhalten
+- [ ] `helm dependency build charts/hajimari` loads `common` 0.2.2 from the source per decision A, the checksum matches the one in decision A
+- [ ] `helm lint charts/hajimari` without errors
+- [ ] `helm template` with `charts/hajimari/ci/ct-values.yaml` produces Deployment, Service, ServiceAccount, Ingress, PersistentVolumeClaim, ConfigMap, the CRD `applications.hajimari.io`, ClusterRoleBinding and a ClusterRole with only `get` and `list`
+- [ ] Chart version bumped (2.0.2 → 2.0.3), `charts/hajimari/README.md` regenerated from `README.md.gotmpl`: the dependency table names `https://bjw-s-labs.github.io/helm-charts`, no longer the old address
+- [ ] `make chart-check` runs the steps and exits with an error code on failure
 
-## Block 6: Filter, Replica-Status und Gruppen unabhängig vom Ingress
+## Block 4: Characterization tests backend
 
-**Ziel:** Die Teile, die HTTPRoutes mit Ingresses teilen, hängen nicht mehr am Typ `Ingress`, damit Block 7 sie wiederverwendet statt kopiert.
+**Goal:** today's behavior of app discovery, configuration and start pages is captured in tests before anything about it is changed (ADR 0002).
 
-**Grenze:** Nur `refactor:`, keine Verhaltensänderung. Die Tests aus Block 4 (mit den Anpassungen aus Block 5) bleiben unverändert grün, das ist der Beleg.
+**Scope:** tests capture what happens today, even where it is questionable. No production code changes, except small `refactor:` steps that make it testable (for example exporting a function). Bugs noticed along the way go under "Later". Tests per `agent-docs/testing-principles.md`, Kubernetes only with fake clients.
 
 ### Tests
 
-- [ ] Die Filter `enable` und `instance` arbeiten auf den Annotationen (`map[string]string`) und der Konfiguration statt auf `v1.Ingress`. Die Filtertests aus Block 4 laufen unverändert
-- [ ] Der Replica-Status nimmt Namespace und Service-Namen statt eines Ingress. Test mit Fake-Client: Service `web` mit drei Endpunkten, zwei davon bereit, ergibt gesamt 3 und verfügbar 2
-- [ ] Gegenprobe Replica-Status: Service ohne EndpointSlice ergibt 0 und 0, ohne Absturz
-- [ ] Das Einsortieren einer App in ihre Gruppe ist eine gemeinsame Funktion statt je einer Kopie in `ingressapps` und `crdapps` (Regel der Zwei). Test: zwei Apps derselben Gruppe und eine einer anderen ergeben zwei Gruppen in der Reihenfolge ihres ersten Auftretens
+Filters (`internal/hajimari/ingressapps/filters.go`):
 
-## Block 7: HTTPRoutes als Apps
+- [ ] `defaultEnable: false`, Ingress without `hajimari.io/enable`: not shown
+- [ ] `defaultEnable: false`, `hajimari.io/enable: "true"`: shown
+- [ ] Counter-check: `defaultEnable: false`, `hajimari.io/enable: "True"`: not shown (today only exactly `"true"`)
+- [ ] `defaultEnable: true`, Ingress without annotation: shown. With `hajimari.io/enable: "false"`: not shown
+- [ ] `instanceName: a`, `hajimari.io/instance: "a,b"`: shown. `"b"`: not shown. Without annotation: not shown
+- [ ] Counter-check: `instanceName: a`, `hajimari.io/instance: "ab"`: not shown (whole entry, no substring)
 
-**Ziel:** Jede HTTPRoute in den gewählten Namespaces erscheint nach denselben Regeln wie ein Ingress als App, mit URL, Name, Gruppe, Icon, Info und Status.
+Ingress to app (`internal/kube/wrappers/ingress.go`):
 
-**Grenze:** Nur `gateway.networking.k8s.io/v1`, Kind `HTTPRoute`. Gelesen über den dynamischen Client (Entscheid E). Keine Oberfläche, keine neue Einstellung (Entscheid D).
+- [ ] `hajimari.io/url: "https://x.example/path"`: the URL is exactly this
+- [ ] `hajimari.io/url` invalid (`"not a url"`): the URL is empty
+- [ ] TLS host `a.example`, rule path `/app/`: the URL is `https://a.example/app`
+- [ ] Without TLS, rule host `b.example`, without path: the URL is `http://b.example`
+- [ ] Without rules and without `hajimari.io/url`: the URL is empty
+- [ ] Name: `hajimari.io/appName` before the Ingress name. Group: `hajimari.io/group` before the namespace
+- [ ] `hajimari.io/statusCheckEnabled`: without annotation `true`, `"false"` gives `false`, an unreadable value gives `false`. `hajimari.io/targetBlank`: without annotation `false`
 
-**Entscheide:**
+Namespaces (`internal/kube/util/namespaces.go`, fake client):
 
-- **H** (2026-12-05, präzisiert am selben Tag nach Review): Hat der `parentRef` **keinen** `sectionName`, zählen nur die Listener, deren Hostname zu **dem Hostnamen passt, der in die URL kommt** (der erste der Route, gleich, Wildcard oder Listener ohne Hostname), wie bei der Zuordnung durch die Gateway API selbst. Ist einer davon `HTTPS`, gilt `https://`, sonst `http://`. Passt keiner: `https://` mit Warnung, wie bei einem nicht lesbaren Gateway (Entscheid C).
-- **G** (2026-12-05): Gruppen gleichen Namens aus verschiedenen Quellen (Ingress, HTTPRoute, CRD `Application`) werden zu einer Gruppe zusammengeführt. Heute erscheinen sie getrennt, weil die Listen in `internal/services/app.go` nur aneinandergehängt werden. Das ändert das Verhalten auch für Ingress und `Application` mit derselben Gruppe, eigener Commit `fix:`, Eintrag im Changelog.
+- [ ] `namespaceSelector.any: true`: the result is exactly "all namespaces" (empty name)
+- [ ] `matchNames` with a duplicate (`[a, b, a]`): result `[a, b]`
+- [ ] `labelSelector` with `team: x` and additionally `matchNames: [c]`: the result is the namespaces with the label plus `c`, without duplicates. Counter-check: a namespace without the label is missing
 
-### Tests
+Configuration (`internal/config`):
 
-Alle mit Fake-Clients (dynamisch für HTTPRoute und Gateway, typisiert für EndpointSlices). Beispielroute nach dem Muster in `home-ops`: Hostname `angou.example`, `parentRef` auf Gateway `envoy-external` im Namespace `network` mit `sectionName: https`, Regel mit `PathPrefix /`, `backendRef` auf Service `vaultwarden`.
+- [ ] Without a configuration file after `SetDefaults`: `Title` is `Hajimari`, `DefaultSearchProvider` is `Google`, there are 6 search providers, `ShowAppStatus` is `true`, `DefaultEnable` is `false`
+- [ ] `config.yaml.example` can be read: `namespaceSelector.matchNames` is `[default, downloads, media]`, `defaultEnable` is `true`
 
-Erkennung:
+Start pages (`internal/stores/memory.go`, `internal/handlers/startpage.go` with `httptest` and the memory store):
 
-- [ ] `defaultEnable: false`, Beispielroute mit `hajimari.io/enable: "true"`: erscheint als App
-- [ ] Gleiche Filterregeln wie beim Ingress: `defaultEnable: true` ohne Annotation erscheint, `hajimari.io/enable: "false"` erscheint nicht, `instanceName` mit `hajimari.io/instance` wie in Block 4
-- [ ] Route in einem Namespace ausserhalb von `namespaceSelector`: erscheint nicht
-- [ ] Die HTTPRoute-CRD fehlt im Cluster (Liste liefert «not found»): Ingress-Apps und `Application`-Apps erscheinen unverändert, kein Fehler im Log (Entscheid D)
-- [ ] Gegenprobe: Ein anderer Fehler beim Lesen der HTTPRoutes (zum Beispiel «forbidden») wird mit Namespace geloggt, Ingress- und `Application`-Apps erscheinen trotzdem
-- [ ] Jede der drei Quellen (Ingress, HTTPRoute, `Application`) fällt einzeln am Fake-Client aus, mit und ohne `instanceName`: `/apps` zeigt die Apps der beiden anderen, kein Absturz
+- [ ] Create a new start page: response 201, the ID has 21 characters, afterwards `GET /startpage/<id>` returns it with the same bookmarks
+- [ ] `GET /startpage/<unknown>`: 404
+- [ ] `PUT /startpage/<id>` changes the name, a following `GET` returns the new name
+- [ ] `DELETE /startpage/<id>`, then `GET`: 404
+- [ ] `GET /startpage/` without ID: values from the configuration and the global bookmarks
+- [ ] File store with the data directory as a parameter (`refactor:` before, the default stays `/data`): a start page in today's YAML format (sample file under `internal/stores/testdata/`, created with today's code) is read and written back unchanged
 
-URL (Entscheid C):
+Replica status (`internal/kube/util/replicastatusgetter.go`, `ingressapps`):
 
-- [ ] Beispielroute, Listener `https` mit Protokoll `HTTPS`: URL `https://angou.example`
-- [ ] Listener mit Protokoll `HTTP`: URL beginnt mit `http://`
-- [ ] Erster Pfad `PathPrefix /app/`: URL `https://angou.example/app`. Regel ohne `matches`: URL ohne Pfad
-- [ ] `parentRef` ohne `namespace`: Gateway im Namespace der Route
-- [ ] `parentRef` mit `sectionName`, der im Gateway nicht existiert: `https://` mit Warnung (Entscheid C)
-- [ ] Gemischtes Gateway ohne `sectionName` im `parentRef`: Listener `HTTP` für `a.example`, Listener `HTTPS` für `b.example`. Route mit Hostname `a.example`: `http://a.example`. Route mit Hostname `b.example`: `https://b.example` (Entscheid H)
-- [ ] Ohne `sectionName`, zwei passende Listener (`HTTP` und `HTTPS` für denselben Host, typisch Port 80 und 443): `https://` (Entscheid H)
-- [ ] Ohne `sectionName`, kein Listener passt zum Hostnamen der Route: `https://` mit Warnung (Entscheid H)
-- [ ] Eine Route mit `hostnames: [a.example, b.example]`, gemischtes Gateway ohne `sectionName` (`HTTP` nur für `a.example`, `HTTPS` nur für `b.example`): URL `http://a.example`, nicht `https://a.example` (Listener und URL gehören zum selben Host)
-- [ ] Ohne `sectionName`, Listener mit Wildcard `*.example` und Protokoll `HTTPS`: Route mit `c.example` erhält `https://c.example`
-- [ ] Gateway nicht vorhanden oder nicht lesbar: URL mit `https://`, Warnung im Log mit Namespace und Name des Gateways
-- [ ] `hajimari.io/url` gesetzt: genau diese URL, ungültiger Wert ergibt eine leere URL (wie beim Ingress)
-- [ ] Ohne `hostnames`: Hostname des Listeners, wenn gesetzt und ohne Wildcard. Sonst und bei Wildcard-Hostnamen (`*.example`): URL leer
+- [ ] Ingress with a service of three endpoints, two ready: `replicas.total` 3, `replicas.available` 2, `replicas.pctReady` today **100**, because the ratio is rounded before `* 100`. Capture it, fix in block 5
+- [ ] Ingress with `hajimari.io/statusCheckEnabled: "false"`: app without status
 
-Anzeige und Status:
+Failure of a source (`internal/services/app.go`, fakes for all sources, necessary `refactor:` steps for constructor dependencies first):
 
-- [ ] Name aus `hajimari.io/appName`, sonst Name der Route. Gruppe aus `hajimari.io/group`, sonst Namespace. Icon, Info und `targetBlank` aus den Annotationen wie beim Ingress
-- [ ] Status: `backendRef` `vaultwarden` mit zwei Endpunkten, einer bereit: gesamt 2, verfügbar 1. Mit `hajimari.io/statusCheckEnabled: "false"`: ohne Status
-- [ ] `backendRef` in einen anderen Namespace oder auf etwas anderes als einen Service: zählt nicht für den Status, die App erscheint trotzdem
-- [ ] `GET /apps` mit einem Ingress und einer HTTPRoute in verschiedenen Gruppen: beide Apps in ihren Gruppen
-- [ ] Ingress, HTTPRoute und `Application` mit derselben Gruppe `home`: genau eine Gruppe `home` mit allen drei Apps, Reihenfolge Ingress, HTTPRoute, `Application` (Entscheid G)
-- [ ] Gegenprobe: Gruppen `home` und `Home` bleiben getrennt (Gross- und Kleinschreibung zählt, wie heute)
-- [ ] Durchlauf gegen einen echten Cluster mit Envoy Gateway (lokal mit `KUBECONFIG`, nur lesend): die annotierten Routen aus `home-ops` erscheinen mit korrekter URL, Ausgabe von `curl localhost:3000/apps` zeigen
+- [ ] Reading the Ingresses fails: today `/apps` returns **no** Kubernetes apps, not even `Application`s. Capture it, fix in block 5
+- [ ] Error on `List` of the dynamic fake client for `Application`: today a crash, because `internal/kube/lists/crdapps` accesses `apps.Items` of a `nil` list after the error. Capture it (the test expects the crash and refers to block 5), fix in block 5
 
-## Block 8: Chart: RBAC für HTTPRoutes und Gateways
+## Block 5: Fix bugs before the extension
 
-**Ziel:** Das Chart gibt Hajimari die Leserechte für die Gateway API, sonst nichts zusätzlich.
+**Goal:** the bugs that HTTPRoutes would otherwise hit immediately in our own cluster are fixed, each with a test that fails before.
 
-**Grenze:** Nur `get` und `list`. Kein `watch`, kein Schreiben (ADR 0003).
+**Scope:** every line is a commit `fix:` of its own with a changelog entry. No restructuring except what the test needs (`refactor:` before, separate).
 
 ### Tests
 
-- [ ] `helm template`: Die ClusterRole enthält zusätzlich `apiGroups: ["gateway.networking.k8s.io"]`, `resources: ["httproutes", "gateways"]`, `verbs: ["get", "list"]`. Alle anderen Regeln unverändert
-- [ ] Gegenprobe: Kein Verb ausser `get` und `list` in der ClusterRole
-- [ ] Chart-Version erhöht, `appVersion` passt zum Image, `README.md` aus `README.md.gotmpl` erzeugt
-- [ ] `make chart-check` grün
+- [ ] Each source fails individually (Ingress, `Application`), triggered **at the fake client** on `List` (reactor), not through a simulated source in the app service: `/apps` returns the apps of the other source and the custom apps, without a crash, the error is in the log with source and namespace (ADR 0003, point 6). The characterization tests from block 4 are deliberately adjusted for this, with a reference to this line
+- [ ] The same with `instanceName` set: the error from `List` is not lost because the instance filter overwrites it (today in `ingressapps.Populate` and `crdapps.Populate`)
+- [ ] Status with three endpoints, two ready: `replicas.pctReady` is **67**. With zero endpoints: 0, without division by zero
+- [ ] Concurrent reading and updating of the app cache: a test with several reading goroutines during an update runs with `go test -race` without findings
+- [ ] Present but invalid `startpageID` (`..`, `%2e%2e%2fx`, 200 characters, special characters): 404, the store is not called (the fake store counts calls). Valid nanoid IDs (21 characters from `A-Za-z0-9_-`) work as before, including the sample IDs from `memory.go`
+- [ ] Counter-check: `GET /startpage/` without ID still returns 200 with the default page (route of its own, test from block 4 stays green). The empty ID is tested directly on the check function: rejected
+- [ ] Startup without a readable Kubernetes configuration (no cluster, `KUBECONFIG` points nowhere): the server starts and serves the start page and custom apps, the Kubernetes apps stay empty, an error message explains why. Today: crash with `nil pointer dereference`
+- [ ] `AGENTS.md` ("Develop and check locally", "Status") and `project-checks.md` ("Typical causes") describe the new behavior
 
-## Block 9: CI für Pull Requests
+## Block 6: Filters, replica status and groups independent of Ingress
 
-Remote: `github.com/BlauerFasan/hajimari` (Entscheid I). Das Ruleset richtet der Mensch auf GitHub ein, der Agent prüft es nur.
+**Goal:** the parts that HTTPRoutes share with Ingresses no longer depend on the type `Ingress`, so block 7 reuses them instead of copying them.
 
-**Ziel:** Jeder Pull Request zeigt, ob `make check` grün ist, und `main` ist mit einem Ruleset geschützt.
-
-**Grenze:** Image-Build und Release bleiben, wie sie sind, bis Block 10.
-
-### Tests
-
-- [ ] Workflow für Pull Requests führt `make check` aus. Ein PR mit Formatierungsfehler wird rot, ein sauberer PR grün
-- [ ] Bei Änderungen in `charts/hajimari/**` läuft zusätzlich `make chart-check`
-- [ ] Actions mit fester Version oder Commit-SHA, `permissions:` minimal (`contents: read`)
-- [ ] Ruleset auf `main`: Pull Request und grüner Check verlangt, kein Force-Push
-
-## Block 10: Eigener Namespace
-
-**Entscheide:**
-
-- **I** (2026-12-05): Repo ist `github.com/BlauerFasan/hajimari` (früherer Fork), Modulpfad `github.com/BlauerFasan/hajimari`, Image `ghcr.io/blauerfasan/hajimari` (GHCR verlangt Kleinbuchstaben). `main` ist auf `b07024d` zurückgesetzt. Das Repo ist auf GitHub vom Fork-Netzwerk des Originals gelöst (kein Fork mehr). Der frühere Stand im Fork (Renovate-Updates, Umstieg auf SvelteKit 2, Vite 5, TypeScript 6, Node 25, neue Actions, bis `a9bcc0c`) wird nicht übernommen und bleibt auf dem Branch `archiv/fork-2026-04` als Vorlage für spätere Updates.
-
-**Ziel:** Nichts im Repo verweist mehr auf `toboshii`, ausser dem Hinweis auf das Original (ADR 0002).
-
-**Grenze:** API-Gruppe `hajimari.io` und Annotationen bleiben (ADR 0002).
+**Scope:** only `refactor:`, no behavior change. The tests from block 4 (with the adjustments from block 5) stay green unchanged, that is the evidence.
 
 ### Tests
 
-- [ ] `go.mod` und alle Imports mit neuem Modulpfad, `make check` grün
-- [ ] `grep -rn toboshii` findet nur noch den Hinweis auf das Original in `README.md` und `LICENSE`
-- [ ] `ci.yaml` und `release.yaml` pushen nach der neuen Registry, `Dockerfile` hat die neue `org.opencontainers.image.source`
-- [ ] `Chart.yaml` (`home`, `sources`, `icon`, `maintainers`) und `values.yaml` (`image.repository`) zeigen auf die neue Adresse, Chart-Version erhöht
-- [ ] Ein **veröffentlichter GitHub-Release** (Auslöser von `release.yaml`: `release: published`, ein Tag allein genügt nicht) baut und veröffentlicht das Image mit HTTPRoute-Unterstützung, der Digest des Image-Index und die Digests der Plattform-Manifeste (`linux/amd64`, `linux/arm64`) werden im Release notiert. `image.tag` in `values.yaml` und `appVersion` in `Chart.yaml` nennen genau diesen Tag (heute fest `v0.3.1`)
-- [ ] `helm template` mit den Standardwerten: Das Deployment referenziert genau `<neue Registry>/hajimari:<veröffentlichter Tag>`
+- [ ] The filters `enable` and `instance` work on the annotations (`map[string]string`) and the configuration instead of `v1.Ingress`. The filter tests from block 4 run unchanged
+- [ ] The replica status takes namespace and service name instead of an Ingress. Test with a fake client: service `web` with three endpoints, two of them ready, gives total 3 and available 2
+- [ ] Counter-check replica status: a service without an EndpointSlice gives 0 and 0, without a crash
+- [ ] Sorting an app into its group is one shared function instead of a copy each in `ingressapps` and `crdapps` (rule of two). Test: two apps of the same group and one of another give two groups in the order of their first appearance
 
-## Block 11: Einsatz in `home-ops`
+## Block 7: HTTPRoutes as apps
 
-👤 **Blockiert:** nach Block 10. Die Änderung liegt im Repo `home-ops` und läuft dort über einen eigenen Branch und Pull Request.
+**Goal:** every HTTPRoute in the selected namespaces appears as an app by the same rules as an Ingress, with URL, name, group, icon, info and status.
 
-**Ziel:** Hajimari läuft wieder im Cluster und zeigt die annotierten HTTPRoutes.
+**Scope:** only `gateway.networking.k8s.io/v1`, kind `HTTPRoute`. Read through the dynamic client (decision E). No user interface, no new setting (decision D).
 
-**Grenze:** Nur Hajimari selbst und die Annotationen. Keine anderen Apps umbauen.
+**Decisions:**
+
+- **H** (2026-12-05, clarified on the same day after review): if the `parentRef` has **no** `sectionName`, only the listeners count whose hostname matches **the hostname that goes into the URL** (the first one of the route, equal, wildcard or listener without hostname), as in the Gateway API's own matching. If one of them is `HTTPS`, `https://` applies, otherwise `http://`. If none matches: `https://` with a warning, as for a Gateway that cannot be read (decision C).
+- **G** (2026-12-05): groups with the same name from different sources (Ingress, HTTPRoute, CRD `Application`) are merged into one group. Today they appear separately, because the lists in `internal/services/app.go` are only concatenated. This changes the behavior for Ingress and `Application` with the same group too, commit `fix:` of its own, changelog entry.
 
 ### Tests
 
-- [ ] `home-ops/archive/hajimari/` ist zurück unter `kubernetes/apps/`, mit eigenem Chart und eigenem Image (Block 10), Werte aus der archivierten HelmRelease übernommen
-- [ ] Aus den Values der HelmRelease in `home-ops` gerendert (`helm template` mit diesen Values) referenziert das Deployment genau das veröffentlichte Image mit HTTPRoute-Unterstützung, als Tag oder Digest (Sollzustand, belegt noch nicht, was läuft)
-- [ ] Rollout abgewartet (`kubectl rollout status deploy/hajimari` erfolgreich). Geprüft werden nur die **bereiten Pods der aktuellen ReplicaSet** des Deployments (Selector des Deployments plus `pod-template-hash` der neuesten ReplicaSet) und darin nur der **Container `hajimari`**, nicht alle Pods und Container im Namespace
-- [ ] Die `imageID` dieses Containers gehört zum veröffentlichten Image, **passend zur Plattform des Nodes**: Der Release-Digest bezeichnet bei amd64 und arm64 den Image-Index, die Runtime kann den Index-Digest oder den Digest des Plattform-Manifests melden. Abnahme: Architektur des Nodes (`.status.nodeInfo.architecture` des Nodes aus `.spec.nodeName`), Plattform-Manifeste des Index auflisten (zum Beispiel `docker buildx imagetools inspect <image>@<index-digest>`), dann ist die gemeldete `imageID` entweder der Index-Digest oder der Digest des Manifests für `linux/<architektur>`. Ein anderer Digest gilt als Fehler. Befehle und Ausgabe im PR von `home-ops` festhalten
-- [ ] Nach dem Rollout zeigt die Seite die Routen mit `hajimari.io/enable: "true"` mit korrekter URL, die Routen mit `"false"` nicht (Liste der erwarteten Apps vorher aus `home-ops` erstellen)
-- [ ] 👤 Die zwei Routen mit `hajimari.io/description` (`erp/odoo`, `services/it-tools`) nutzen `hajimari.io/info`, die Hajimari kennt. Korrigiert der Mensch in `home-ops`, hier nur prüfen
+All with fake clients (dynamic for HTTPRoute and Gateway, typed for EndpointSlices). Sample route following the pattern in `home-ops`: hostname `angou.example`, `parentRef` to Gateway `envoy-external` in namespace `network` with `sectionName: https`, rule with `PathPrefix /`, `backendRef` to service `vaultwarden`.
 
-## Später (noch nicht für «go»)
+Discovery:
 
-- Spotify-Suche in den Standardwerten und in `config.yaml.example`: `searchUrl` beginnt mit `hhttps://`
-- `ingress.go`: Ein TLS-Eintrag ohne `hosts` führt zu einem Absturz (`Spec.TLS[0].Hosts[0]`)
-- `ingressapps.Populate`: Der Instanz-Filter überschreibt einen Fehler aus dem ersten Schritt
-- `StartpageCtx`: Bei leerer ID wird `err.Error()` auf `nil` aufgerufen
-- `services/app.go`: Cache und Mutex als Paketvariablen, Goroutine ohne Ende, Intervall fest auf 60 s (die fehlende Lesesperre behebt Block 5)
-- Updates: Go-Version, SvelteKit stabil, Node im Image (heute 16), Alpine, client-go. Ein ungeprüfter früherer Versuch liegt auf `archiv/fork-2026-04` (Entscheid I), nur als Vorlage, nicht ungeprüft übernehmen
-- Tests für das Frontend (Vitest)
-- Helm-Library `common` von 0.2.2 auf die aktuelle Major-Version (5.x) heben, Values anpassen, Übergang für bestehende Installationen
-- `.dockerignore` um `agent-docs/`, `.claude/`, `plan.md` ergänzen
-- Weitere Routen der Gateway API (GRPCRoute, TLSRoute)
-- `backendRefs` in andere Namespaces mit ReferenceGrant für den Status berücksichtigen
-- Nur Routen bestimmter Gateways anzeigen (zum Beispiel nur `envoy-internal`)
-- Ingress und HTTPRoute für dieselbe App: doppelte Einträge erkennen
-- Kubernetes-Bibliotheken aktualisieren, danach eventuell typisierter Gateway-API-Client statt dynamischem
-- `watch` statt Abfrage alle 60 s
+- [ ] `defaultEnable: false`, sample route with `hajimari.io/enable: "true"`: appears as an app
+- [ ] Same filter rules as for Ingress: `defaultEnable: true` without annotation appears, `hajimari.io/enable: "false"` does not appear, `instanceName` with `hajimari.io/instance` as in block 4
+- [ ] Route in a namespace outside `namespaceSelector`: does not appear
+- [ ] The HTTPRoute CRD is missing in the cluster (the list returns "not found"): Ingress apps and `Application` apps appear unchanged, no error in the log (decision D)
+- [ ] Counter-check: another error when reading the HTTPRoutes (for example "forbidden") is logged with the namespace, Ingress and `Application` apps still appear
+- [ ] Each of the three sources (Ingress, HTTPRoute, `Application`) fails individually at the fake client, with and without `instanceName`: `/apps` shows the apps of the other two, no crash
+
+URL (decision C):
+
+- [ ] Sample route, listener `https` with protocol `HTTPS`: URL `https://angou.example`
+- [ ] Listener with protocol `HTTP`: the URL starts with `http://`
+- [ ] First path `PathPrefix /app/`: URL `https://angou.example/app`. Rule without `matches`: URL without path
+- [ ] `parentRef` without `namespace`: Gateway in the namespace of the route
+- [ ] `parentRef` with a `sectionName` that does not exist in the Gateway: `https://` with a warning (decision C)
+- [ ] Mixed Gateway without `sectionName` in the `parentRef`: listener `HTTP` for `a.example`, listener `HTTPS` for `b.example`. Route with hostname `a.example`: `http://a.example`. Route with hostname `b.example`: `https://b.example` (decision H)
+- [ ] Without `sectionName`, two matching listeners (`HTTP` and `HTTPS` for the same host, typically ports 80 and 443): `https://` (decision H)
+- [ ] Without `sectionName`, no listener matches the hostname of the route: `https://` with a warning (decision H)
+- [ ] A route with `hostnames: [a.example, b.example]`, mixed Gateway without `sectionName` (`HTTP` only for `a.example`, `HTTPS` only for `b.example`): URL `http://a.example`, not `https://a.example` (listener and URL belong to the same host)
+- [ ] Without `sectionName`, listener with wildcard `*.example` and protocol `HTTPS`: a route with `c.example` gets `https://c.example`
+- [ ] Gateway missing or not readable: URL with `https://`, warning in the log with namespace and name of the Gateway
+- [ ] `hajimari.io/url` set: exactly this URL, an invalid value gives an empty URL (as for Ingress)
+- [ ] Without `hostnames`: the hostname of the listener, if set and without wildcard. Otherwise and for wildcard hostnames (`*.example`): URL empty
+
+Display and status:
+
+- [ ] Name from `hajimari.io/appName`, otherwise the name of the route. Group from `hajimari.io/group`, otherwise the namespace. Icon, info and `targetBlank` from the annotations as for Ingress
+- [ ] Status: `backendRef` `vaultwarden` with two endpoints, one ready: total 2, available 1. With `hajimari.io/statusCheckEnabled: "false"`: without status
+- [ ] `backendRef` into another namespace or to something other than a service: does not count for the status, the app still appears
+- [ ] `GET /apps` with an Ingress and an HTTPRoute in different groups: both apps in their groups
+- [ ] Ingress, HTTPRoute and `Application` with the same group `home`: exactly one group `home` with all three apps, order Ingress, HTTPRoute, `Application` (decision G)
+- [ ] Counter-check: groups `home` and `Home` stay separate (case matters, as today)
+- [ ] Run against a real cluster with Envoy Gateway (locally with `KUBECONFIG`, read-only): the annotated routes from `home-ops` appear with the correct URL, show the output of `curl localhost:3000/apps`
+
+## Block 8: Chart: RBAC for HTTPRoutes and Gateways
+
+**Goal:** the chart gives Hajimari read permissions for the Gateway API, nothing else in addition.
+
+**Scope:** only `get` and `list`. No `watch`, no writing (ADR 0003).
+
+### Tests
+
+- [ ] `helm template`: the ClusterRole additionally contains `apiGroups: ["gateway.networking.k8s.io"]`, `resources: ["httproutes", "gateways"]`, `verbs: ["get", "list"]`. All other rules unchanged
+- [ ] Counter-check: no verb other than `get` and `list` in the ClusterRole
+- [ ] Chart version bumped, `appVersion` matches the image, `README.md` generated from `README.md.gotmpl`
+- [ ] `make chart-check` green
+
+## Block 9: CI for pull requests
+
+Remote: `github.com/BlauerFasan/hajimari` (decision I). The human sets up the ruleset on GitHub, the agent only checks it.
+
+**Goal:** every pull request shows whether `make check` is green, and `main` is protected by a ruleset.
+
+**Scope:** image build and release stay as they are until block 10.
+
+### Tests
+
+- [ ] A workflow for pull requests runs `make check`. A PR with a formatting error turns red, a clean PR green
+- [ ] On changes in `charts/hajimari/**`, `make chart-check` runs additionally
+- [ ] Actions with a fixed version or commit SHA, minimal `permissions:` (`contents: read`)
+- [ ] Ruleset on `main`: pull request and green check required, no force push
+
+## Block 10: Own namespace
+
+**Decisions:**
+
+- **I** (2026-12-05): the repo is `github.com/BlauerFasan/hajimari` (former fork), module path `github.com/BlauerFasan/hajimari`, image `ghcr.io/blauerfasan/hajimari` (GHCR requires lowercase). `main` has been reset to `b07024d`. On GitHub the repo has been detached from the fork network of the original (no longer a fork). The earlier state in the fork (Renovate updates, move to SvelteKit 2, Vite 5, TypeScript 6, Node 25, new Actions, up to `a9bcc0c`) is not adopted and stays on the branch `archiv/fork-2026-04` as a template for later updates.
+
+**Goal:** nothing in the repo points to `toboshii` anymore, except the reference to the original (ADR 0002).
+
+**Scope:** the API group `hajimari.io` and the annotations stay (ADR 0002).
+
+### Tests
+
+- [ ] `go.mod` and all imports with the new module path, `make check` green
+- [ ] `grep -rn toboshii` only finds the reference to the original in `README.md` and `LICENSE`
+- [ ] `ci.yaml` and `release.yaml` push to the new registry, `Dockerfile` has the new `org.opencontainers.image.source`
+- [ ] `Chart.yaml` (`home`, `sources`, `icon`, `maintainers`) and `values.yaml` (`image.repository`) point to the new address, chart version bumped
+- [ ] A **published GitHub release** (trigger of `release.yaml`: `release: published`, a tag alone is not enough) builds and publishes the image with HTTPRoute support, the digest of the image index and the digests of the platform manifests (`linux/amd64`, `linux/arm64`) are noted in the release. `image.tag` in `values.yaml` and `appVersion` in `Chart.yaml` name exactly this tag (fixed at `v0.3.1` today)
+- [ ] `helm template` with the defaults: the Deployment references exactly `<new registry>/hajimari:<published tag>`
+
+## Block 11: Deployment in `home-ops`
+
+👤 **Blocked:** after block 10. The change lives in the repo `home-ops` and goes through a branch and pull request of its own there.
+
+**Goal:** Hajimari runs in the cluster again and shows the annotated HTTPRoutes.
+
+**Scope:** only Hajimari itself and the annotations. Do not restructure other apps.
+
+### Tests
+
+- [ ] `home-ops/archive/hajimari/` is back under `kubernetes/apps/`, with our own chart and our own image (block 10), values taken from the archived HelmRelease
+- [ ] Rendered from the values of the HelmRelease in `home-ops` (`helm template` with these values), the Deployment references exactly the published image with HTTPRoute support, as tag or digest (target state, does not yet prove what is running)
+- [ ] Rollout awaited (`kubectl rollout status deploy/hajimari` successful). Only the **ready pods of the current ReplicaSet** of the Deployment are checked (selector of the Deployment plus `pod-template-hash` of the newest ReplicaSet), and in them only the **container `hajimari`**, not all pods and containers in the namespace
+- [ ] The `imageID` of this container belongs to the published image, **matching the node's platform**: for amd64 and arm64 the release digest denotes the image index, the runtime may report the index digest or the digest of the platform manifest. Acceptance: architecture of the node (`.status.nodeInfo.architecture` of the node from `.spec.nodeName`), list the platform manifests of the index (for example `docker buildx imagetools inspect <image>@<index-digest>`), then the reported `imageID` is either the index digest or the digest of the manifest for `linux/<architecture>`. Any other digest counts as a failure. Record commands and output in the `home-ops` PR
+- [ ] After the rollout the page shows the routes with `hajimari.io/enable: "true"` with the correct URL, the routes with `"false"` not (create the list of expected apps from `home-ops` beforehand)
+- [ ] 👤 The two routes with `hajimari.io/description` (`erp/odoo`, `services/it-tools`) use `hajimari.io/info`, which Hajimari knows. The human fixes this in `home-ops`, here it is only checked
+
+## Later (not yet for "go")
+
+- Spotify search in the defaults and in `config.yaml.example`: `searchUrl` starts with `hhttps://`
+- `ingress.go`: a TLS entry without `hosts` leads to a crash (`Spec.TLS[0].Hosts[0]`)
+- `ingressapps.Populate`: the instance filter overwrites an error from the first step
+- `StartpageCtx`: with an empty ID, `err.Error()` is called on `nil`
+- `services/app.go`: cache and mutex as package variables, goroutine without end, interval fixed at 60 s (block 5 fixes the missing read lock)
+- Updates: Go version, stable SvelteKit, Node in the image (16 today), Alpine, client-go. An unreviewed earlier attempt lives on `archiv/fork-2026-04` (decision I), only as a template, do not adopt it unreviewed
+- Tests for the frontend (Vitest)
+- Raise the Helm library `common` from 0.2.2 to the current major version (5.x), adjust values, transition for existing installations
+- Add `agent-docs/`, `.claude/`, `plan.md` to `.dockerignore`
+- More Gateway API routes (GRPCRoute, TLSRoute)
+- Consider `backendRefs` into other namespaces with ReferenceGrant for the status
+- Only show routes of certain Gateways (for example only `envoy-internal`)
+- Ingress and HTTPRoute for the same app: detect duplicate entries
+- Update the Kubernetes libraries, afterwards possibly a typed Gateway API client instead of the dynamic one
+- `watch` instead of polling every 60 s

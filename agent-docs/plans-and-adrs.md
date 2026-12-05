@@ -1,65 +1,64 @@
-<!-- Verwaltet von ai-development. Änderungen im Repo ai-development machen, nicht hier: ein Update überschreibt diese Datei. -->
-# Plan, Testliste und Architekturentscheide
+# Plan, test list and architecture decisions
 
-Wo was festgehalten wird, damit Menschen und KI-Werkzeuge über viele Sitzungen hinweg denselben Stand sehen.
+Where what is recorded, so that humans and AI tools see the same state across many sessions.
 
-## Abgrenzung
+## Scope
 
-| Was | Wo | Hält fest | Lebensdauer |
+| What | Where | Records | Lifetime |
 | --- | --- | --- | --- |
-| Testliste der laufenden Etappe | `plan.md` im Repo-Root | *was* als Nächstes gebaut wird, Test für Test | bis die Etappe fertig ist |
-| Abgeschlossene Pläne | `docs/plan/` | was in einer Etappe gebaut und entschieden wurde | Archiv, wird nicht mehr geändert |
-| Architekturentscheide (ADR) | `docs/adr/` | *warum* etwas so gelöst ist | dauerhaft |
-| Übergaben und Notizen | `WIP/<thema>/` | Zwischenstand für eine neue Sitzung oder ein anderes Werkzeug | nicht versioniert |
+| Test list of the current stage | `plan.md` in the repo root | *what* is built next, test by test | until the stage is done |
+| Completed plans | `docs/plan/` | what was built and decided in a stage | archive, no longer changed |
+| Architecture decisions (ADR) | `docs/adr/` | *why* something is solved this way | permanent |
+| Handovers and notes | `WIP/<topic>/` | intermediate state for a new session or another tool | not versioned |
 
-Steht in einem Plan eine Begründung, die auch nach der Etappe wichtig ist, gehört sie in einen ADR. Der Plan verweist dann darauf.
+If a plan contains a reason that still matters after the stage, it belongs in an ADR. The plan then refers to it.
 
 ## `plan.md`
 
-`plan.md` liegt immer im Repo-Root, damit der Ablauf «go» (`workflow.md`) sie ohne Suche findet. Aufbau:
+`plan.md` always lives in the repo root, so the "go" loop (`workflow.md`) finds it without searching. Structure:
 
-1. **Kopf:** Titel der Etappe, ein Satz zum Ablauf «go», Quellen (Fachgrundlage, Issues, ADRs).
-2. **Übersicht:** Tabelle der Schritte oder Blöcke mit Nummer, Inhalt, Bezug (Issue, Feature) und Stand (`offen`, `in Arbeit`, `erledigt <Datum> (PR #n)`, `ausgelagert nach …`).
-3. **Reihenfolge**, wenn sie entschieden wurde, mit Datum.
-4. **Ein Abschnitt pro Block:**
-   - **Ziel:** was danach geht, in zwei Sätzen.
-   - **Grenze:** was ausdrücklich nicht dazugehört.
-   - **Entscheide:** mit Buchstaben (A, B, C …) und Datum, damit Tests und Commits darauf verweisen können («Entscheid C»). Was über die Etappe hinaus gilt, zusätzlich als ADR.
-   - **Tests:** Checkboxen `- [ ]`, vom einfachsten zum schwierigsten Fall. Jede Zeile beschreibt ein beobachtbares Verhalten (Eingabe und erwartetes Ergebnis), nicht eine Implementierung. Gegenproben und Grenzfälle als eigene Zeilen.
-5. **Später (noch nicht für «go»):** Ideen und zurückgestellte Punkte. «go» nimmt nie etwas von hier.
+1. **Header:** title of the stage, one sentence on the "go" loop, sources (domain basis, issues, ADRs).
+2. **Overview:** table of steps or blocks with number, content, reference (issue, feature) and state (`open`, `in progress`, `done <date> (PR #n)`, `moved to …`).
+3. **Order**, if it has been decided, with date.
+4. **One section per block:**
+   - **Goal:** what works afterwards, in two sentences.
+   - **Scope:** what explicitly does not belong to it.
+   - **Decisions:** with letters (A, B, C …) and date, so tests and commits can refer to them ("Decision C"). Whatever applies beyond the stage also becomes an ADR.
+   - **Tests:** checkboxes `- [ ]`, from the simplest to the hardest case. Each line describes observable behavior (input and expected result), not an implementation. Counter-checks and edge cases as separate lines.
+5. **Later (not yet for "go"):** ideas and deferred items. "go" never takes anything from here.
 
-Regeln:
+Rules:
 
-- «go» nimmt den ersten nicht abgehakten Test im ersten offenen Block. Ist ein Block durch einen Schritt des Menschen blockiert, steht 👤 mit dem fehlenden Schritt am Block. «go» geht dann zum nächsten Block weiter und sagt das.
-- Nur der Mensch nimmt neue Tests in die Liste auf. Ein Agent schlägt sie vor.
-- Eine Testzeile wird erst abgehakt, wenn der Test grün ist und der Prüfbefehl aus `AGENTS.md` gelaufen ist.
-- Erledigte und gemergte Blöcke dürfen schon während der Etappe ausgelagert werden, damit `plan.md` übersichtlich bleibt: nach `docs/plan/<etappe>-<bloecke>.md`, in der Übersicht bleibt eine Zeile mit Verweis.
-- Ist die Etappe abgeschlossen, wandert der Rest nach `docs/plan/<etappe>-<thema>.md`, und `docs/plan/README.md` bekommt eine Zeile. Danach beginnt eine neue `plan.md`.
+- "go" takes the first unchecked test in the first open block. If a block is blocked by a step of the human, 👤 with the missing step marks the block. "go" then moves on to the next block and says so.
+- Only the human adds new tests to the list. An agent proposes them.
+- A test line is checked off only when the test is green and the check command from `AGENTS.md` has run.
+- Completed and merged blocks may be moved out during the stage to keep `plan.md` readable: to `docs/plan/<stage>-<blocks>.md`, the overview keeps a line with a reference.
+- When the stage is complete, the rest moves to `docs/plan/<stage>-<topic>.md`, and `docs/plan/README.md` gets a line. Then a new `plan.md` begins.
 
 ## ADR (Architecture Decision Record)
 
-Ein kurzes Dokument zu einem Entscheid, den später jemand hinterfragen könnte: Architektur, Abhängigkeiten, Datenmodell, Schnittstellen, Sicherheit, fachliche Regeln mit Folgen für den Code. Kein ADR für Dinge, die der Code selbst erklärt.
+A short document about a decision that someone might question later: architecture, dependencies, data model, interfaces, security, domain rules with consequences for the code. No ADR for things the code explains itself.
 
-- **Ablage:** `docs/adr/NNNN-kurzer-titel.md`, fortlaufend nummeriert, vierstellig, Titel in Kleinbuchstaben mit Bindestrichen.
-- **Aufbau** (höchstens eine Seite):
+- **Location:** `docs/adr/NNNN-short-title.md`, numbered sequentially, four digits, title in lowercase with hyphens.
+- **Structure** (one page at most):
 
   ```markdown
-  # ADR NNNN: <Entscheid als Aussage>
+  # ADR NNNN: <decision as a statement>
 
-  - **Status:** vorgeschlagen | angenommen | ersetzt durch NNNN
-  - **Datum:** JJJJ-MM-TT
+  - **Status:** proposed | accepted | superseded by NNNN
+  - **Date:** YYYY-MM-DD
 
-  ## Kontext
-  Was ist die Lage, welche Kräfte wirken, warum muss entschieden werden?
+  ## Context
+  What is the situation, which forces are at work, why must a decision be made?
 
-  ## Entscheid
-  Was gilt ab jetzt, als klare Aussagen.
+  ## Decision
+  What applies from now on, as clear statements.
 
-  ## Folgen
-  Was wird dadurch einfacher, was schwieriger, was ist noch offen? Verworfene Varianten mit einem Satz Begründung.
+  ## Consequences
+  What becomes easier, what harder, what is still open? Rejected alternatives with a one-sentence reason.
   ```
 
-- **Nie umschreiben:** Einen angenommenen ADR nicht inhaltlich ändern. Ändert sich der Entscheid, einen neuen ADR anlegen und beim alten nur den Status auf «ersetzt durch NNNN» setzen. Kleine Präzisierungen als datierter Nachtrag am Ende.
-- **Übersicht:** `docs/adr/README.md` führt eine Tabelle mit Nummer, Titel und Status. Wer einen ADR anlegt oder ersetzt, trägt ihn im selben Change ein.
-- **Wer entscheidet:** Ein Agent schreibt ADRs nur als Entwurf mit Status «vorgeschlagen». «angenommen» setzt der Mensch.
-- **Wann ein ADR nötig ist:** neue Abhängigkeit mit Gewicht (Framework, Datenbank, Dienst), Änderung an Schnittstelle oder Datenmodell, die andere betrifft, Abweichung von einer Regel in `AGENTS.md`, fachlicher Entscheid, der Code und Tests prägt. Im Zweifel fragen.
+- **Never rewrite:** do not change the content of an accepted ADR. If the decision changes, create a new ADR and only set the status of the old one to "superseded by NNNN". Small clarifications go into a dated addendum at the end.
+- **Index:** `docs/adr/README.md` keeps a table with number, title and status. Whoever creates or supersedes an ADR adds it in the same change.
+- **Who decides:** an agent writes ADRs only as drafts with status "proposed". The human sets "accepted".
+- **When an ADR is needed:** a significant new dependency (framework, database, service), a change to an interface or data model that affects others, a deviation from a rule in `AGENTS.md`, a domain decision that shapes code and tests. When in doubt, ask.

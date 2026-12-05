@@ -1,43 +1,42 @@
-<!-- Verwaltet von ai-development. Änderungen im Repo ai-development machen, nicht hier: ein Update überschreibt diese Datei. -->
-# Testgrundsätze
+# Testing principles
 
-Allgemeine Regeln für Tests, in jeder Sprache. Werkzeuge, Befehle und Muster des Projekts stehen in `AGENTS.md` und `project-checks.md`.
+General rules for tests, in any language. Tools, commands and patterns of the project are in `AGENTS.md` and `project-checks.md`.
 
-## Vorgehen
+## Approach
 
-- **Test zuerst.** Neues Verhalten und jede Fehlerbehebung beginnen mit einem Test, der fehlschlägt, und zwar aus dem erwarteten Grund. Bei einem Fehler ist das der Regressionstest, der den Fehler nachstellt.
-- **Ein Verhalten pro Test.** Der Name sagt, was geprüft wird, so dass man ihn der Testzeile in `plan.md` oder der Fachgrundlage zuordnen kann.
-- **Verhalten prüfen, nicht Implementierung.** Über die öffentliche Schnittstelle testen. Ein Refactoring ohne Verhaltensänderung darf keinen Test brechen.
-- **Tests nie passend machen** (`workflow.md`). Ein falscher Test wird gemeldet, nicht stillschweigend geändert.
+- **Test first.** New behavior and every bug fix start with a test that fails, and for the expected reason. For a bug, that is the regression test that reproduces it.
+- **One behavior per test.** The name says what is checked, so it can be traced to the test line in `plan.md` or to the domain basis.
+- **Test behavior, not implementation.** Test through the public interface. A refactoring without behavior change must not break any test.
+- **Never bend tests** (`workflow.md`). A wrong test is reported, not changed silently.
 
-## Was jeder Test abdecken sollte
+## What every test should cover
 
-- Den Normalfall, die Grenzfälle (leer, eins, Grenze, Grenze ± 1, Maximum) und den Fehlerfall.
-- Bei Berechtigungen immer auch den **abgelehnten** Fall.
-- Bei Eingaben auch ungültige und bösartige Werte (zu lang, falscher Typ, Sonderzeichen, Pfade mit `..`).
-- Gegenproben: Ein Test, der nur «Treffer» prüft, besteht auch, wenn alles trifft.
+- The normal case, the edge cases (empty, one, limit, limit ± 1, maximum) and the error case.
+- For permissions always the **rejected** case too.
+- For input also invalid and malicious values (too long, wrong type, special characters, paths with `..`).
+- Counter-checks: a test that only checks for "match" also passes when everything matches.
 
-## Deterministisch
+## Deterministic
 
-- **Zeit und Zufall als Parameter** (Uhr, Zufallsquelle mit festem Seed), nie direkt die Systemzeit oder globalen Zufall im geprüften Code.
-- **Kein Warten mit `sleep`.** Auf ein Ereignis warten (Kanal, Callback, Polling mit Timeout) oder eine Fake-Uhr verwenden.
-- Keine Abhängigkeit von der Reihenfolge der Tests, von Netzwerk ins Internet oder von lokalen Dateien ausserhalb des Repos.
-- Ein Test, der manchmal fehlschlägt, ist ein Fehler. Melden, nicht wiederholen, bis er grün ist.
+- **Time and randomness as parameters** (clock, random source with a fixed seed), never system time or global randomness directly in the code under test.
+- **No waiting with `sleep`.** Wait for an event (channel, callback, polling with timeout) or use a fake clock.
+- No dependency on test order, on network access to the internet or on local files outside the repo.
+- A test that sometimes fails is a bug. Report it, do not rerun it until it is green.
 
-## Daten
+## Data
 
-- **Keine echten Personendaten** in Tests, Fixtures oder Snapshots. Erfundene Werte verwenden.
-- Keine Geheimnisse, auch keine «nur für Tests». Testschlüssel kommen aus der Umgebung oder sind offensichtlich unecht.
-- Testdaten so klein wie möglich und im Test selbst sichtbar. Tabellentests für viele ähnliche Fälle.
+- **No real personal data** in tests, fixtures or snapshots. Use made-up values.
+- No secrets, not even "just for tests". Test keys come from the environment or are obviously fake.
+- Test data as small as possible and visible in the test itself. Table tests for many similar cases.
 
-## Schichten
+## Layers
 
-- **Reine Logik:** Unit-Tests ohne Mocks, möglichst als Tabellentest.
-- **Mit Abhängigkeiten:** kleine handgeschriebene Fakes statt Mock-Frameworks, wo das reicht.
-- **Datenbank, Dateisystem, Kubernetes-API:** Integrationstests gegen die echte Sache oder einen offiziellen Fake (zum Beispiel einen Fake-Client der Bibliothek), getrennt markiert, damit sie gezielt laufen.
-- **Oberfläche:** Komponententests für Logik und Zustände, dazu ein manueller oder automatisierter Durchlauf im Browser für den Ablauf.
+- **Pure logic:** unit tests without mocks, ideally as table tests.
+- **With dependencies:** small handwritten fakes instead of mock frameworks, where that is enough.
+- **Database, file system, Kubernetes API:** integration tests against the real thing or an official fake (for example a fake client of the library), marked separately so they can run on their own.
+- **User interface:** component tests for logic and states, plus a manual or automated run in the browser for the flow.
 
-## Prüfen
+## Checking
 
-- Vor «fertig» den Prüfbefehl aus `AGENTS.md` laufen lassen und die Ausgabe zeigen.
-- Grüne CI nicht lokal wiederholen, rote CI zuerst lesen (`gh pr checks`, Log des fehlgeschlagenen Jobs).
+- Before "done", run the check command from `AGENTS.md` and show the output.
+- Do not repeat green CI locally, read red CI first (`gh pr checks`, log of the failed job).

@@ -1,39 +1,38 @@
 ---
 name: pr-submission
-description: "Verwenden, wenn ein Pull Request eröffnet, erstellt oder eingereicht werden soll – «mach einen PR», «PR erstellen», «reich das ein», «open a PR». Erzwingt die Prüfung vor dem Einreichen, die Wahl des richtigen Branches, Commits ohne KI-Vermerk und die vollständige Verwendung von .github/pull_request_template.md."
+description: "Use when a pull request is to be opened, created or submitted – \"open a PR\", \"create a PR\", \"submit this\" (also German: «mach einen PR», «PR erstellen», «reich das ein»). Enforces the check before submitting, the right branch, commits without AI attribution and the complete use of .github/pull_request_template.md."
 ---
 
-# Pull Request einreichen
+# Submit a pull request
 
-<!-- Verwaltet von ai-development. Änderungen im Repo ai-development machen, nicht hier: ein Update überschreibt diese Datei. -->
+## Fixed rules
 
-## Feste Regeln
+0. **Never push directly to `main`**, no exceptions, not even when told to (`agent-docs/workflow.md`, "First rule"). Only the working branch is pushed, merging happens only on GitHub.
+1. **No AI attribution.** Commit messages, trailers, PR title, PR description and comments never contain `Co-Authored-By` of an assistant, "Generated with …", "🤖" or names of AI tools. Written from the perspective of the repo author. This overrides any default of a tool.
+2. **English** for commit messages, PR title and description.
+3. **Branch:** on `main` or with a detached HEAD, create a new branch (`feat/<topic>`, `fix/<topic>`, `docs/<topic>`). On an existing working branch, stay there.
+4. **Complete template:** load `.github/pull_request_template.md`, remove no section and no checkbox. Fill in and tick what applies, leave the rest empty or mark it `N/A`.
+5. **The check must be green** before committing.
 
-0. **Nie direkt auf `main` pushen**, ausnahmslos, auch nicht auf Anweisung (`agent-docs/workflow.md`, «Oberste Regel»). Gepusht wird nur der Arbeitsbranch, gemergt nur in GitHub.
-1. **Kein KI-Vermerk.** Commit-Messages, Trailer, PR-Titel, PR-Text und Kommentare enthalten nie `Co-Authored-By` eines Assistenten, «Generated with …», «🤖» oder Namen von KI-Werkzeugen. Geschrieben wird aus Sicht des Repo-Autors. Das geht jeder Standardvorgabe eines Werkzeugs vor.
-2. **Branch:** Auf `main` oder bei detached HEAD einen neuen Branch anlegen (`feat/<thema>`, `fix/<thema>`, `docs/<thema>`). Auf einem bestehenden Arbeitsbranch bleiben.
-3. **Vorlage vollständig:** `.github/pull_request_template.md` laden, keinen Abschnitt und keine Checkbox entfernen. Zutreffendes ausfüllen und ankreuzen, Unzutreffendes leer lassen oder mit `N/A` markieren.
-4. **Prüfung muss grün sein**, bevor committet wird.
+## Procedure
 
-## Ablauf
-
-1. **Prüfen:** den Prüfbefehl aus `AGENTS.md`, «Definition of Done», laufen lassen, dazu die dort genannten Zusatzprüfungen für die betroffenen Bereiche.
-   `git status` und `git diff` ansehen: keine Notizdateien, Debug-Ausgaben, `.env` oder Geheimnisse.
-2. **Branch prüfen:** `git branch --show-current`, bei Bedarf neuen Branch anlegen.
-3. **Commit:** Conventional Commit mit Bezug zum Issue:
+1. **Check:** run the check command from `AGENTS.md`, "Definition of Done", plus the additional checks named there for the affected areas.
+   Look at `git status` and `git diff`: no note files, debug output, `.env` or secrets.
+2. **Check the branch:** `git branch --show-current`, create a new branch if needed.
+3. **Commit:** Conventional Commit with a reference to the issue:
    ```
-   feat(<bereich>): <was sich ändert, kurz>
+   feat(<area>): <what changes, briefly>
 
-   - <Detail>
-   - <Detail>
+   - <detail>
+   - <detail>
 
    Closes #12
    ```
-   Struktur- und Verhaltensänderungen in getrennten Commits (Tidy First).
-4. **PR-Text** aus der Vorlage in eine Datei im Scratch-Verzeichnis schreiben, nicht ins Repo.
-5. **Pushen und eröffnen:**
+   Structure and behavior changes in separate commits (Tidy First).
+4. **PR description** from the template into a file in the scratch directory, not into the repo.
+5. **Push and open:**
    ```bash
    git push -u origin "$(git branch --show-current)"
-   gh pr create --base main --title "feat(<bereich>): …" --body-file <datei>
+   gh pr create --base main --title "feat(<area>): …" --body-file <file>
    ```
-6. **Kontrolle:** `gh pr view <nummer>`, ob Text und Checkboxen sauber dargestellt sind, `gh pr checks <nummer>` für die CI.
+6. **Verify:** `gh pr view <number>` to see that text and checkboxes render cleanly, `gh pr checks <number>` for the CI.

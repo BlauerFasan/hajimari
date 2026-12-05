@@ -1,59 +1,57 @@
 ---
 name: enhancement-plan
-description: "Verwenden, wenn ein neues Feature, eine Etappe oder eine Verbesserung geplant, abgegrenzt oder entworfen werden soll – zum Beispiel «plane Etappe 2», «wie bauen wir X», «entwirf die Einstellungsseite», «plan für Issue #12», «lohnt sich X». Liest Fachgrundlage und Issue vollständig, prüft den bestehenden Code auf Wiederverwendbares, macht eine Auswirkungsanalyse und liefert einen Plan in Schritten mit den offenen Entscheiden. Nur Planung, keine Umsetzung ohne Auftrag. Für Fehler issue-plan verwenden."
+description: "Use when a new feature, a stage or an improvement is to be planned, scoped or designed – for example \"plan stage 2\", \"how do we build X\", \"design the settings page\", \"plan for issue #12\", \"is X worth it\" (also German: «plane Etappe 2», «wie bauen wir X», «lohnt sich X»). Reads the domain basis and the issue completely, checks existing code for reuse, does an impact analysis and delivers a step-by-step plan with the open decisions. Planning only, no implementation unless asked. For bugs use issue-plan."
 ---
 
-# Enhancement Plan (Features und Etappen)
+# Enhancement plan (features and stages)
 
-<!-- Verwaltet von ai-development. Änderungen im Repo ai-development machen, nicht hier: ein Update überschreibt diese Datei. -->
+First read `agent-docs/planning-ground-rules.md`. It holds the rules shared by all planning skills. This file only adds the steps for features. Project specifics (domain basis, check command, impact areas) are in `AGENTS.md` and `agent-docs/project-checks.md`.
 
-Zuerst `agent-docs/planning-ground-rules.md` lesen. Dort stehen die gemeinsamen Regeln aller Planungs-Skills. Diese Datei ergänzt nur die Schritte für Features. Projektbezogenes (Fachgrundlage, Prüfbefehl, Auswirkungsbereiche) steht in `AGENTS.md` und `agent-docs/project-checks.md`.
+What the human expects for every feature without having to repeat it: understand what is needed in the domain, fit it into what exists instead of building a parallel system, make sure nothing breaks, and deliver a plan in small, checkable steps, with the decisions clearly shown.
 
-Was der Mensch bei jedem Feature erwartet, ohne es wiederholen zu müssen: verstehen, was fachlich gebraucht wird, es in das Bestehende einfügen statt ein Parallelsystem zu bauen, sicherstellen, dass nichts kaputtgeht, und einen Plan in kleinen, prüfbaren Schritten liefern, mit den Entscheiden klar ausgewiesen.
+Rules that come before helpfulness:
 
-Regeln, die vor Hilfsbereitschaft gehen:
+- **Ask, don't assume.** Back facts (section of the domain basis, `file:line`, URL). Ask decisions (behavior, defaults, texts, scope) as questions, recommendation first.
+- **Plan only.** Do not change code, do not commit, do not post anything on GitHub, unless the human asks for it in the same message.
+- **Back it up first, then claim it.**
 
-- **Fragen statt annehmen.** Fakten belegen (Abschnitt der Fachgrundlage, `datei:zeile`, URL). Entscheide (Verhalten, Standardwerte, Texte, Umfang) als Frage stellen, Empfehlung zuerst.
-- **Nur planen.** Keinen Code ändern, nicht committen, nichts auf GitHub posten, ausser der Mensch verlangt es in derselben Nachricht.
-- **Erst belegen, dann behaupten.**
+## 1. State and basis
 
-## 1. Stand und Grundlage
+- Start with the state: not started, partly implemented or done in PR #N (then only plan the rest). Check with `git log --oneline -S"<term>"`, `gh issue list/pr list --search ... --state all` and `docs/adr/`.
+- Read the affected part of the domain basis (named in `AGENTS.md`) completely, plus open items and existing test cases.
+- For an issue: `gh issue view <n> --comments`. Separate the need from the proposed solution. The plan serves the need.
+- If a requirement is unclear, contradictory or wrong in the domain, say so openly and recommend a better alternative.
 
-- Mit dem Stand beginnen: nicht begonnen, teilweise umgesetzt oder erledigt in PR #N (dann nur den Rest planen). Prüfen mit `git log --oneline -S"<begriff>"`, `gh issue list/pr list --search ... --state all` und `docs/adr/`.
-- Den betroffenen Teil der Fachgrundlage (in `AGENTS.md` genannt) vollständig lesen, dazu offene Punkte und vorhandene Testfälle.
-- Bei einem Issue: `gh issue view <n> --comments`. Bedürfnis und vorgeschlagene Lösung trennen. Der Plan dient dem Bedürfnis.
-- Ist eine Anforderung unklar, widersprüchlich oder fachlich falsch, das offen sagen und eine bessere Variante empfehlen.
+## 2. Research (only if needed)
 
-## 2. Recherche (nur wenn nötig)
+For parts that depend on the outside (libraries, external services, Kubernetes, browser APIs): read the official docs and the changelog of the version in use, back it with a URL. No general market research.
 
-Für Teile, die von aussen abhängen (Bibliotheken, externe Dienste, Kubernetes, Browser-APIs): die offizielle Doku und das Changelog der eingesetzten Version lesen, mit URL belegen. Keine allgemeine Marktrecherche.
+## 3. Study the code
 
-## 3. Code studieren
+- Read `AGENTS.md` (repo map) and the affected modules.
+- What already exists and can be extended (types, functions, handlers, components, configuration fields)? **Extend instead of duplicating**, justify every new module and every new interface.
+- Who may do what? Where is it checked on the server?
+- What makes it bigger than it looks: configuration and backward compatibility, time zones, privacy, error cases, docs, deployment (Helm, manifests).
 
-- `AGENTS.md` (Repo-Karte) und die betroffenen Module lesen.
-- Was existiert schon und lässt sich erweitern (Typen, Funktionen, Handler, Komponenten, Konfigurationsfelder)? **Bestehendes erweitern statt duplizieren**, jedes neue Modul und jede neue Schnittstelle begründen.
-- Wer darf was? Wo wird das serverseitig geprüft?
-- Was macht es grösser, als es aussieht: Konfiguration und Abwärtskompatibilität, Zeitzonen, Datenschutz, Fehlerfälle, Doku, Deployment (Helm, Manifeste).
+## 4. Impact
 
-## 4. Auswirkungen
+Go through `agent-docs/impact-analysis-checklist.md` and `agent-docs/project-checks.md` ("Impact") completely.
 
-`agent-docs/impact-analysis-checklist.md` und `agent-docs/project-checks.md` («Auswirkungen») vollständig durchgehen.
+## 5. The plan
 
-## 5. Der Plan
+Check it against `agent-docs/plan-review-checklist.md` and read it through once yourself before it counts as done. In this order:
 
-Gegen `agent-docs/plan-review-checklist.md` prüfen und einmal selbst durchlesen, bevor er als fertig gilt. In dieser Reihenfolge:
+1. **State and summary:** state in one line, then 3 lines in plain language on what users can do afterwards.
+2. **Goal:** the need in two sentences, and what explicitly does not belong to it.
+3. **For the human to review:** behavior changes, data migrations, defaults, texts, everything that needs approval.
+4. **Design:** data model, interfaces, logic and permission checks, user interface, configuration and deployment.
+5. **Steps:** ordered, each deliverable and checkable on its own, files per step (new or changed), proposed PR split.
+6. **Impact:** result per area and the statement of what stays unchanged for existing users.
+7. **Tests and checks:** tests per layer (`agent-docs/testing-principles.md`), as a test list in the format of `plan.md`, the check command from `AGENTS.md`, updates to `AGENTS.md` and docs, a manual run in plain language.
+8. **Open decisions:** only what the human must decide, each with a recommendation.
+   Propose decisions that apply beyond the stage as an ADR draft (`agent-docs/plans-and-adrs.md`).
+9. **Risks and deferred items.**
 
-1. **Stand und Zusammenfassung:** Stand in einer Zeile, dann 3 Zeilen in einfacher Sprache, was die Benutzer danach können.
-2. **Ziel:** das Bedürfnis in zwei Sätzen, und was ausdrücklich nicht dazugehört.
-3. **Vom Menschen zu prüfen:** Verhaltensänderungen, Datenmigrationen, Standardwerte, Texte, alles, was eine Freigabe braucht.
-4. **Entwurf:** Datenmodell, Schnittstellen, Logik und Rechteprüfung, Oberfläche, Konfiguration und Deployment.
-5. **Schritte:** geordnet, jeder einzeln lieferbar und prüfbar, Dateien pro Schritt (neu oder geändert), Vorschlag für die PR-Aufteilung.
-6. **Auswirkungen:** Ergebnis pro Bereich und die Aussage, was für Bestehendes unverändert bleibt.
-7. **Tests und Prüfung:** Tests pro Schicht (`agent-docs/testing-principles.md`), als Testliste im Format von `plan.md`, der Prüfbefehl aus `AGENTS.md`, Anpassungen an `AGENTS.md` und Doku, ein manueller Ablauf in einfacher Sprache.
-8. **Offene Entscheide:** nur, was der Mensch entscheiden muss, jeweils mit Empfehlung.
-   Entscheide, die über die Etappe hinaus gelten, als ADR-Entwurf vorschlagen (`agent-docs/plans-and-adrs.md`).
-9. **Risiken und Zurückgestelltes.**
+Get the human's approval before any change (plan mode, plan in the chat or plan document). Start with the recommendation, no list of rejected alternatives.
 
-Vor jeder Änderung die Freigabe des Menschen einholen (Plan-Modus, Plan im Chat oder Plan-Dokument). Mit der Empfehlung beginnen, keine Aufzählung verworfener Varianten.
-
-Soll in einem neuen Chat oder mit einem anderen Werkzeug umgesetzt werden, die eigenständige Übergabe aus `planning-ground-rules.md` nach `WIP/<thema>/` schreiben.
+If it is to be implemented in a new chat or with another tool, write the self-contained handover from `planning-ground-rules.md` to `WIP/<topic>/`.

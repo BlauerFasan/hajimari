@@ -1,29 +1,30 @@
 # agent-docs
 
-Wissen für KI-Werkzeuge und Menschen, damit niemand 20 Dateien durchsuchen muss. Skills sind nur Auslöser und verweisen hierher. Das Wissen steht einmal, hier.
+Knowledge for AI tools and humans, so nobody has to search 20 files. Skills are only triggers and point here. The knowledge is written once, here.
 
-Dateien mit dem Vermerk «Verwaltet von ai-development» kommen aus dem Repo `ai-development` und werden bei einem Update überschrieben. Projektbezogenes gehört in `project-checks.md` und `AGENTS.md`.
+These files are maintained in this repo (ADR 0004). Project-specific rules belong in `project-checks.md` and `AGENTS.md`.
 
-| Dokument | Wann lesen | Kernaussage |
+| Document | When to read | Key message |
 | --- | --- | --- |
-| [workflow.md](workflow.md) | Vor jeder Arbeit | Nie auf `main` pushen, Commits nur auf Anweisung, kein KI-Vermerk, Tests nie passend machen, Ablauf «go» |
-| [planning-ground-rules.md](planning-ground-rules.md) | Vor jedem Plan | Fakten belegen, Entscheide dem Menschen überlassen, mit dem Stand beginnen |
-| [impact-analysis-checklist.md](impact-analysis-checklist.md) | In jedem Plan | Fragen zu Daten, Rechten, Datenschutz, Betrieb, Risiko |
-| [plan-review-checklist.md](plan-review-checklist.md) | Bevor ein Plan als fertig gilt | Selbstprüfung des Plans |
-| [plans-and-adrs.md](plans-and-adrs.md) | Beim Planen, bei «go», bei Entscheiden | `plan.md` als Testliste, ADRs für das Warum, Archiv in `docs/plan/` |
-| [testing-principles.md](testing-principles.md) | Beim Schreiben von Tests | Test zuerst, deterministisch, abgelehnter Fall, keine echten Daten |
-| [pr-review-checklist.md](pr-review-checklist.md) | Beim Prüfen eines PR | Vertrauen zuerst, dann Fachgrundlage, Logik, Threads |
-| [project-checks.md](project-checks.md) | Zusammen mit den Checklisten | Was nur in diesem Projekt gilt |
+| [workflow.md](workflow.md) | Before any work | Never push to `main`, commit only when asked, no AI attribution, never bend tests, the "go" loop |
+| [planning-ground-rules.md](planning-ground-rules.md) | Before any plan | Back facts, leave decisions to the human, start from the current state |
+| [impact-analysis-checklist.md](impact-analysis-checklist.md) | In every plan | Questions on data, permissions, privacy, operations, risk |
+| [plan-review-checklist.md](plan-review-checklist.md) | Before a plan counts as done | Self-review of the plan |
+| [plans-and-adrs.md](plans-and-adrs.md) | When planning, on "go", on decisions | `plan.md` as test list, ADRs for the why, archive in `docs/plan/` |
+| [testing-principles.md](testing-principles.md) | When writing tests | Test first, deterministic, rejected case, no real data |
+| [pr-review-checklist.md](pr-review-checklist.md) | When reviewing a PR | Trust first, then domain basis, logic, threads |
+| [project-checks.md](project-checks.md) | Together with the checklists | What applies only to this project |
 
-## Für KI-Werkzeuge
+## For AI tools
 
-- **Beim Start:** `AGENTS.md` und `workflow.md` lesen.
-- **Bei «go»:** Ablauf «go» in `workflow.md`, Testliste in `plan.md`, Aufbau in `plans-and-adrs.md`.
-- **Bei einem Entscheid mit Bestand:** ADR-Entwurf nach `plans-and-adrs.md`.
-- **Fachliche Frage:** in der Fachgrundlage nachschlagen (in `AGENTS.md` genannt), nicht raten.
-- **Beim Review:** `pr-review-checklist.md` und `project-checks.md`.
+- **At the start:** read `AGENTS.md` and `workflow.md`.
+- **On "go":** the "go" loop in `workflow.md`, test list in `plan.md`, structure in `plans-and-adrs.md`.
+- **On a lasting decision:** draft an ADR as described in `plans-and-adrs.md`.
+- **Domain question:** look it up in the domain basis (named in `AGENTS.md`), don't guess.
+- **When reviewing:** `pr-review-checklist.md` and `project-checks.md`.
 
-## Konventionen
+## Conventions
 
-- Skills liegen nur in `.claude/skills/<name>/SKILL.md`. Claude Code und GitHub Copilot lesen beide dort. Keine Kopien in `.agents/skills/` oder `.github/skills/` anlegen, sonst sieht Copilot jeden Skill doppelt. `name:` gleich dem Ordnernamen, `description:` sagt, was der Skill tut und wann er greift.
-- Stimmt ein Dokument nicht mit dem Code überein, im selben Change korrigieren.
+- Everything in this repo is written in English.
+- Skills live only in `.claude/skills/<name>/SKILL.md`. Claude Code and GitHub Copilot both read them there. Do not create copies in `.agents/skills/` or `.github/skills/`, otherwise Copilot sees every skill twice. `name:` equals the folder name, `description:` says what the skill does and when it applies.
+- If a document does not match the code, fix it in the same change.

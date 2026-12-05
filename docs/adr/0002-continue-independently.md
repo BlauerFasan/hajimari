@@ -1,26 +1,30 @@
-# ADR 0002: Hajimari als eigenständiges Projekt weiterführen
+# ADR 0002: Continue Hajimari as an independent project
 
-- **Status:** angenommen
-- **Datum:** 2026-12-05
+- **Status:** accepted
+- **Date:** 2026-12-05
 
-## Kontext
+## Context
 
-Dieses Repo ist ein Fork von `toboshii/hajimari`. Das Original wird nicht mehr gepflegt. Der letzte übernommene Stand ist `b07024d` (Mai 2023). Seitdem sind Abhängigkeiten veraltet (Go 1.19, SvelteKit-Vorabversion, Node 16 im Image), die Helm-Library `common` ist unter ihrer alten Adresse nicht mehr erreichbar, und es gibt keine Tests. Modulpfad, Container-Image und Chart zeigen weiter auf `toboshii`.
+This repo is a fork of `toboshii/hajimari`. The original is no longer maintained. The last adopted state is `b07024d` (May 2023). Since then dependencies have become outdated (Go 1.19, SvelteKit pre-release, Node 16 in the image), the Helm library `common` is no longer reachable at its old address, and there are no tests. Module path, container image and chart still point to `toboshii`.
 
-## Entscheid
+## Decision
 
-1. Das Repo wird **eigenständig weitergeführt**. Der Remote `origin` auf das Original ist entfernt, Änderungen von dort werden nicht mehr erwartet.
-2. **Modulpfad, Image, Chart-Quellen und Links** werden auf den eigenen Namespace umgestellt, in einem eigenen Schritt, sobald die neue Repo-Adresse feststeht (`plan.md`).
-3. **Bestehendes Verhalten bleibt Vorgabe:** Konfiguration, Annotationen `hajimari.io/*`, API und gespeicherte Startseiten bleiben abwärtskompatibel, damit bestehende Installationen ohne Anpassung weiterlaufen.
-4. **Vor Änderungen am bestehenden Code kommen Charakterisierungstests**, die das heutige Verhalten festhalten.
-5. Die Lizenz (`LICENSE`) und der Hinweis auf das Original bleiben erhalten.
+1. The repo is **continued independently**. The remote `origin` pointing to the original has been removed, no changes are expected from there.
+2. **Module path, image, chart sources and links** are switched to our own namespace, in a separate step, once the new repo address is settled (`plan.md`).
+3. **Existing behavior remains the reference:** configuration, `hajimari.io/*` annotations, API and saved start pages stay backward compatible, so existing installations keep running without changes.
+4. **Characterization tests come before changes to existing code**, capturing today's behavior.
+5. The license (`LICENSE`) and the reference to the original are kept.
 
-## Folgen
+## Consequences
 
-- Fehlerbehebungen und Updates liegen allein in diesem Repo.
-- Der Name der API-Gruppe `hajimari.io` und die Annotationen bleiben, auch wenn die Domain nicht mehr zum Projekt gehört. Eine Umbenennung würde jede bestehende Installation brechen.
-- Die ersten Etappen gehen in Tests, Prüfbefehl und CI, bevor neue Funktionen kommen.
+- Bug fixes and updates live in this repo alone.
+- The name of the API group `hajimari.io` and the annotations stay, even though the domain no longer belongs to the project. Renaming them would break every existing installation.
+- The first stages go into tests, check command and CI before new features come.
 
-## Nachtrag 2026-12-05
+## Addendum 2026-12-05
 
-Die neue Adresse steht fest: Repo und Modulpfad `github.com/BlauerFasan/hajimari`, Image `ghcr.io/blauerfasan/hajimari` (`plan.md`, Entscheid I). Das Repo ist ein früherer Fork auf GitHub. Es ist vom Fork-Netzwerk des Originals gelöst, `main` ist auf `b07024d` zurückgesetzt. Der letzte übernommene Stand bleibt damit `b07024d`. Frühere, ungeprüfte Änderungen im Fork liegen auf `archiv/fork-2026-04` und werden nicht übernommen.
+The new address is settled: repo and module path `github.com/BlauerFasan/hajimari`, image `ghcr.io/blauerfasan/hajimari` (`plan.md`, decision I). The repo is a former fork on GitHub. It has been detached from the fork network of the original, `main` has been reset to `b07024d`. The last adopted state therefore remains `b07024d`. Earlier, unreviewed changes in the fork live on `archiv/fork-2026-04` and are not adopted.
+
+## Addendum 2026-12-05 (translation)
+
+Translated from German to English together with all other documents in the repo. The content is unchanged.
