@@ -4,7 +4,9 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	goruntime "runtime"
 	"sort"
+	"strings"
 	"testing"
 
 	"github.com/spf13/viper"
@@ -107,4 +109,27 @@ func TestListApps_IngressListFails_NoKubernetesAppsAtAll(t *testing.T) {
 			t.Errorf("apps = %q, want none (today's behavior)", got)
 		}
 	})
+}
+
+func TestListApps_ApplicationListFails_Crashes(t *testing.T) {
+	dynClient := newDynamicClientWithApplication()
+	// Like the real dynamic client, the reactor returns no list together with the error.
+	dynClient.PrependReactor("list", "applications", func(k8stesting.Action) (bool, runtime.Object, error) {
+		return true, nil, errors.New("applications unavailable")
+	})
+
+	// Today the app service crashes while it fills its cache, because
+	// internal/kube/lists/crdapps reads apps.Items of the nil list after the error.
+	// Known bug, plan.md block 5 fixes it and replaces this test.
+	defer func() {
+		r := recover()
+		if r == nil {
+			t.Fatalf("no crash, want a crash (today's behavior)")
+		}
+		err, ok := r.(goruntime.Error)
+		if !ok || !strings.Contains(err.Error(), "nil pointer dereference") {
+			t.Errorf("crash = %v, want a nil pointer dereference", r)
+		}
+	}()
+	newAppServer(t, newKubeClientWithIngress(), dynClient)
 }

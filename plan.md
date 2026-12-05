@@ -147,7 +147,7 @@ Replica status (`internal/kube/util/replicastatusgetter.go`, `ingressapps`):
 Failure of a source (`internal/services/app.go`, fakes for all sources, necessary `refactor:` steps for constructor dependencies first):
 
 - [x] Reading the Ingresses fails: today `/apps` returns **no** Kubernetes apps, not even `Application`s. Capture it, fix in block 5
-- [ ] Error on `List` of the dynamic fake client for `Application`: today a crash, because `internal/kube/lists/crdapps` accesses `apps.Items` of a `nil` list after the error. Capture it (the test expects the crash and refers to block 5), fix in block 5
+- [x] Error on `List` of the dynamic fake client for `Application`: today a crash, because `internal/kube/lists/crdapps` accesses `apps.Items` of a `nil` list after the error. Capture it (the test expects the crash and refers to block 5), fix in block 5
 
 ## Block 5: Fix bugs before the extension
 
