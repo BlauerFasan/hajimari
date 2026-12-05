@@ -77,3 +77,13 @@ func TestGetURL_RuleHostWithoutTLSAndPath_IsHTTP(t *testing.T) {
 		t.Errorf("GetURL() = %q, want %q", got, want)
 	}
 }
+
+func TestGetURL_WithoutRulesAndURLAnnotation_IsEmpty(t *testing.T) {
+	ingress := newIngress(nil)
+
+	got := wrappers.NewIngressWrapper(ingress).GetURL()
+
+	if got != "" {
+		t.Errorf("GetURL() = %q, want empty", got)
+	}
+}
