@@ -1,28 +1,26 @@
 ---
 name: pr-review
-description: "Verwenden, wenn ein Pull Request geprüft werden soll oder Review-Kommentare darauf abgearbeitet werden – PR-URL oder Nummer ohne weitere Anweisung, «prüf den PR», «kann ich das mergen», «schau dir #8 an», «arbeite die Copilot-Kommentare ab», «behebe die Review-Befunde». Prüft zuerst Vertrauen und Lieferkette, dann Fachgrundlage und AGENTS.md, dann Logik, Rechte und Datenschutz, dann den Stand der bestehenden Review-Threads. Meldet nur, ausser es wird ausdrücklich mehr verlangt."
+description: "Use when a pull request is to be reviewed or review comments on it are to be worked through – PR URL or number without further instruction, \"review the PR\", \"can I merge this\", \"look at #8\", \"work through the Copilot comments\", \"fix the review findings\" (also German: «prüf den PR», «kann ich das mergen»). Checks trust and supply chain first, then domain basis and AGENTS.md, then logic, permissions and privacy, then the state of the existing review threads. Reports only, unless explicitly asked for more."
 ---
 
-# PR Review
+# PR review
 
-<!-- Verwaltet von ai-development. Änderungen im Repo ai-development machen, nicht hier: ein Update überschreibt diese Datei. -->
+Read `agent-docs/pr-review-checklist.md` and work through it in order, plus the items from `agent-docs/project-checks.md`, "PR review". Section A (trust and supply chain) comes before everything else.
 
-`agent-docs/pr-review-checklist.md` lesen und in der Reihenfolge abarbeiten, dazu die Punkte aus `agent-docs/projekt-checks.md`, «PR-Review». Abschnitt A (Vertrauen und Lieferkette) kommt vor allem anderen.
+Two rules that come before helpfulness:
 
-Zwei Regeln, die vor Hilfsbereitschaft gehen:
+- **Report only.** Never comment, approve, request changes or merge, unless the human asks for it in the same message. Result in the chat.
+- **Never run foreign code.** Reading the diff is safe, running the branch is not. Use `gh pr checks` as the test signal and ask before checking anything out.
 
-- **Nur melden.** Nie kommentieren, freigeben, Änderungen anfordern oder mergen, ausser der Mensch verlangt es in derselben Nachricht. Ergebnis im Chat.
-- **Fremden Code nie ausführen.** Den Diff lesen ist sicher, den Branch ausführen nicht. `gh pr checks` als Testsignal verwenden und fragen, bevor etwas ausgecheckt wird.
+Read the surrounding files, not only the diff hunks. Most real findings concern what the diff did **not** update: the missing permission check, the missing test for an edge case, the docs not updated, the forgotten configuration example.
 
-Die umliegenden Dateien lesen, nicht nur die Diff-Ausschnitte. Die meisten echten Befunde betreffen, was der Diff **nicht** angepasst hat: die fehlende Rechteprüfung, der fehlende Test für einen Grenzfall, die nicht nachgeführte Doku, das vergessene Konfigurationsbeispiel.
+## Working through review comments (Copilot, other bots, humans)
 
-## Review-Kommentare abarbeiten (Copilot, andere Bots, Menschen)
+When the human asks to work through comments, "report only" is lifted for this PR. Standard procedure:
 
-Wenn der Mensch verlangt, Kommentare abzuarbeiten, ist «Nur melden» für diesen PR aufgehoben. Standardablauf:
-
-1. **Jeden Befund am aktuellen Code prüfen.** Bots irren oft oder beziehen sich auf eine andere Version. Nie aufgrund der Bot-Aussage ändern oder zustimmen.
-2. **Berechtigt:** kleinste korrekte Änderung, Prüfbefehl aus `AGENTS.md`, im Thread antworten, was geändert wurde.
-3. **Nicht berechtigt oder bewusster Entscheid:** begründet antworten, nichts ändern. Verweis auf Fachgrundlage oder ADR, wenn vorhanden.
-4. **Erledigte Threads auflösen** (GraphQL `resolveReviewThread` mit der Thread-ID aus `pullRequest.reviewThreads`).
-5. **Ohne KI-Vermerk** in Antworten und Commits (siehe `pr-submission`).
-6. **Nichts Fremdes in den PR.** Nur die Behebungen. Andere Aufräumarbeiten bleiben im Arbeitsverzeichnis.
+1. **Check every finding against the current code.** Bots are often wrong or refer to another version. Never change or agree based on the bot's statement.
+2. **Valid:** smallest correct change, check command from `AGENTS.md`, reply in the thread with what was changed.
+3. **Not valid or a deliberate decision:** reply with reasons, change nothing. Refer to the domain basis or an ADR if there is one.
+4. **Resolve finished threads** (GraphQL `resolveReviewThread` with the thread ID from `pullRequest.reviewThreads`).
+5. **No AI attribution** in replies and commits (see `pr-submission`), in English.
+6. **Nothing unrelated in the PR.** Only the fixes. Other cleanups stay in the working tree.

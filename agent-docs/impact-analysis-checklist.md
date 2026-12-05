@@ -1,38 +1,37 @@
-<!-- Verwaltet von ai-development. Änderungen im Repo ai-development machen, nicht hier: ein Update überschreibt diese Datei. -->
-# Checkliste Auswirkungen
+# Impact checklist
 
-Für die Skills `enhancement-plan` und `issue-plan`, zusammen mit `planning-ground-rules.md`. Jeden Punkt im Plan beantworten. «Nicht zutreffend» braucht eine Begründung in einer Zeile. Danach die projektbezogenen Fragen aus `projekt-checks.md`, «Auswirkungen».
+For the skills `enhancement-plan` and `issue-plan`, together with `planning-ground-rules.md`. Answer every item in the plan. "Not applicable" needs a one-line reason. Then the project-specific questions from `project-checks.md`, "Impact".
 
-## Bestehende Daten und Konfiguration
+## Existing data and configuration
 
-- **Bestehende Daten:** Werden gespeicherte Daten geändert, neu gedeutet oder müssen sie nachgetragen werden? Ist der Standardwert für alte Einträge sicher?
-- **Bestehende Konfiguration:** Funktionieren vorhandene Konfigurationsdateien, Umgebungsvariablen, Helm-Values oder Manifeste unverändert weiter? Braucht es eine Migration oder einen Hinweis im Changelog?
-- **Schnittstellen:** Ändert sich eine API, ein Dateiformat, ein CLI-Argument oder ein Event, das andere nutzen? Ist das abwärtskompatibel?
+- **Existing data:** is stored data changed, reinterpreted or does it need backfilling? Is the default safe for old entries?
+- **Existing configuration:** do existing config files, environment variables, Helm values or manifests keep working unchanged? Is a migration or a changelog note needed?
+- **Interfaces:** does an API, file format, CLI argument or event used by others change? Is it backward compatible?
 
-## Rechte und Rollen
+## Permissions and roles
 
-- Wer darf das? Wird es serverseitig geprüft?
-- Kann jemand dadurch mehr sehen oder ändern als vorher?
+- Who may do this? Is it checked on the server?
+- Can someone see or change more than before because of it?
 
-## Datenschutz
+## Privacy
 
-- Werden neue personenbezogene Daten erfasst, angezeigt oder geloggt?
-- Personendaten oder Geheimnisse in Logs, Fehlermeldungen, Exporten?
+- Is new personal data collected, displayed or logged?
+- Personal data or secrets in logs, error messages, exports?
 
-## Betrieb
+## Operations
 
-- Neue Umgebungsvariablen oder Secrets: dokumentiert, nie im Image?
-- Rollout-Reihenfolge: Funktioniert der alte Code mit neuen Daten oder Konfigurationen während des Rollouts und umgekehrt?
-- Ressourcen: mehr Speicher, CPU, Netzwerkzugriffe, neue externe Dienste?
-- Beobachtbarkeit: Sieht man im Log oder in Metriken, wenn es schiefgeht?
+- New environment variables or secrets: documented, never in the image?
+- Rollout order: does the old code work with new data or configuration during the rollout, and vice versa?
+- Resources: more memory, CPU, network calls, new external services?
+- Observability: can you see in the log or in metrics when it goes wrong?
 
-## Risiko
+## Risk
 
-- Leistung: neue Abfragen, Schleifen über grosse Mengen, N+1, fehlende Caches oder Indizes.
-- Sicherheit: neue Eingaben, neue Endpunkte ohne Login, neue Drittanbieter oder Abhängigkeiten.
-- Rückweg: Lässt sich die Änderung ohne Datenverlust zurücknehmen?
-- Grösse: S, M oder L, und ob sie in mehrere PRs gehört.
+- Performance: new queries, loops over large sets, N+1, missing caches or indexes.
+- Security: new input, new endpoints without login, new third parties or dependencies.
+- Way back: can the change be reverted without data loss?
+- Size: S, M or L, and whether it belongs in several PRs.
 
-## Urteil
+## Verdict
 
-Den Plan mit einer Zeile beenden: **Auswirkung: keine / gering / mittel / hoch**, und das grösste einzelne Risiko.
+End the plan with one line: **Impact: none / low / medium / high**, and the single biggest risk.

@@ -1,73 +1,73 @@
-> Vor dem Einreichen lokal den Prüfbefehl aus `AGENTS.md` laufen lassen. Titel mit Typ beginnen: `feat:`, `fix:`, `docs:`, `refactor:`, `chore:`, `ci:`, `security:`. Kurz und von Hand formuliert, keine eingefügten Rohzusammenfassungen.
+> Before submitting, run the check command from `AGENTS.md` locally. Start the title with a type: `feat:`, `fix:`, `docs:`, `refactor:`, `chore:`, `ci:`, `security:`. Short and written by hand, no pasted raw summaries.
 
-## Beschreibung
+## Description
 
-**Welches Problem löst dieser PR?**
-(1–2 Sätze)
+**What problem does this PR solve?**
+(1–2 sentences)
 
-**Wie ist es umgesetzt?**
-(Kurz, technisch)
+**How is it implemented?**
+(Short, technical)
 
-**Bezug:** Closes #
-<!-- Nur ein Teil? "Part of #" verwenden. -->
+**Reference:** Closes #
+<!-- Only part of it? Use "Part of #". -->
 
-## So testen
+## How to test
 
 1. …
 2. …
 
-## Art
+## Type
 
-- [ ] Fehlerbehebung
-- [ ] Neues Feature
+- [ ] Bug fix
+- [ ] New feature
 - [ ] Refactoring
-- [ ] Abhängigkeiten
-- [ ] Doku oder Agent-Anleitungen
+- [ ] Dependencies
+- [ ] Docs or agent guides
 
-## Checkliste
+## Checklist
 
-**Alle PRs:**
+**All PRs:**
 
-- [ ] Prüfbefehl aus `AGENTS.md` lokal grün
-- [ ] Keine Geheimnisse, keine echten Personendaten
-- [ ] Struktur- und Verhaltensänderungen in getrennten Commits
+- [ ] Check command from `AGENTS.md` green locally
+- [ ] No secrets, no real personal data
+- [ ] Structure and behavior changes in separate commits
 
-**Neue oder geänderte Schnittstellen und Konfiguration:**
+**New or changed interfaces and configuration:**
 
-- [ ] Für alle ohne Login erreichbar: geprüft, was dadurch sichtbar oder änderbar wird
-- [ ] Eingaben validiert, Test für den abgelehnten Fall
-- [ ] Abwärtskompatibel oder Bruch im PR-Text beschrieben
-- [ ] Doku und Beispiele nachgeführt
+- [ ] Reachable by anyone without login: checked what becomes visible or changeable
+- [ ] Input validated, test for the rejected case
+- [ ] Backward compatible, or the break is described in the PR description
+- [ ] Docs and examples updated
 
-**Oberfläche:**
+**User interface:**
 
-- [ ] Screenshots oder Aufnahme angehängt
+- [ ] Screenshots or recording attached
 
-**Struktur oder Konventionen geändert:**
+**Structure or conventions changed:**
 
-- [ ] `AGENTS.md` und `agent-docs/` nachgeführt
+- [ ] `AGENTS.md` and `agent-docs/` updated
 
-**Konfiguration, Annotationen, API:**
+**Configuration, annotations, API:**
 
-- [ ] Bestehende `config.yaml`, Annotationen `hajimari.io/*` und gespeicherte Startseiten funktionieren unverändert
-- [ ] Neue Schlüssel mit Standardwert in `SetDefaults`, in `config.yaml.example` und im Chart
-- [ ] API-Felder geändert: Frontend im selben PR angepasst
+- [ ] Existing `config.yaml`, `hajimari.io/*` annotations and saved start pages work unchanged
+- [ ] New keys with a default in `SetDefaults`, in `config.yaml.example` and in the chart
+- [ ] API fields changed: frontend updated in the same PR
 
-**Helm-Chart:**
+**Helm chart:**
 
-- [ ] Chart-Version erhöht
-- [ ] `README.md` über `README.md.gotmpl` erzeugt
-- [ ] RBAC unverändert bei `get` und `list`, oder Erweiterung im PR-Text begründet
+- [ ] Chart version bumped
+- [ ] `README.md` generated from `README.md.gotmpl`
+- [ ] RBAC unchanged at `get` and `list`, or the extension is justified in the PR description
 
-## Nachweis
+## Evidence
 
 <details>
-<summary>Aufklappen</summary>
+<summary>Expand</summary>
 
-Screenshots, Testausgabe oder Request-Ausgabe.
+Screenshots, test output or request output.
 
 </details>
 
-## Hinweise für das Review
+## Notes for the review
 
-(Optional: Zielkonflikte, offene Fragen, Bereiche für gezieltes Feedback)
+(Optional: trade-offs, open questions, areas for targeted feedback)

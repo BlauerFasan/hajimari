@@ -1,8 +1,8 @@
-# Abgeschlossene Pläne
+# Completed plans
 
-Hier landen die Testlisten abgeschlossener Etappen, als `<etappe>-<thema>.md`. Die Testliste der laufenden Etappe liegt als `plan.md` im Repo-Root, damit sie für den Ablauf «go» immer am selben Ort zu finden ist. Regeln: `agent-docs/plan-und-adr.md`.
+The test lists of completed stages end up here, as `<stage>-<topic>.md`. The test list of the current stage lives as `plan.md` in the repo root, so the "go" loop always finds it in the same place. Rules: `agent-docs/plans-and-adrs.md`.
 
-Begründungen, die über eine Etappe hinaus wichtig sind, gehören nicht hierher, sondern als ADR nach `docs/adr/`.
+Reasons that matter beyond a stage do not belong here, but as an ADR in `docs/adr/`.
 
-| Datei | Inhalt |
+| File | Content |
 | --- | --- |
