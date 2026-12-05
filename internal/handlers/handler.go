@@ -44,7 +44,7 @@ func NewHandler() http.Handler {
 	if viper.GetBool("memory") {
 		store = stores.NewMemoryStore()
 	} else {
-		store = stores.NewFileStore()
+		store = stores.NewFileStore("/data")
 	}
 
 	startpageService := services.NewStartpageService(store, logger)
