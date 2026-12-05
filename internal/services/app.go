@@ -43,8 +43,8 @@ func NewAppService(logger *logrus.Logger, getKubeClient KubeClientFunc, getDynam
 	updaterChan := make(chan struct{})
 	mutex = sync.RWMutex{}
 
-	kubeAppCache = getKubeApps(getKubeClient, getDynamicClient)
-	go startKubeAppCacheUpdater(ticker, updaterChan, getKubeClient, getDynamicClient)
+	kubeAppCache = getKubeApps(logger, getKubeClient, getDynamicClient)
+	go startKubeAppCacheUpdater(logger, ticker, updaterChan, getKubeClient, getDynamicClient)
 
 	return &appService{logger: logger}
 }
@@ -53,7 +53,7 @@ func (as *appService) GetCachedKubeApps() []models.AppGroup {
 	return kubeAppCache
 }
 
-func getKubeApps(getKubeClient KubeClientFunc, getDynamicClient DynamicClientFunc) []models.AppGroup {
+func getKubeApps(logger *logrus.Logger, getKubeClient KubeClientFunc, getDynamicClient DynamicClientFunc) []models.AppGroup {
 	appConfig, err := config.GetConfig()
 	if err != nil {
 		logger.Error("Failed to read configuration for hajimari: ", err)
@@ -106,14 +106,14 @@ func getKubeApps(getKubeClient KubeClientFunc, getDynamicClient DynamicClientFun
 	return ingressApps
 }
 
-func startKubeAppCacheUpdater(ticker *time.Ticker, updaterChan chan struct{}, getKubeClient KubeClientFunc, getDynamicClient DynamicClientFunc) {
+func startKubeAppCacheUpdater(logger *logrus.Logger, ticker *time.Ticker, updaterChan chan struct{}, getKubeClient KubeClientFunc, getDynamicClient DynamicClientFunc) {
 	logger.Info("KubeApp cache daemon started")
 	for {
 		select {
 		case <-ticker.C:
 			// update cache
 			mutex.Lock() // lock the cache before writing to it
-			kubeAppCache = getKubeApps(getKubeClient, getDynamicClient)
+			kubeAppCache = getKubeApps(logger, getKubeClient, getDynamicClient)
 			mutex.Unlock() // unlock the cache after writing to it
 		case <-updaterChan:
 			// stop the daemon
