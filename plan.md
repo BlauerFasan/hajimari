@@ -19,7 +19,7 @@ Sources: `AGENTS.md` ("Goal", "Status", "Core domain rules"), ADR 0002, ADR 0003
 
 | # | Block | Reference | State |
 | --- | --- | --- | --- |
-| 1 | Fix known findings (`go vet`, `svelte-check`) | AGENTS.md "Status" | open |
+| 1 | Fix known findings (`go vet`, `svelte-check`) | AGENTS.md "Status" | done |
 | 2 | Check command `make check` | AGENTS.md "Definition of Done" | open |
 | 3 | Helm chart buildable and publishable again | AGENTS.md "Status" | open, decision A made |
 | 4 | Characterization tests backend | ADR 0002 | open |
@@ -44,7 +44,7 @@ Sources: `AGENTS.md` ("Goal", "Status", "Core domain rules"), ADR 0002, ADR 0003
 - [x] `go vet ./...` without findings: the message when decoding an `Application` in `internal/hajimari/crdapps/apps.go:72` names namespace and name with `Errorf`
 - [x] `go test ./...` exits with 0 (still without tests of our own)
 - [x] `npm run check --prefix frontend/` without errors (16 today). For this the API types live in one place, not in every component
-- [ ] Counter-check frontend: `npm run build` succeeds, and in the browser apps, bookmarks, search and saving a start page of your own show the same as before (with `MEMORY=true`, describe the run)
+- [x] Counter-check frontend: `npm run build` succeeds, and in the browser apps, bookmarks, search and saving a start page of your own show the same as before (with `MEMORY=true`, describe the run)
 
 ## Block 2: Check command `make check`
 
