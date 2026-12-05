@@ -110,7 +110,7 @@ Filters (`internal/hajimari/ingressapps/filters.go`):
 Ingress to app (`internal/kube/wrappers/ingress.go`):
 
 - [x] `hajimari.io/url: "https://x.example/path"`: the URL is exactly this
-- [ ] `hajimari.io/url` invalid (`"not a url"`): the URL is empty
+- [x] `hajimari.io/url` invalid (`"not a url"`): the URL is empty
 - [ ] TLS host `a.example`, rule path `/app/`: the URL is `https://a.example/app`
 - [ ] Without TLS, rule host `b.example`, without path: the URL is `http://b.example`
 - [ ] Without rules and without `hajimari.io/url`: the URL is empty
