@@ -121,7 +121,7 @@ Namespaces (`internal/kube/util/namespaces.go`, fake client):
 
 - [x] `namespaceSelector.any: true`: the result is exactly "all namespaces" (empty name)
 - [x] `matchNames` with a duplicate (`[a, b, a]`): result `[a, b]`
-- [ ] `labelSelector` with `team: x` and additionally `matchNames: [c]`: the result is the namespaces with the label plus `c`, without duplicates. Counter-check: a namespace without the label is missing
+- [x] `labelSelector` with `team: x` and additionally `matchNames: [c]`: the result is the namespaces with the label plus `c`, without duplicates. Counter-check: a namespace without the label is missing
 
 Configuration (`internal/config`):
 
