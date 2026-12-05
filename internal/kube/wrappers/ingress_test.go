@@ -64,3 +64,16 @@ func TestGetURL_TLSHostAndRulePath_IsHTTPSWithoutTrailingSlash(t *testing.T) {
 		t.Errorf("GetURL() = %q, want %q", got, want)
 	}
 }
+
+func TestGetURL_RuleHostWithoutTLSAndPath_IsHTTP(t *testing.T) {
+	ingress := newIngress(nil)
+	ingress.Spec = networkingv1.IngressSpec{
+		Rules: []networkingv1.IngressRule{{Host: "b.example"}},
+	}
+
+	got := wrappers.NewIngressWrapper(ingress).GetURL()
+
+	if want := "http://b.example"; got != want {
+		t.Errorf("GetURL() = %q, want %q", got, want)
+	}
+}
