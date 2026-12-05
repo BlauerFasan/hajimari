@@ -125,7 +125,7 @@ Namespaces (`internal/kube/util/namespaces.go`, fake client):
 
 Configuration (`internal/config`):
 
-- [ ] Without a configuration file after `SetDefaults`: `Title` is `Hajimari`, `DefaultSearchProvider` is `Google`, there are 6 search providers, `ShowAppStatus` is `true`, `DefaultEnable` is `false`
+- [x] Without a configuration file after `SetDefaults`: `Title` is `Hajimari`, `DefaultSearchProvider` is `Google`, there are 6 search providers, `ShowAppStatus` is `true`, `DefaultEnable` is `false`
 - [ ] `config.yaml.example` can be read: `namespaceSelector.matchNames` is `[default, downloads, media]`, `defaultEnable` is `true`
 
 Start pages (`internal/stores/memory.go`, `internal/handlers/startpage.go` with `httptest` and the memory store):
