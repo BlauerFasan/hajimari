@@ -17,15 +17,21 @@ import (
 	"github.com/toboshii/hajimari/internal/stores"
 )
 
-// newStartpageServer serves only the start page resource with the memory store.
-// handlers.NewHandler is not used, because it always starts the app service,
-// which needs a Kubernetes configuration (plan.md, block 5).
-// The handlers read the configuration through viper, so the defaults are set.
-func newStartpageServer(t *testing.T) *httptest.Server {
+// useDefaultConfig gives the global viper configuration, which the handlers read,
+// only the defaults, and clears it again after the test.
+func useDefaultConfig(t *testing.T) {
 	t.Helper()
 	viper.Reset()
 	t.Cleanup(viper.Reset)
 	config.SetDefaults()
+}
+
+// newStartpageServer serves only the start page resource with the memory store
+// and the default configuration. handlers.NewHandler is not used, because it
+// always starts the app service, which needs a Kubernetes configuration (plan.md, block 5).
+func newStartpageServer(t *testing.T) *httptest.Server {
+	t.Helper()
+	useDefaultConfig(t)
 
 	service := services.NewStartpageService(stores.NewMemoryStore(), log.New())
 	server := httptest.NewServer(handlers.NewStartpageResource(service).StartpageRoutes())
