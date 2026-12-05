@@ -36,7 +36,10 @@ Always apply, for every tool. Reasons and details: `agent-docs/workflow.md`.
 
 - **There are no tests.** Every change therefore starts with characterization tests that capture today's behavior before anything is changed (`plan.md`, block 4).
 - **Known bugs with their own block 5 in `plan.md`:** if one Kubernetes source fails, `/apps` returns no Kubernetes apps at all. The status ratio is rounded before `* 100` (2 of 3 gives 100 %). The app cache is read without a read lock. `startpageID` goes unchecked into the file path. Without a Kubernetes configuration the server crashes.
-- **Known findings** (not caused by us, do not fix them on the side, they have their own blocks in `plan.md`): the Helm dependency `common` 0.2.2 from `https://bjw-s.github.io/helm-charts` is no longer reachable (404).
+- **Known findings** (not caused by us, do not fix them on the side, they have their own blocks in `plan.md`):
+  - `golangci-lint` has 15 findings on `8569789` (7 `errcheck`, block 5, 8 `staticcheck`, block 6). `make check` only reports new ones (`--new-from-rev`, decision J).
+  - `govulncheck` reports 12 reachable vulnerabilities in `golang.org/x/net`, `golang.org/x/text` and `github.com/go-chi/chi/v5` (block 12). Until then `make check` shows them without failing (`Error 1 (ignored)`).
+  - The Helm dependency `common` 0.2.2 from `https://bjw-s.github.io/helm-charts` is no longer reachable (404).
 - **CI does not check pull requests**, except for chart changes. `ci.yaml` only builds an image after a push to `main`.
 - **HTTPRoutes are not read yet.** Only Ingresses and the CRD `Application` (`plan.md`, blocks 6 to 8).
 - **Module path, image and chart** still point to `toboshii` (`go.mod`, `ghcr.io/toboshii/hajimari`, `Chart.yaml`). The switch to `github.com/BlauerFasan/hajimari` and `ghcr.io/blauerfasan/hajimari` is a block of its own in `plan.md` (block 10).
@@ -108,6 +111,7 @@ Always apply, for every tool. Reasons and details: `agent-docs/workflow.md`.
 make deps                     # npm install in the frontend
 MEMORY=true LOG_LEVEL=debug go run ./cmd/hajimari   # backend on :3000, needs a built frontend
 make dev                      # backend (air, hot reload) and frontend (vite dev) together
+make check                    # all local checks, see "Definition of Done"
 ```
 
 - The configuration comes from `./config.yaml` (copy of `config.yaml.example`, not versioned), `/config` or `~/.hajimari`. Without a configuration file the server does not start.
@@ -128,16 +132,14 @@ In `.claude/skills/<name>/SKILL.md`. Claude Code and GitHub Copilot both read th
 
 ## Definition of Done
 
-Until `make check` exists (`plan.md`, block 2), this sequence applies. Prerequisite: `make deps`.
+Prerequisite: `make deps`. Needs no cluster.
 
 ```bash
-npm run build --prefix frontend/          # build the frontend, needed for go:embed
-gofmt -l -s .                             # expected: no output
-go vet ./...                              # expected: no output
-go test -cover ./...                      # expected: exit code 0
-npm run check --prefix frontend/          # expected: 0 errors
+make check                                # expected: exit code 0
 helm lint charts/hajimari                 # only for chart changes, needs helm dependency build
 ```
+
+`make check` builds the frontend (needed for `go:embed`) and runs `gofmt -l -s`, `go vet`, `go test -cover`, `svelte-check`, `golangci-lint` and `govulncheck`, the last two with fixed versions from the `Makefile`. It stops at the first failing step. Expected today: `0 issues.` from `golangci-lint`, `govulncheck` lists the 12 known vulnerabilities followed by `Error 1 (ignored)` (see "Status").
 
 Report with the actual output, not with "should be green". A new finding is never "known". As soon as a block in `plan.md` fixes a known finding, update it here and under "Status".
 

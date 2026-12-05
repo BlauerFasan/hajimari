@@ -20,7 +20,7 @@ Sources: `AGENTS.md` ("Goal", "Status", "Core domain rules"), ADR 0002, ADR 0003
 | # | Block | Reference | State |
 | --- | --- | --- | --- |
 | 1 | Fix known findings (`go vet`, `svelte-check`) | AGENTS.md "Status" | done |
-| 2 | Check command `make check` | AGENTS.md "Definition of Done" | open |
+| 2 | Check command `make check` | AGENTS.md "Definition of Done" | done |
 | 3 | Helm chart buildable and publishable again | AGENTS.md "Status" | open, decision A made |
 | 4 | Characterization tests backend | ADR 0002 | open |
 | 5 | Fix bugs before the extension | ADR 0003, review 2026-12-05 | open |
@@ -65,7 +65,7 @@ Sources: `AGENTS.md` ("Goal", "Status", "Core domain rules"), ADR 0002, ADR 0003
 - [x] Counter-check: a badly formatted Go file makes `make check` exit with an error code, and the output names the file
 - [x] Counter-check: a failing Go test makes `make check` exit with an error code
 - [x] Counter-check: a type error in a Svelte component makes `make check` exit with an error code
-- [ ] `AGENTS.md` ("Status", "Definition of Done") names `make check` instead of the command sequence, the known findings are removed
+- [x] `AGENTS.md` ("Status", "Definition of Done") names `make check` instead of the command sequence, the known findings are removed
 
 ## Block 3: Helm chart buildable again
 
