@@ -148,3 +148,35 @@ func TestDeleteStartpage_ThenGetIsNotFound(t *testing.T) {
 		t.Errorf("GET after DELETE status = %d, want %d", resp.StatusCode, http.StatusNotFound)
 	}
 }
+
+func TestGetDefaultStartpage_ReturnsConfigValuesAndGlobalBookmarks(t *testing.T) {
+	server := newStartpageServer(t)
+	// Set like a config file would, after the defaults.
+	viper.Set("title", "Cluster Start")
+	viper.Set("globalBookmarks", []map[string]any{{
+		"group": "Docs",
+		"bookmarks": []map[string]any{
+			{"name": "Example", "icon": "mdi:book", "url": "https://docs.example"},
+		},
+	}})
+
+	var got models.Startpage
+	resp := do(t, http.MethodGet, server.URL+"/", "", &got)
+
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("GET status = %d, want %d", resp.StatusCode, http.StatusOK)
+	}
+	if got.Title != "Cluster Start" {
+		t.Errorf("Title = %q, want %q (from the configuration)", got.Title, "Cluster Start")
+	}
+	if got.DefaultSearchProvider != "Google" {
+		t.Errorf("DefaultSearchProvider = %q, want %q (default of the configuration)", got.DefaultSearchProvider, "Google")
+	}
+	wantBookmarks := []models.BookmarkGroup{{
+		Group:     "Docs",
+		Bookmarks: []models.Bookmark{{Name: "Example", Icon: "mdi:book", URL: "https://docs.example"}},
+	}}
+	if !reflect.DeepEqual(got.Bookmarks, wantBookmarks) {
+		t.Errorf("Bookmarks = %+v, want %+v (globalBookmarks)", got.Bookmarks, wantBookmarks)
+	}
+}
