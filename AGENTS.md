@@ -10,6 +10,10 @@ Die allgemeinen Regeln stehen im Block «Grundregeln» unten, Details in `agent-
 
 **Fachgrundlage:** `README.md` (Funktionen), `config.yaml.example` (alle Einstellungen mit Standardwerten), `charts/hajimari/README.md` und `charts/hajimari/values.yaml` (Installation), `internal/annotations/annotations.go` (Annotationen). Das bestehende Verhalten gilt als Vorgabe: Änderungen daran sind Entscheide des Menschen, nicht Aufräumarbeit. Bei Widerspruch zwischen Code und Doku: melden, der Mensch entscheidet.
 
+## Ziel
+
+**Hajimari soll Apps auch über HTTPRoutes der Gateway API finden** (`gateway.networking.k8s.io/v1`, im eigenen Cluster mit Envoy Gateway), mit denselben Annotationen `hajimari.io/*` wie bei Ingresses, und damit wieder im eigenen Cluster laufen (Repo `home-ops`). Dort liegt Hajimari heute im Archiv, weil die Apps nach dem Wechsel von Traefik-Ingress auf Envoy Gateway nur noch HTTPRoutes haben. Alles in `plan.md` dient diesem Ziel. Entscheide C bis G dort, Begründung in ADR 0003.
+
 Schnelleinstieg für KI-Werkzeuge: `agent-docs/README.md`.
 
 <!-- ai-development:grundregeln:start (verwaltet, wird bei einem Update ersetzt) -->
@@ -31,9 +35,10 @@ Gelten immer, für alle Werkzeuge. Begründungen und Details: `agent-docs/arbeit
 
 ## Stand
 
-- **Es gibt keine Tests.** Jede Änderung beginnt deshalb mit Charakterisierungstests, die das heutige Verhalten festhalten, bevor etwas geändert wird (`plan.md`, Block 3).
+- **Es gibt keine Tests.** Jede Änderung beginnt deshalb mit Charakterisierungstests, die das heutige Verhalten festhalten, bevor etwas geändert wird (`plan.md`, Block 4).
 - **Bekannte Befunde** (nicht selbst verursacht, nicht nebenbei beheben, sie haben eigene Blöcke in `plan.md`): `go vet` meldet `internal/hajimari/crdapps/apps.go:72` (lässt deshalb auch `go test ./...` scheitern), `svelte-check` meldet 16 Fehler, die Helm-Abhängigkeit `common` 0.2.2 aus `https://bjw-s.github.io/helm-charts` ist nicht mehr erreichbar (404).
 - **Die CI prüft Pull Requests nicht**, ausser Änderungen am Chart. `ci.yaml` baut nur nach einem Push auf `main` ein Image.
+- **HTTPRoutes werden noch nicht gelesen.** Nur Ingresses und die CRD `Application` (`plan.md`, Blöcke 5 bis 7).
 - **Modulpfad, Image und Chart** zeigen noch auf `toboshii` (`go.mod`, `ghcr.io/toboshii/hajimari`, `Chart.yaml`). Die Umstellung ist ein eigener Block in `plan.md` und wartet auf die neue Repo-Adresse.
 
 ## Stack
@@ -75,7 +80,9 @@ Gelten immer, für alle Werkzeuge. Begründungen und Details: `agent-docs/arbeit
 - **Die API ist die Schnittstelle zum Frontend.** Felder in `internal/models` nicht umbenennen, ohne das Frontend im selben Change anzupassen. Gespeicherte Startseiten in `/data` müssen nach einem Update weiter lesbar sein.
 - **Welche Ingresses erscheinen:** Mit `defaultEnable: true` alle, ausser `hajimari.io/enable: "false"`. Mit `defaultEnable: false` nur die mit `hajimari.io/enable: "true"`. Ist `instanceName` gesetzt, zusätzlich nur die, deren `hajimari.io/instance` (kommagetrennt) den Namen enthält.
 - **URL einer App:** `hajimari.io/url`, sonst erster TLS-Host mit `https://`, sonst erster Rule-Host mit `http://`, jeweils mit dem ersten Pfad ohne abschliessenden `/`.
-- **Hajimari liest den Cluster nur.** Keine schreibenden Kubernetes-Zugriffe, RBAC im Chart bleibt bei `get` und `list`.
+- **HTTPRoutes (geplant, `plan.md` Block 6):** dieselben Filter und Annotationen wie beim Ingress. URL aus `hajimari.io/url`, sonst Schema aus dem Listener des Gateways (`parentRefs[0].sectionName`, Protokoll `HTTPS` → `https://`), erster Eintrag in `hostnames` und erster Pfad. Fehlt die HTTPRoute-CRD im Cluster, ist das kein Fehler. Gelesen über den dynamischen Client, nicht über das Modul `sigs.k8s.io/gateway-api`.
+- **Fehler einer Quelle dürfen die anderen nicht verdrängen:** Scheitert das Lesen von HTTPRoutes, `Application`s oder Ingresses, erscheinen die Apps der übrigen Quellen trotzdem.
+- **Hajimari liest den Cluster nur.** Keine schreibenden Kubernetes-Zugriffe, RBAC im Chart bleibt bei `get` und `list` (ab Block 7 auch auf `httproutes` und `gateways`).
 
 ## Projektregeln für Code
 
@@ -121,7 +128,7 @@ In `.claude/skills/<name>/SKILL.md`. Claude Code und GitHub Copilot lesen diesen
 
 ## Definition of Done
 
-Bis `make check` existiert (`plan.md`, Block 1), gilt diese Folge. Voraussetzung: `make deps`.
+Bis `make check` existiert (`plan.md`, Block 2), gilt diese Folge. Voraussetzung: `make deps`.
 
 ```bash
 npm run build --prefix frontend/          # Frontend bauen, nötig für go:embed

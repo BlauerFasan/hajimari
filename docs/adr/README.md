@@ -8,3 +8,4 @@ Einen angenommenen ADR nicht umschreiben. Ändert sich der Entscheid, einen neue
 | --- | --- | --- |
 | 0001 | [Anleitungen für KI-Werkzeuge aus ai-development](0001-ki-anleitungen.md) | angenommen |
 | 0002 | [Hajimari als eigenständiges Projekt weiterführen](0002-eigenstaendig-weiterfuehren.md) | angenommen |
+| 0003 | [Apps aus HTTPRoutes der Gateway API](0003-gateway-api-httproute.md) | angenommen |

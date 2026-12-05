@@ -6,7 +6,7 @@ Ergänzt die allgemeinen Checklisten aus `ai-development` (`impact-analysis-chec
 
 Jeder Plan sagt pro Bereich «geändert», «nicht betroffen (warum)» oder «braucht Nacharbeit»:
 
-**App-Erkennung (Ingress, CRD, Custom Apps), Konfiguration (`config.yaml`, Standardwerte), API (`/apps`, `/bookmarks`, `/startpage`), gespeicherte Startseiten (`/data`), Frontend, Helm-Chart (Values, Templates, CRD, RBAC), Image und CI, Doku (`README.md`, Chart-README, `config.yaml.example`).**
+**App-Erkennung (Ingress, HTTPRoute und Gateway, CRD, Custom Apps), Konfiguration (`config.yaml`, Standardwerte), API (`/apps`, `/bookmarks`, `/startpage`), gespeicherte Startseiten (`/data`), Frontend, Helm-Chart (Values, Templates, CRD, RBAC), Image und CI, Doku (`README.md`, Chart-README, `config.yaml.example`).**
 
 ## Auswirkungen
 
@@ -25,7 +25,10 @@ Zusätzliche Fragen zu `impact-analysis-checklist.md`:
 Häufige Fehlerursachen in diesem Projekt, für den Skill `issue-plan`:
 
 - **Annotation oder Filter:** App fehlt, weil `defaultEnable`, `hajimari.io/enable` oder `hajimari.io/instance` nicht zusammenpassen (`internal/hajimari/ingressapps/filters.go`), oder weil der Namespace nicht im `namespaceSelector` steht.
+- **HTTPRoute fehlt oder URL falsch:** HTTPRoute-CRD nicht installiert, Route in einem Namespace ausserhalb von `namespaceSelector`, RBAC ohne `httproutes` oder `gateways`, `sectionName` zeigt auf einen Listener, den es nicht gibt, Wildcard-Hostname ohne `hajimari.io/url`.
+- **Unbekannte Annotation:** `hajimari.io/description` gibt es nicht, gemeint ist `hajimari.io/info`. Tippfehler in Annotationen werden still ignoriert.
 - **URL falsch:** Reihenfolge `hajimari.io/url` → TLS-Host → Rule-Host, nur die erste Rule und der erste Pfad zählen (`internal/kube/wrappers/ingress.go`).
+- **Alle Apps weg:** `getKubeApps` in `internal/services/app.go` gibt bei einem Fehler irgendeiner Quelle gar keine Apps zurück.
 - **Veralteter Stand:** Die Kubernetes-Apps kommen aus einem Cache, der alle 60 s neu geladen wird (`internal/services/app.go`). Änderungen im Cluster erscheinen verzögert.
 - **Fehler verschluckt:** Viele Fehler werden nur geloggt und nicht zurückgegeben. In `ingressapps.Populate` überschreibt der Instanz-Filter einen Fehler aus dem ersten Schritt.
 - **Konfiguration:** viper liest Schlüssel ohne Rücksicht auf Gross- und Kleinschreibung. Ein Tippfehler in `config.yaml` fällt still auf den Standardwert zurück.
