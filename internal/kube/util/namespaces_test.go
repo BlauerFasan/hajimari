@@ -23,3 +23,16 @@ func TestPopulateNamespaceList_Any_IsExactlyAllNamespaces(t *testing.T) {
 		t.Errorf("PopulateNamespaceList() = %q, want %q", got, want)
 	}
 }
+
+func TestPopulateNamespaceList_MatchNamesWithDuplicate_IsDeduplicatedInOrder(t *testing.T) {
+	selector := config.NamespaceSelector{MatchNames: []string{"a", "b", "a"}}
+
+	got, err := util.PopulateNamespaceList(fake.NewSimpleClientset(), selector)
+	if err != nil {
+		t.Fatalf("PopulateNamespaceList() error = %v", err)
+	}
+
+	if want := []string{"a", "b"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("PopulateNamespaceList() = %q, want %q", got, want)
+	}
+}
