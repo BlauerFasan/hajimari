@@ -57,6 +57,7 @@ Sources: `AGENTS.md` ("Goal", "Status", "Core domain rules"), ADR 0002, ADR 0003
 
 - **B** (2026-12-05): `golangci-lint` and `govulncheck` are part of `make check`. Invoked through `go run <module>@<version>` with a fixed version in the `Makefile`, so no local installation is needed.
 - **J** (2026-12-05): existing findings of the two tools, classified by the human. `golangci-lint` v2.15.0 (default linters, no configuration) reports 15 findings on `8569789`: `make check` runs it with `--new-from-rev=8569789`, so only new findings fail. The 7 `errcheck` findings go to block 5 (they change behavior, only after the characterization tests), the 8 `staticcheck` findings to block 6 (structure only). When both are fixed, the baseline is removed. `govulncheck` v1.10.0 reports 12 reachable vulnerabilities (9 in `golang.org/x/net`, 1 in `golang.org/x/text`, 2 in `github.com/go-chi/chi/v5`): they are fixed in block 12, until then `make check` shows them without failing.
+  - **Corrected** (2026-12-05, decided by the human in block 5): the count above was too low. By default `golangci-lint` shows at most 3 findings with the same message (`max-same-issues`), so identical `errcheck` findings were hidden. Without the limits there are 30 findings on `8569789`: 21 `errcheck` (block 5) and 9 `staticcheck` (block 6). `make check` runs `golangci-lint` with `--max-same-issues=0 --max-issues-per-linter=0`, so nothing stays hidden.
 
 ### Tests
 
@@ -171,7 +172,7 @@ Failure of a source (`internal/services/app.go`, fakes for all sources, necessar
 - [x] Counter-check: `GET /startpage/` without ID still returns 200 with the default page (route of its own, test from block 4 stays green). The empty ID is tested directly on the check function: rejected
 - [x] Startup without a readable Kubernetes configuration (no cluster, `KUBECONFIG` points nowhere): the server starts and serves the start page and custom apps, the Kubernetes apps stay empty, an error message explains why. Today: crash with `nil pointer dereference`
 - [x] Errors of `json.Unmarshal` when merging configuration and start page (`internal/services/startpage.go:63`, `:66`, `:84`) are no longer ignored (`errcheck`, decision J). What should happen on such an error (log and keep the unmerged start page, or 500) is decided by the human before the test
-- [ ] Errors of `render.Render` in the error paths (`internal/handlers/apps.go:52`, `:71`, `internal/handlers/bookmarks.go:36`) and of `f.Close` (`internal/handlers/notfound.go:22`) are logged (`errcheck`, decision J). Afterwards `golangci-lint` without baseline reports no `errcheck` finding
+- [ ] Errors of `render.Render` (all handlers in `internal/handlers`, 17 calls, see the correction of decision J) and of `f.Close` (`internal/handlers/notfound.go:22`) are logged (`errcheck`, decision J). Afterwards `golangci-lint` without baseline and without issue limits reports no `errcheck` finding
 - [ ] `AGENTS.md` ("Develop and check locally", "Status") and `project-checks.md` ("Typical causes") describe the new behavior
 
 ## Block 6: Filters, replica status and groups independent of Ingress
@@ -185,7 +186,7 @@ Failure of a source (`internal/services/app.go`, fakes for all sources, necessar
 - [ ] The filters `enable` and `instance` work on the annotations (`map[string]string`) and the configuration instead of `v1.Ingress`. The filter tests from block 4 run unchanged
 - [ ] The replica status takes namespace and service name instead of an Ingress. Test with a fake client: service `web` with three endpoints, two of them ready, gives total 3 and available 2
 - [ ] Counter-check replica status: a service without an EndpointSlice gives 0 and 0, without a crash
-- [ ] The 8 `staticcheck` findings from decision J are fixed (comparison to `true` in `replicastatusgetter.go:76`, capitalized error string `:83`, `ObjectMeta.` selectors in `wrappers/app.go:29` and `wrappers/ingress.go:37`, `:42`, `nil` check before `len` in `wrappers/ingress.go:111`, `:126`, `:139`). Afterwards `golangci-lint` without baseline reports no finding, and the baseline in the `Makefile` is removed
+- [ ] The 9 `staticcheck` findings from decision J are fixed (comparison to `true` in `replicastatusgetter.go:75`, capitalized error string `:82`, `ObjectMeta.` selectors in `replicastatusgetter.go:40`, `wrappers/app.go:29` and `wrappers/ingress.go:37`, `:42`, `nil` check before `len` in `wrappers/ingress.go:111`, `:126`, `:139`). Afterwards `golangci-lint` without baseline reports no finding, and the baseline in the `Makefile` is removed
 - [ ] Sorting an app into its group is one shared function instead of a copy each in `ingressapps` and `crdapps` (rule of two). Test: two apps of the same group and one of another give two groups in the order of their first appearance
 
 ## Block 7: HTTPRoutes as apps
