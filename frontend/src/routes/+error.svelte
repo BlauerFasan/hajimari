@@ -20,8 +20,8 @@
             <a href="/"><Icon icon="mdi:home" inline />Home</a>
         </nav>
 
-        {#if $page.error.message}
-            <p class="error">{$page.status}: {$page.error.message}</p>
+        {#if $page.error?.message}
+            <p class="error">{$page.status}: {$page.error?.message}</p>
         {:else}
             <p class="error">Encountered a {$page.status} error</p>
         {/if}

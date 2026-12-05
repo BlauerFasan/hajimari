@@ -13,7 +13,7 @@
 	let mode: string;
 	let editor: CodeMirror.EditorFromTextArea;
 	let destroyed: boolean = false;
-	let CodeMirrorMounted: CodeMirror;
+	let CodeMirrorMounted: typeof import("codemirror");
 	let refs: { editor: HTMLTextAreaElement | null } = { editor: null };
 
 	export function get() {
@@ -53,7 +53,7 @@
 
 	export const cursorIndex = writable(0);
 
-	const modes: { [key: string]: {} } = {
+	const modes: Record<string, CodeMirror.ModeSpec<CodeMirror.ModeSpecOptions>> = {
 		js: {
 			name: "javascript",
 			json: false,
@@ -152,7 +152,7 @@
 		// the main thread for a moment. This helps reduce jank
 		if (first) await sleep(50);
 
-		if (destroyed) return;
+		if (destroyed || !refs.editor) return;
 
 		editor = CodeMirrorMounted.fromTextArea(refs.editor, opts);
 
