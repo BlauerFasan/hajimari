@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./config.yaml)",
+      "Read(./.kubeconfig)",
+      "Read(~/.kube/**)",
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./**/.env)",
+      "Read(./**/.env.*)",
+      "Bash(git push * main)",
+      "Bash(git push * main *)",
+      "Bash(git push *:main)",
+      "Bash(git push *:main *)",
+      "Bash(git push *refs/heads/main*)"
+    ]
+  }
+}
