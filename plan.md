@@ -158,13 +158,14 @@ Failure of a source (`internal/services/app.go`, fakes for all sources, necessar
 **Decision of the block:**
 
 - **K** (2026-12-05): the changelog is `CHANGELOG.md` in the repo root, format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), entries under `## [Unreleased]` (`Fixed`, `Changed`, `Added`). Every `fix:` commit adds its line there. The first fix creates the file.
+- **L** (2026-12-05): `make check` runs the Go tests with the race detector (`CGO_ENABLED=1 go test -race -cover ./...`), so the cache test and later concurrency bugs are checked every time. This needs a C compiler (`gcc`) for cgo: a prerequisite in `AGENTS.md` ("Definition of Done"). The `Makefile` changes only once `gcc` is installed locally, together with the cache test.
 
 ### Tests
 
 - [x] Each source fails individually (Ingress, `Application`), triggered **at the fake client** on `List` (reactor), not through a simulated source in the app service: `/apps` returns the apps of the other source and the custom apps, without a crash, the error is in the log with source and namespace (ADR 0003, point 6). The characterization tests from block 4 are deliberately adjusted for this, with a reference to this line
 - [x] The same with `instanceName` set: the error from `List` is not lost because the instance filter overwrites it (today in `ingressapps.Populate` and `crdapps.Populate`)
 - [x] Status with three endpoints, two ready: `replicas.pctReady` is **67**. With zero endpoints: 0, without division by zero
-- [ ] Concurrent reading and updating of the app cache: a test with several reading goroutines during an update runs with `go test -race` without findings
+- [ ] 👤 (install `gcc`, decision L) Concurrent reading and updating of the app cache: a test with several reading goroutines during an update runs with `go test -race` without findings
 - [ ] Present but invalid `startpageID` (`..`, `%2e%2e%2fx`, 200 characters, special characters): 404, the store is not called (the fake store counts calls). Valid nanoid IDs (21 characters from `A-Za-z0-9_-`) work as before, including the sample IDs from `memory.go`
 - [ ] Counter-check: `GET /startpage/` without ID still returns 200 with the default page (route of its own, test from block 4 stays green). The empty ID is tested directly on the check function: rejected
 - [ ] Startup without a readable Kubernetes configuration (no cluster, `KUBECONFIG` points nowhere): the server starts and serves the start page and custom apps, the Kubernetes apps stay empty, an error message explains why. Today: crash with `nil pointer dereference`
