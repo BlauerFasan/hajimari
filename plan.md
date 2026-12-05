@@ -62,7 +62,7 @@ Sources: `AGENTS.md` ("Goal", "Status", "Core domain rules"), ADR 0002, ADR 0003
 
 - [x] `make check` builds the frontend and runs `gofmt -l -s`, `go vet ./...`, `go test -cover ./...` and `npm run check`. On the state after block 1 it exits with 0
 - [x] `make check` additionally runs `golangci-lint` and `govulncheck`, both with a fixed version in the `Makefile` (decision B). Existing findings of these two tools are reported beforehand and classified by the human, not silently fixed or switched off
-- [ ] Counter-check: a badly formatted Go file makes `make check` exit with an error code, and the output names the file
+- [x] Counter-check: a badly formatted Go file makes `make check` exit with an error code, and the output names the file
 - [ ] Counter-check: a failing Go test makes `make check` exit with an error code
 - [ ] Counter-check: a type error in a Svelte component makes `make check` exit with an error code
 - [ ] `AGENTS.md` ("Status", "Definition of Done") names `make check` instead of the command sequence, the known findings are removed

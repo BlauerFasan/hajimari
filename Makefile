@@ -52,7 +52,7 @@ test: ## Run the tests
 .PHONY: check
 check: ## Run all local checks (needs `make deps`)
 	npm run build --prefix frontend/
-	gofmt -l -s .
+	@echo "gofmt -l -s ."; files=$$(gofmt -l -s .); if [ -n "$$files" ]; then echo "$$files"; echo "gofmt: the files above need formatting (make fmt)"; exit 1; fi
 	go vet ./...
 	go test -cover ./...
 	npm run check --prefix frontend/
