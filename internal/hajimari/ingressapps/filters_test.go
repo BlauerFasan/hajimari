@@ -115,6 +115,8 @@ func TestInstanceName_FiltersByInstanceAnnotation(t *testing.T) {
 		{"instance listed among others", map[string]string{annotations.HajimariInstanceAnnotation: "a,b"}, true},
 		{"only another instance", map[string]string{annotations.HajimariInstanceAnnotation: "b"}, false},
 		{"without instance annotation", nil, false},
+		// Counter-check: the whole entry must match, a substring is not enough.
+		{"instance only as substring", map[string]string{annotations.HajimariInstanceAnnotation: "ab"}, false},
 	}
 
 	for _, tt := range tests {
