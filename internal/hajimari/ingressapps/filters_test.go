@@ -83,3 +83,25 @@ func TestDefaultEnableFalse_EnableAnnotationCapitalizedTrue_IsNotShown(t *testin
 		t.Errorf("apps = %v, want none", names)
 	}
 }
+
+func TestDefaultEnableTrue_IngressWithoutEnableAnnotation_IsShown(t *testing.T) {
+	appConfig := config.Config{DefaultEnable: true}
+
+	names := appNames(t, appConfig, newIngress("web", nil))
+
+	if len(names) != 1 || names[0] != "web" {
+		t.Errorf("apps = %v, want [web]", names)
+	}
+}
+
+func TestDefaultEnableTrue_EnableAnnotationFalse_IsNotShown(t *testing.T) {
+	appConfig := config.Config{DefaultEnable: true}
+
+	names := appNames(t, appConfig, newIngress("web", map[string]string{
+		annotations.HajimariEnableAnnotation: "false",
+	}))
+
+	if len(names) != 0 {
+		t.Errorf("apps = %v, want none", names)
+	}
+}
