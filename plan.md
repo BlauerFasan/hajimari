@@ -87,7 +87,7 @@ Sources: `AGENTS.md` ("Goal", "Status", "Core domain rules"), ADR 0002, ADR 0003
 - [x] `helm dependency build charts/hajimari` loads `common` 0.2.2 from the source per decision A, the checksum matches the one in decision A
 - [x] `helm lint charts/hajimari` without errors
 - [x] `helm template` with `charts/hajimari/ci/ct-values.yaml` produces Deployment, Service, ServiceAccount, Ingress, PersistentVolumeClaim, ConfigMap, the CRD `applications.hajimari.io`, ClusterRoleBinding and a ClusterRole with only `get` and `list`
-- [ ] Chart version bumped (2.0.2 → 2.0.3), `charts/hajimari/README.md` regenerated from `README.md.gotmpl`: the dependency table names `https://bjw-s-labs.github.io/helm-charts`, no longer the old address
+- [x] Chart version bumped (2.0.2 → 2.0.3), `charts/hajimari/README.md` regenerated from `README.md.gotmpl`: the dependency table names `https://bjw-s-labs.github.io/helm-charts`, no longer the old address
 - [ ] `make chart-check` runs the steps and exits with an error code on failure
 
 ## Block 4: Characterization tests backend

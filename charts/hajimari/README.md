@@ -1,6 +1,6 @@
 # hajimari
 
-![Version: 2.0.2](https://img.shields.io/badge/Version-2.0.2-informational?style=flat-square) ![AppVersion: v0.3.1](https://img.shields.io/badge/AppVersion-v0.3.1-informational?style=flat-square)
+![Version: 2.0.3](https://img.shields.io/badge/Version-2.0.3-informational?style=flat-square) ![AppVersion: v0.3.1](https://img.shields.io/badge/AppVersion-v0.3.1-informational?style=flat-square)
 
 Hajimari is a beautiful & customizable browser startpage/dashboard with
 Kubernetes application discovery
@@ -9,7 +9,7 @@ Kubernetes application discovery
 
 ## Maintainers
 
-| Name | Email | Url |
+| Name | Email | URL |
 | ---- | ------ | --- |
 | toboshii | <toboshii@users.noreply.github.com> |  |
 
@@ -171,7 +171,7 @@ Kubernetes: `>=1.16.0-0`
 
 | Repository | Name | Version |
 |------------|------|---------|
-| https://bjw-s.github.io/helm-charts/ | common | 0.2.2 |
+| https://bjw-s-labs.github.io/helm-charts/ | common | 0.2.2 |
 
 ## Values
 
@@ -180,6 +180,7 @@ Kubernetes: `>=1.16.0-0`
 | env | object | See below | environment variables. |
 | env.TZ | string | `"UTC"` | Set the container timezone |
 | hajimari | object | See below | Configures Hajimari settings for this instance. |
+| hajimari.createCRAppSample | bool | `false` | Create sample Custom Resource Application |
 | hajimari.customApps | list | `[]` | Add custom applications to the discovered application list |
 | hajimari.defaultEnable | bool | `false` | Set to true to show all discovered applications by default. |
 | hajimari.globalBookmarks | list | `[]` | Set default bookmarks |
