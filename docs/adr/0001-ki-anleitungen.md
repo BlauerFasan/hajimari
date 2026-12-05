@@ -20,3 +20,7 @@ An diesem Repo arbeiten Menschen und mehrere KI-Werkzeuge (Claude Code, GitHub C
 - Jedes Werkzeug findet dieselben Regeln, Verbesserungen erreichen alle Projekte über ein Update.
 - Allgemeine Regeln lassen sich nicht im Projekt anpassen. Abweichungen gehören als Regel in `AGENTS.md`, die bei Widerspruch vorgeht.
 - Die Anleitungen müssen mit dem Code mitgeführt werden. Eine veraltete Anleitung ist schlimmer als keine.
+
+## Nachtrag 2026-12-05
+
+Der GitHub-Remote existiert: `origin` ist `github.com/BlauerFasan/hajimari` (`plan.md`, Entscheid I). Das Ruleset auf `main` gehört zu `plan.md`, Block 9.

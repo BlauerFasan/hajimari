@@ -6,7 +6,7 @@ Anleitung für alle KI-Werkzeuge in diesem Repo (Claude Code, GitHub Copilot und
 
 Die allgemeinen Regeln stehen im Block «Grundregeln» unten, Details in `agent-docs/arbeitsweise.md`. Der Rest dieser Datei ergänzt sie um das Projekt und geht bei Widerspruch vor.
 
-**Hajimari** ist eine Startseite für einen selbst betriebenen Kubernetes-Cluster. Sie findet Apps über Ingresses (Annotationen `hajimari.io/*`) und die eigene Custom Resource `Application` (`hajimari.io/v1alpha1`), zeigt dazu Lesezeichen, Suche und Themes, und lässt pro Benutzer eine eigene Startseite speichern. Das Repo ist ein Fork von `toboshii/hajimari`. Das Original wird nicht mehr gepflegt, es gibt keinen Upstream, dieses Repo wird eigenständig weitergeführt (ADR 0002).
+**Hajimari** ist eine Startseite für einen selbst betriebenen Kubernetes-Cluster. Sie findet Apps über Ingresses (Annotationen `hajimari.io/*`) und die eigene Custom Resource `Application` (`hajimari.io/v1alpha1`), zeigt dazu Lesezeichen, Suche und Themes, und lässt pro Benutzer eine eigene Startseite speichern. Das Repo stammt von `toboshii/hajimari`. Das Original wird nicht mehr gepflegt, es gibt keinen Upstream, dieses Repo wird eigenständig weitergeführt (ADR 0002). Remote `origin` ist `github.com/BlauerFasan/hajimari`, auf GitHub seit 2026-12-05 vom Fork-Netzwerk des Originals gelöst. Pull Requests gehen nur dorthin, nie an `toboshii/hajimari`.
 
 **Fachgrundlage:** `README.md` (Funktionen), `config.yaml.example` (alle Einstellungen mit Standardwerten), `charts/hajimari/README.md` und `charts/hajimari/values.yaml` (Installation), `internal/annotations/annotations.go` (Annotationen). Das bestehende Verhalten gilt als Vorgabe: Änderungen daran sind Entscheide des Menschen, nicht Aufräumarbeit. Bei Widerspruch zwischen Code und Doku: melden, der Mensch entscheidet.
 
@@ -40,7 +40,7 @@ Gelten immer, für alle Werkzeuge. Begründungen und Details: `agent-docs/arbeit
 - **Bekannte Befunde** (nicht selbst verursacht, nicht nebenbei beheben, sie haben eigene Blöcke in `plan.md`): `go vet` meldet `internal/hajimari/crdapps/apps.go:72` (lässt deshalb auch `go test ./...` scheitern), `svelte-check` meldet 16 Fehler, die Helm-Abhängigkeit `common` 0.2.2 aus `https://bjw-s.github.io/helm-charts` ist nicht mehr erreichbar (404).
 - **Die CI prüft Pull Requests nicht**, ausser Änderungen am Chart. `ci.yaml` baut nur nach einem Push auf `main` ein Image.
 - **HTTPRoutes werden noch nicht gelesen.** Nur Ingresses und die CRD `Application` (`plan.md`, Blöcke 6 bis 8).
-- **Modulpfad, Image und Chart** zeigen noch auf `toboshii` (`go.mod`, `ghcr.io/toboshii/hajimari`, `Chart.yaml`). Die Umstellung ist ein eigener Block in `plan.md` und wartet auf die neue Repo-Adresse.
+- **Modulpfad, Image und Chart** zeigen noch auf `toboshii` (`go.mod`, `ghcr.io/toboshii/hajimari`, `Chart.yaml`). Die Umstellung auf `github.com/BlauerFasan/hajimari` und `ghcr.io/blauerfasan/hajimari` ist ein eigener Block in `plan.md` (Block 10).
 
 ## Stack
 

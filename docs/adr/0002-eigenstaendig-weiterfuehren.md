@@ -20,3 +20,7 @@ Dieses Repo ist ein Fork von `toboshii/hajimari`. Das Original wird nicht mehr g
 - Fehlerbehebungen und Updates liegen allein in diesem Repo.
 - Der Name der API-Gruppe `hajimari.io` und die Annotationen bleiben, auch wenn die Domain nicht mehr zum Projekt gehört. Eine Umbenennung würde jede bestehende Installation brechen.
 - Die ersten Etappen gehen in Tests, Prüfbefehl und CI, bevor neue Funktionen kommen.
+
+## Nachtrag 2026-12-05
+
+Die neue Adresse steht fest: Repo und Modulpfad `github.com/BlauerFasan/hajimari`, Image `ghcr.io/blauerfasan/hajimari` (`plan.md`, Entscheid I). Das Repo ist ein früherer Fork auf GitHub. Es ist vom Fork-Netzwerk des Originals gelöst, `main` ist auf `b07024d` zurückgesetzt. Der letzte übernommene Stand bleibt damit `b07024d`. Frühere, ungeprüfte Änderungen im Fork liegen auf `archiv/fork-2026-04` und werden nicht übernommen.

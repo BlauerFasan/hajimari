@@ -27,11 +27,11 @@ Quellen: `AGENTS.md` («Ziel», «Stand», «Fachliche Kernregeln»), ADR 0002, 
 | 6 | Filter, Replica-Status und Gruppen unabhängig vom Ingress (Tidy First) | Vorbereitung für 7 | offen |
 | 7 | HTTPRoutes als Apps | Ziel, Entscheide C, D, E, G, H | offen |
 | 8 | Chart: RBAC für HTTPRoutes und Gateways | Ziel, ADR 0003 | offen |
-| 9 | CI für Pull Requests | ADR 0001 | 👤 GitHub-Remote fehlt |
-| 10 | Eigener Namespace (Modul, Image, Chart) | ADR 0002, Entscheid F | 👤 Repo-Adresse und Registry fehlen |
+| 9 | CI für Pull Requests | ADR 0001 | offen |
+| 10 | Eigener Namespace (Modul, Image, Chart) | ADR 0002, Entscheid F | offen, Entscheid I gefallen |
 | 11 | Einsatz in `home-ops` | Entscheid F | 👤 nach 10, Änderung im Repo `home-ops` |
 
-**Reihenfolge:** 1 und 2 zuerst, damit jeder weitere Schritt mit `make check` geprüft werden kann. 4 hält das heutige Verhalten fest, 5 korrigiert gezielt einzelne Fehler (jeweils Test zuerst), 6 baut ohne Verhaltensänderung um, 7 ergänzt HTTPRoutes. 9 und 10 können parallel laufen, sobald der Remote existiert. 11 zuletzt.
+**Reihenfolge:** 1 und 2 zuerst, damit jeder weitere Schritt mit `make check` geprüft werden kann. 4 hält das heutige Verhalten fest, 5 korrigiert gezielt einzelne Fehler (jeweils Test zuerst), 6 baut ohne Verhaltensänderung um, 7 ergänzt HTTPRoutes. 9 und 10 können parallel laufen (Remote seit 2026-12-05, Entscheid I). 11 zuletzt.
 
 ## Block 1: Bekannte Befunde beheben
 
@@ -240,7 +240,7 @@ Anzeige und Status:
 
 ## Block 9: CI für Pull Requests
 
-👤 **Blockiert:** Das Repo hat keinen GitHub-Remote. Sobald es einen gibt, diesen Block freigeben.
+Remote: `github.com/BlauerFasan/hajimari` (Entscheid I). Das Ruleset richtet der Mensch auf GitHub ein, der Agent prüft es nur.
 
 **Ziel:** Jeder Pull Request zeigt, ob `make check` grün ist, und `main` ist mit einem Ruleset geschützt.
 
@@ -255,7 +255,9 @@ Anzeige und Status:
 
 ## Block 10: Eigener Namespace
 
-👤 **Blockiert:** Neue Repo-Adresse und Container-Registry fehlen (zum Beispiel `github.com/<konto>/hajimari`, `ghcr.io/<konto>/hajimari`).
+**Entscheide:**
+
+- **I** (2026-12-05): Repo ist `github.com/BlauerFasan/hajimari` (früherer Fork), Modulpfad `github.com/BlauerFasan/hajimari`, Image `ghcr.io/blauerfasan/hajimari` (GHCR verlangt Kleinbuchstaben). `main` ist auf `b07024d` zurückgesetzt. Das Repo ist auf GitHub vom Fork-Netzwerk des Originals gelöst (kein Fork mehr). Der frühere Stand im Fork (Renovate-Updates, Umstieg auf SvelteKit 2, Vite 5, TypeScript 6, Node 25, neue Actions, bis `a9bcc0c`) wird nicht übernommen und bleibt auf dem Branch `archiv/fork-2026-04` als Vorlage für spätere Updates.
 
 **Ziel:** Nichts im Repo verweist mehr auf `toboshii`, ausser dem Hinweis auf das Original (ADR 0002).
 
@@ -294,7 +296,7 @@ Anzeige und Status:
 - `ingressapps.Populate`: Der Instanz-Filter überschreibt einen Fehler aus dem ersten Schritt
 - `StartpageCtx`: Bei leerer ID wird `err.Error()` auf `nil` aufgerufen
 - `services/app.go`: Cache und Mutex als Paketvariablen, Goroutine ohne Ende, Intervall fest auf 60 s (die fehlende Lesesperre behebt Block 5)
-- Updates: Go-Version, SvelteKit stabil, Node im Image (heute 16), Alpine, client-go
+- Updates: Go-Version, SvelteKit stabil, Node im Image (heute 16), Alpine, client-go. Ein ungeprüfter früherer Versuch liegt auf `archiv/fork-2026-04` (Entscheid I), nur als Vorlage, nicht ungeprüft übernehmen
 - Tests für das Frontend (Vitest)
 - Helm-Library `common` von 0.2.2 auf die aktuelle Major-Version (5.x) heben, Values anpassen, Übergang für bestehende Installationen
 - `.dockerignore` um `agent-docs/`, `.claude/`, `plan.md` ergänzen
