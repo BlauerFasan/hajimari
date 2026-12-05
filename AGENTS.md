@@ -131,14 +131,14 @@ In `.claude/skills/<name>/SKILL.md`. Claude Code and GitHub Copilot both read th
 
 ## Definition of Done
 
-Prerequisite: `make deps`. Needs no cluster.
+Prerequisites: `make deps` and a C compiler (`gcc`, for the race detector through cgo, decision L in `plan.md`). Needs no cluster.
 
 ```bash
 make check                                # expected: exit code 0
 make chart-check                          # only for chart changes, needs helm, expected: exit code 0
 ```
 
-`make check` builds the frontend (needed for `go:embed`) and runs `gofmt -l -s`, `go vet`, `go test -cover`, `svelte-check`, `golangci-lint` and `govulncheck`, the last two with fixed versions from the `Makefile`. It stops at the first failing step. Expected today: `0 issues.` from `golangci-lint`, `govulncheck` lists the 12 known vulnerabilities followed by `Error 1 (ignored)` (see "Status").
+`make check` builds the frontend (needed for `go:embed`) and runs `gofmt -l -s`, `go vet`, `go test -race -cover` (with `CGO_ENABLED=1`), `svelte-check`, `golangci-lint` and `govulncheck`, the last two with fixed versions from the `Makefile`. It stops at the first failing step. Expected today: `0 issues.` from `golangci-lint`, `govulncheck` lists the 12 known vulnerabilities followed by `Error 1 (ignored)` (see "Status").
 
 `make chart-check` loads the library `common` (`helm dependency update`, `Chart.lock` is not versioned), runs `helm lint` and `helm template` with `ci/ct-values.yaml`, and fails if `charts/hajimari/README.md` differs from what `helm-docs` (fixed version in the `Makefile`) generates.
 
