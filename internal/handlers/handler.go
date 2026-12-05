@@ -10,6 +10,7 @@ import (
 	"github.com/go-chi/cors"
 	"github.com/go-chi/render"
 	"github.com/spf13/viper"
+	"github.com/toboshii/hajimari/internal/kube"
 	"github.com/toboshii/hajimari/internal/log"
 	"github.com/toboshii/hajimari/internal/services"
 	"github.com/toboshii/hajimari/internal/stores"
@@ -48,7 +49,7 @@ func NewHandler() http.Handler {
 	}
 
 	startpageService := services.NewStartpageService(store, logger)
-	appService := services.NewAppService(logger)
+	appService := services.NewAppService(logger, kube.GetClient, kube.GetDynamicClient)
 
 	router.Mount("/apps", NewAppResource(appService).AppRoutes())
 	router.Mount("/bookmarks", NewBookmarkResource().BookmarkRoutes())

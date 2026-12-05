@@ -9,11 +9,12 @@ import (
 	"github.com/toboshii/hajimari/internal/config"
 	"github.com/toboshii/hajimari/internal/hajimari/crdapps"
 	"github.com/toboshii/hajimari/internal/hajimari/ingressapps"
-	"github.com/toboshii/hajimari/internal/kube"
 	"github.com/toboshii/hajimari/internal/kube/util"
 	"github.com/toboshii/hajimari/internal/log"
 	"github.com/toboshii/hajimari/internal/models"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/client-go/dynamic"
+	"k8s.io/client-go/kubernetes"
 )
 
 var (
@@ -30,14 +31,20 @@ type appService struct {
 	logger *logrus.Logger
 }
 
-func NewAppService(logger *logrus.Logger) *appService {
+// KubeClientFunc returns the Kubernetes client. It is called on every cache update.
+type KubeClientFunc func() kubernetes.Interface
+
+// DynamicClientFunc returns the dynamic Kubernetes client. It is called on every cache update.
+type DynamicClientFunc func() dynamic.Interface
+
+func NewAppService(logger *logrus.Logger, getKubeClient KubeClientFunc, getDynamicClient DynamicClientFunc) *appService {
 	// todo: make time configurable
 	ticker := time.NewTicker(60 * time.Second)
 	updaterChan := make(chan struct{})
 	mutex = sync.RWMutex{}
 
-	kubeAppCache = getKubeApps()
-	go startKubeAppCacheUpdater(ticker, updaterChan)
+	kubeAppCache = getKubeApps(getKubeClient, getDynamicClient)
+	go startKubeAppCacheUpdater(ticker, updaterChan, getKubeClient, getDynamicClient)
 
 	return &appService{logger: logger}
 }
@@ -46,15 +53,15 @@ func (as *appService) GetCachedKubeApps() []models.AppGroup {
 	return kubeAppCache
 }
 
-func getKubeApps() []models.AppGroup {
+func getKubeApps(getKubeClient KubeClientFunc, getDynamicClient DynamicClientFunc) []models.AppGroup {
 	appConfig, err := config.GetConfig()
 	if err != nil {
 		logger.Error("Failed to read configuration for hajimari: ", err)
 		return nil
 	}
 
-	kubeClient := kube.GetClient()
-	dynClient := kube.GetDynamicClient()
+	kubeClient := getKubeClient()
+	dynClient := getDynamicClient()
 
 	namespaces, err := util.PopulateNamespaceList(kubeClient, appConfig.NamespaceSelector)
 	if err != nil {
@@ -99,14 +106,14 @@ func getKubeApps() []models.AppGroup {
 	return ingressApps
 }
 
-func startKubeAppCacheUpdater(ticker *time.Ticker, updaterChan chan struct{}) {
+func startKubeAppCacheUpdater(ticker *time.Ticker, updaterChan chan struct{}, getKubeClient KubeClientFunc, getDynamicClient DynamicClientFunc) {
 	logger.Info("KubeApp cache daemon started")
 	for {
 		select {
 		case <-ticker.C:
 			// update cache
 			mutex.Lock() // lock the cache before writing to it
-			kubeAppCache = getKubeApps()
+			kubeAppCache = getKubeApps(getKubeClient, getDynamicClient)
 			mutex.Unlock() // unlock the cache after writing to it
 		case <-updaterChan:
 			// stop the daemon
