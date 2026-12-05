@@ -1,9 +1,12 @@
 package services
 
 import (
+	"errors"
+	"strings"
 	"sync"
 	"testing"
 
+	"github.com/sirupsen/logrus"
 	logtest "github.com/sirupsen/logrus/hooks/test"
 	"github.com/spf13/viper"
 	"github.com/toboshii/hajimari/internal/config"
@@ -64,4 +67,33 @@ func TestAppCache_ReadDuringUpdate_NoRace(t *testing.T) {
 	}
 	close(done)
 	wg.Wait()
+}
+
+// plan.md block 5: without a Kubernetes client the Kubernetes apps stay empty,
+// and the error message explains why.
+func TestAppService_WithoutKubernetesClient_EmptyAndLogged(t *testing.T) {
+	viper.Reset()
+	t.Cleanup(viper.Reset)
+	config.SetDefaults()
+	viper.Set("namespaceSelector", map[string]any{"matchNames": []string{"default"}})
+	noConfig := errors.New("no readable Kubernetes configuration")
+	logger, hook := logtest.NewNullLogger()
+
+	service := NewAppService(logger,
+		func() (kubernetes.Interface, error) { return nil, noConfig },
+		func() (dynamic.Interface, error) { return nil, noConfig },
+	)
+
+	if apps := service.GetCachedKubeApps(); len(apps) != 0 {
+		t.Errorf("GetCachedKubeApps() = %+v, want none", apps)
+	}
+	logged := false
+	for _, entry := range hook.AllEntries() {
+		if entry.Level == logrus.ErrorLevel && strings.Contains(entry.Message, noConfig.Error()) {
+			logged = true
+		}
+	}
+	if !logged {
+		t.Errorf("no error log entry with %q", noConfig)
+	}
 }

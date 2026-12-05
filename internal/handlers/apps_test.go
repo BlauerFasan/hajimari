@@ -85,11 +85,11 @@ func newDynamicClientWithApplication() *dynamicfake.FakeDynamicClient {
 	)
 }
 
-// listAppNames calls GET /apps and returns the sorted names of all apps.
-func listAppNames(t *testing.T, server *httptest.Server) []string {
+// listAppNames calls GET on path and returns the sorted names of all apps.
+func listAppNames(t *testing.T, server *httptest.Server, path string) []string {
 	t.Helper()
 	var groups []models.AppGroup
-	resp := do(t, http.MethodGet, server.URL+"/", "", &groups)
+	resp := do(t, http.MethodGet, server.URL+path, "", &groups)
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("GET /apps status = %d, want %d", resp.StatusCode, http.StatusOK)
 	}
@@ -154,7 +154,7 @@ func TestListApps_OneSourceFails_OtherSourcesStillAppear(t *testing.T) {
 				}
 				logger, hook := logtest.NewNullLogger()
 
-				got := listAppNames(t, newAppServer(t, logger, instanceName, kubeClient, dynClient))
+				got := listAppNames(t, newAppServer(t, logger, instanceName, kubeClient, dynClient), "/")
 
 				if !reflect.DeepEqual(got, tt.wantApps) {
 					t.Errorf("apps = %q, want %q", got, tt.wantApps)

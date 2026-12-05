@@ -62,9 +62,17 @@ func getKubeApps(logger *logrus.Logger, getKubeClient KubeClientFunc, getDynamic
 		return nil
 	}
 
-	// The getters do not return errors yet (plan.md block 5 handles them).
-	kubeClient, _ := getKubeClient()
-	dynClient, _ := getDynamicClient()
+	// Without a client the Kubernetes apps stay empty, the rest of Hajimari keeps working.
+	kubeClient, err := getKubeClient()
+	if err != nil {
+		logger.Errorf("Kubernetes apps are not shown: %v", err)
+		return nil
+	}
+	dynClient, err := getDynamicClient()
+	if err != nil {
+		logger.Errorf("Kubernetes apps are not shown: %v", err)
+		return nil
+	}
 
 	namespaces, err := util.PopulateNamespaceList(kubeClient, appConfig.NamespaceSelector)
 	if err != nil {
