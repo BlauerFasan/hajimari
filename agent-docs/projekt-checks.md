@@ -28,6 +28,8 @@ Häufige Fehlerursachen in diesem Projekt, für den Skill `issue-plan`:
 - **HTTPRoute fehlt oder URL falsch:** HTTPRoute-CRD nicht installiert, Route in einem Namespace ausserhalb von `namespaceSelector`, RBAC ohne `httproutes` oder `gateways`, `sectionName` zeigt auf einen Listener, den es nicht gibt, Wildcard-Hostname ohne `hajimari.io/url`.
 - **Unbekannte Annotation:** `hajimari.io/description` gibt es nicht, gemeint ist `hajimari.io/info`. Tippfehler in Annotationen werden still ignoriert.
 - **URL falsch:** Reihenfolge `hajimari.io/url` → TLS-Host → Rule-Host, nur die erste Rule und der erste Pfad zählen (`internal/kube/wrappers/ingress.go`).
+- **Absturz beim Lesen der `Application`s:** Nach einem Fehler beim `List` greift `internal/kube/lists/crdapps` auf `apps.Items` einer `nil`-Liste zu. Behebung in `plan.md` Block 5.
+- **Fehler verschwindet bei `instanceName`:** Der Instanz-Filter in `ingressapps.Populate` und `crdapps.Populate` überschreibt den Fehler aus dem `List`.
 - **Alle Apps weg:** `getKubeApps` in `internal/services/app.go` gibt bei einem Fehler irgendeiner Quelle gar keine Apps zurück.
 - **Status falsch:** `GetRatio` rundet den Anteil, bevor `* 100` gerechnet wird (2 von 3 ergibt 100 %). Behebung in `plan.md` Block 5.
 - **Absturz beim Start:** keine lesbare Kubernetes-Konfiguration, der Client wird mit `nil` gebaut.

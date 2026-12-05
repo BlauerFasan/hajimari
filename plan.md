@@ -143,6 +143,7 @@ Replica-Status (`internal/kube/util/replicastatusgetter.go`, `ingressapps`):
 Ausfall einer Quelle (`internal/services/app.go`, Fakes für alle Quellen, nötige `refactor:`-Schritte für Konstruktor-Abhängigkeiten zuerst):
 
 - [ ] Lesen der Ingresses scheitert: heute liefert `/apps` **keine** Kubernetes-Apps, auch keine `Application`s. Festhalten, Korrektur in Block 5
+- [ ] Fehler beim `List` des dynamischen Fake-Clients für `Application`: heute Absturz, weil `internal/kube/lists/crdapps` nach dem Fehler auf `apps.Items` einer `nil`-Liste zugreift. Festhalten (Test erwartet den Absturz und verweist auf Block 5), Korrektur in Block 5
 
 ## Block 5: Fehler beheben vor der Erweiterung
 
@@ -152,10 +153,12 @@ Ausfall einer Quelle (`internal/services/app.go`, Fakes für alle Quellen, nöti
 
 ### Tests
 
-- [ ] Jede Quelle fällt einzeln aus (Ingress, `Application`): `/apps` liefert die Apps der anderen Quelle und die Custom Apps, der Fehler steht mit Quelle und Namespace im Log (ADR 0003, Punkt 6). Der Charakterisierungstest aus Block 4 wird dabei bewusst angepasst, mit Verweis auf diese Zeile
+- [ ] Jede Quelle fällt einzeln aus (Ingress, `Application`), ausgelöst **am Fake-Client** beim `List` (Reactor), nicht durch eine simulierte Quelle im App-Service: `/apps` liefert die Apps der anderen Quelle und die Custom Apps, ohne Absturz, der Fehler steht mit Quelle und Namespace im Log (ADR 0003, Punkt 6). Die Charakterisierungstests aus Block 4 werden dabei bewusst angepasst, mit Verweis auf diese Zeile
+- [ ] Dasselbe mit gesetztem `instanceName`: Der Fehler aus dem `List` geht nicht verloren, weil der Instanz-Filter ihn überschreibt (heute in `ingressapps.Populate` und `crdapps.Populate`)
 - [ ] Status bei drei Endpunkten, zwei bereit: `replicas.pctReady` ist **67**. Bei null Endpunkten: 0, ohne Division durch null
 - [ ] Gleichzeitiges Lesen und Aktualisieren des App-Caches: Test mit mehreren lesenden Goroutinen während einer Aktualisierung läuft mit `go test -race` ohne Befund
-- [ ] `startpageID` mit ungültigem Format (`../x`, `a/b`, leer, 200 Zeichen): 404, ohne Dateizugriff. Gültige nanoid-IDs (21 Zeichen aus `A-Za-z0-9_-`) funktionieren wie vorher, auch die Beispiel-IDs aus `memory.go`
+- [ ] Vorhandene, aber ungültige `startpageID` (`..`, `%2e%2e%2fx`, 200 Zeichen, Sonderzeichen): 404, der Store wird nicht aufgerufen (Fake-Store zählt Aufrufe). Gültige nanoid-IDs (21 Zeichen aus `A-Za-z0-9_-`) funktionieren wie vorher, auch die Beispiel-IDs aus `memory.go`
+- [ ] Gegenprobe: `GET /startpage/` ohne ID liefert weiterhin 200 mit der Standardseite (eigene Route, Test aus Block 4 bleibt grün). Die leere ID wird direkt an der Prüffunktion getestet: abgelehnt
 - [ ] Start ohne lesbare Kubernetes-Konfiguration (kein Cluster, `KUBECONFIG` zeigt ins Leere): Der Server startet und liefert Startseite und Custom Apps, die Kubernetes-Apps bleiben leer, eine Fehlermeldung erklärt warum. Heute: Absturz mit `nil pointer dereference`
 - [ ] `AGENTS.md` («Lokal entwickeln», «Stand») und `projekt-checks.md` («Typische Ursachen») beschreiben das neue Verhalten
 
@@ -180,7 +183,7 @@ Ausfall einer Quelle (`internal/services/app.go`, Fakes für alle Quellen, nöti
 
 **Entscheide:**
 
-- **H** (2026-12-05): Hat der `parentRef` **keinen** `sectionName`, zählen nur die Listener, deren Hostname zu einem Hostnamen der Route passt (gleich, Wildcard oder Listener ohne Hostname), wie bei der Zuordnung durch die Gateway API selbst. Ist einer davon `HTTPS`, gilt `https://`, sonst `http://`. Passt keiner: `https://` mit Warnung, wie bei einem nicht lesbaren Gateway (Entscheid C).
+- **H** (2026-12-05, präzisiert am selben Tag nach Review): Hat der `parentRef` **keinen** `sectionName`, zählen nur die Listener, deren Hostname zu **dem Hostnamen passt, der in die URL kommt** (der erste der Route, gleich, Wildcard oder Listener ohne Hostname), wie bei der Zuordnung durch die Gateway API selbst. Ist einer davon `HTTPS`, gilt `https://`, sonst `http://`. Passt keiner: `https://` mit Warnung, wie bei einem nicht lesbaren Gateway (Entscheid C).
 - **G** (2026-12-05): Gruppen gleichen Namens aus verschiedenen Quellen (Ingress, HTTPRoute, CRD `Application`) werden zu einer Gruppe zusammengeführt. Heute erscheinen sie getrennt, weil die Listen in `internal/services/app.go` nur aneinandergehängt werden. Das ändert das Verhalten auch für Ingress und `Application` mit derselben Gruppe, eigener Commit `fix:`, Eintrag im Changelog.
 
 ### Tests
@@ -194,6 +197,7 @@ Erkennung:
 - [ ] Route in einem Namespace ausserhalb von `namespaceSelector`: erscheint nicht
 - [ ] Die HTTPRoute-CRD fehlt im Cluster (Liste liefert «not found»): Ingress-Apps und `Application`-Apps erscheinen unverändert, kein Fehler im Log (Entscheid D)
 - [ ] Gegenprobe: Ein anderer Fehler beim Lesen der HTTPRoutes (zum Beispiel «forbidden») wird mit Namespace geloggt, Ingress- und `Application`-Apps erscheinen trotzdem
+- [ ] Jede der drei Quellen (Ingress, HTTPRoute, `Application`) fällt einzeln am Fake-Client aus, mit und ohne `instanceName`: `/apps` zeigt die Apps der beiden anderen, kein Absturz
 
 URL (Entscheid C):
 
@@ -205,6 +209,7 @@ URL (Entscheid C):
 - [ ] Gemischtes Gateway ohne `sectionName` im `parentRef`: Listener `HTTP` für `a.example`, Listener `HTTPS` für `b.example`. Route mit Hostname `a.example`: `http://a.example`. Route mit Hostname `b.example`: `https://b.example` (Entscheid H)
 - [ ] Ohne `sectionName`, zwei passende Listener (`HTTP` und `HTTPS` für denselben Host, typisch Port 80 und 443): `https://` (Entscheid H)
 - [ ] Ohne `sectionName`, kein Listener passt zum Hostnamen der Route: `https://` mit Warnung (Entscheid H)
+- [ ] Eine Route mit `hostnames: [a.example, b.example]`, gemischtes Gateway ohne `sectionName` (`HTTP` nur für `a.example`, `HTTPS` nur für `b.example`): URL `http://a.example`, nicht `https://a.example` (Listener und URL gehören zum selben Host)
 - [ ] Ohne `sectionName`, Listener mit Wildcard `*.example` und Protokoll `HTTPS`: Route mit `c.example` erhält `https://c.example`
 - [ ] Gateway nicht vorhanden oder nicht lesbar: URL mit `https://`, Warnung im Log mit Namespace und Name des Gateways
 - [ ] `hajimari.io/url` gesetzt: genau diese URL, ungültiger Wert ergibt eine leere URL (wie beim Ingress)
@@ -262,7 +267,7 @@ Anzeige und Status:
 - [ ] `grep -rn toboshii` findet nur noch den Hinweis auf das Original in `README.md` und `LICENSE`
 - [ ] `ci.yaml` und `release.yaml` pushen nach der neuen Registry, `Dockerfile` hat die neue `org.opencontainers.image.source`
 - [ ] `Chart.yaml` (`home`, `sources`, `icon`, `maintainers`) und `values.yaml` (`image.repository`) zeigen auf die neue Adresse, Chart-Version erhöht
-- [ ] Ein Release-Tag baut und veröffentlicht das Image mit HTTPRoute-Unterstützung. `image.tag` in `values.yaml` und `appVersion` in `Chart.yaml` nennen genau diesen Tag (heute fest `v0.3.1`)
+- [ ] Ein **veröffentlichter GitHub-Release** (Auslöser von `release.yaml`: `release: published`, ein Tag allein genügt nicht) baut und veröffentlicht das Image mit HTTPRoute-Unterstützung, der Digest wird im Release notiert. `image.tag` in `values.yaml` und `appVersion` in `Chart.yaml` nennen genau diesen Tag (heute fest `v0.3.1`)
 - [ ] `helm template` mit den Standardwerten: Das Deployment referenziert genau `<neue Registry>/hajimari:<veröffentlichter Tag>`
 
 ## Block 11: Einsatz in `home-ops`
@@ -276,7 +281,8 @@ Anzeige und Status:
 ### Tests
 
 - [ ] `home-ops/archive/hajimari/` ist zurück unter `kubernetes/apps/`, mit eigenem Chart und eigenem Image (Block 10), Werte aus der archivierten HelmRelease übernommen
-- [ ] Aus den Values der HelmRelease in `home-ops` gerendert (`helm template` mit diesen Values) referenziert das Deployment genau das veröffentlichte Image mit HTTPRoute-Unterstützung, als Tag oder Digest. Im Cluster läuft danach dieses Image (`kubectl get deploy -o jsonpath` auf das Image)
+- [ ] Aus den Values der HelmRelease in `home-ops` gerendert (`helm template` mit diesen Values) referenziert das Deployment genau das veröffentlichte Image mit HTTPRoute-Unterstützung, als Tag oder Digest (Sollzustand, belegt noch nicht, was läuft)
+- [ ] Rollout abgewartet (`kubectl rollout status deploy/hajimari` erfolgreich), danach stimmt die `imageID` des bereiten Pods (`kubectl get pod -o jsonpath='{.items[*].status.containerStatuses[*].imageID}'`) mit dem Digest aus dem Release überein
 - [ ] Nach dem Rollout zeigt die Seite die Routen mit `hajimari.io/enable: "true"` mit korrekter URL, die Routen mit `"false"` nicht (Liste der erwarteten Apps vorher aus `home-ops` erstellen)
 - [ ] 👤 Die zwei Routen mit `hajimari.io/description` (`erp/odoo`, `services/it-tools`) nutzen `hajimari.io/info`, die Hajimari kennt. Korrigiert der Mensch in `home-ops`, hier nur prüfen
 
