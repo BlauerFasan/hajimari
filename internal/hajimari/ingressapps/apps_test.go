@@ -71,10 +71,24 @@ func TestReplicaStatus_ThreeEndpointsTwoReady(t *testing.T) {
 	if got.Total != 3 || got.Available != 2 {
 		t.Errorf("replicas total/available = %d/%d, want 3/2", got.Total, got.Available)
 	}
-	// Today 100, because the ratio 2/3 is rounded to 1 before * 100.
-	// Known bug, plan.md block 5 fixes it to 67 and adjusts this expectation.
-	if got.PctReady != 100 {
-		t.Errorf("replicas pctReady = %v, want 100 (today's behavior)", got.PctReady)
+	// plan.md block 5: 2 of 3 is 67 %. Up to block 4 it was 100, because the
+	// ratio was rounded before * 100.
+	if got.PctReady != 67 {
+		t.Errorf("replicas pctReady = %v, want 67", got.PctReady)
+	}
+}
+
+func TestReplicaStatus_NoEndpoints_ZeroWithoutDivisionByZero(t *testing.T) {
+	apps := listApps(t, config.Config{DefaultEnable: true},
+		newIngressForService("web", nil),
+		newEndpointSlice("web"),
+	)
+	if len(apps) != 1 {
+		t.Fatalf("apps = %+v, want one app", apps)
+	}
+
+	if got := apps[0].Replicas; got.Total != 0 || got.Available != 0 || got.PctReady != 0 {
+		t.Errorf("replicas = %+v, want total, available and pctReady 0", got)
 	}
 }
 

@@ -163,7 +163,7 @@ Failure of a source (`internal/services/app.go`, fakes for all sources, necessar
 
 - [x] Each source fails individually (Ingress, `Application`), triggered **at the fake client** on `List` (reactor), not through a simulated source in the app service: `/apps` returns the apps of the other source and the custom apps, without a crash, the error is in the log with source and namespace (ADR 0003, point 6). The characterization tests from block 4 are deliberately adjusted for this, with a reference to this line
 - [x] The same with `instanceName` set: the error from `List` is not lost because the instance filter overwrites it (today in `ingressapps.Populate` and `crdapps.Populate`)
-- [ ] Status with three endpoints, two ready: `replicas.pctReady` is **67**. With zero endpoints: 0, without division by zero
+- [x] Status with three endpoints, two ready: `replicas.pctReady` is **67**. With zero endpoints: 0, without division by zero
 - [ ] Concurrent reading and updating of the app cache: a test with several reading goroutines during an update runs with `go test -race` without findings
 - [ ] Present but invalid `startpageID` (`..`, `%2e%2e%2fx`, 200 characters, special characters): 404, the store is not called (the fake store counts calls). Valid nanoid IDs (21 characters from `A-Za-z0-9_-`) work as before, including the sample IDs from `memory.go`
 - [ ] Counter-check: `GET /startpage/` without ID still returns 200 with the default page (route of its own, test from block 4 stays green). The empty ID is tested directly on the check function: rejected
