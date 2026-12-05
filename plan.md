@@ -41,7 +41,7 @@ Sources: `AGENTS.md` ("Goal", "Status", "Core domain rules"), ADR 0002, ADR 0003
 
 ### Tests
 
-- [ ] `go vet ./...` without findings: the message when decoding an `Application` in `internal/hajimari/crdapps/apps.go:72` names namespace and name with `Errorf`
+- [x] `go vet ./...` without findings: the message when decoding an `Application` in `internal/hajimari/crdapps/apps.go:72` names namespace and name with `Errorf`
 - [ ] `go test ./...` exits with 0 (still without tests of our own)
 - [ ] `npm run check --prefix frontend/` without errors (16 today). For this the API types live in one place, not in every component
 - [ ] Counter-check frontend: `npm run build` succeeds, and in the browser apps, bookmarks, search and saving a start page of your own show the same as before (with `MEMORY=true`, describe the run)

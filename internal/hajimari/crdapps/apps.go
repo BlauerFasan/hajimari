@@ -69,7 +69,7 @@ func appsToHajimariApps(apps []unstructured.Unstructured) (appGroups []models.Ap
 		appObj := v1alpha1.Application{}
 		err := mapstructure.Decode(app.UnstructuredContent(), &appObj)
 		if err != nil {
-			logger.Error("Could not unmarshall object: %s/", name, namespace)
+			logger.Errorf("Could not unmarshall object %s/%s: %v", namespace, name, err)
 		}
 
 		wrapper := wrappers.NewAppWrapper(&appObj)
