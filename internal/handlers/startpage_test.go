@@ -91,3 +91,13 @@ func TestCreateStartpage_ReturnsCreatedWithIDAndCanBeRead(t *testing.T) {
 		t.Errorf("GET bookmarks = %+v, want %+v", got.Bookmarks, wantBookmarks)
 	}
 }
+
+func TestGetStartpage_UnknownID_IsNotFound(t *testing.T) {
+	server := newStartpageServer(t)
+
+	resp := do(t, http.MethodGet, server.URL+"/unknownStartpageID000", "", nil)
+
+	if resp.StatusCode != http.StatusNotFound {
+		t.Errorf("GET status = %d, want %d", resp.StatusCode, http.StatusNotFound)
+	}
+}
