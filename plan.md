@@ -21,7 +21,7 @@ Sources: `AGENTS.md` ("Goal", "Status", "Core domain rules"), ADR 0002, ADR 0003
 | --- | --- | --- | --- |
 | 1 | Fix known findings (`go vet`, `svelte-check`) | AGENTS.md "Status" | done |
 | 2 | Check command `make check` | AGENTS.md "Definition of Done" | done |
-| 3 | Helm chart buildable and publishable again | AGENTS.md "Status" | open, decision A made |
+| 3 | Helm chart buildable and publishable again | AGENTS.md "Status" | done |
 | 4 | Characterization tests backend | ADR 0002 | open |
 | 5 | Fix bugs before the extension | ADR 0003, review 2026-12-05 | open |
 | 6 | Filters, replica status and groups independent of Ingress (Tidy First) | Preparation for 7 | open |
@@ -88,7 +88,7 @@ Sources: `AGENTS.md` ("Goal", "Status", "Core domain rules"), ADR 0002, ADR 0003
 - [x] `helm lint charts/hajimari` without errors
 - [x] `helm template` with `charts/hajimari/ci/ct-values.yaml` produces Deployment, Service, ServiceAccount, Ingress, PersistentVolumeClaim, ConfigMap, the CRD `applications.hajimari.io`, ClusterRoleBinding and a ClusterRole with only `get` and `list`
 - [x] Chart version bumped (2.0.2 → 2.0.3), `charts/hajimari/README.md` regenerated from `README.md.gotmpl`: the dependency table names `https://bjw-s-labs.github.io/helm-charts`, no longer the old address
-- [ ] `make chart-check` runs the steps and exits with an error code on failure
+- [x] `make chart-check` runs the steps and exits with an error code on failure. In addition (decided by the human on 2026-12-05) it fails when `charts/hajimari/README.md` differs from the output of `helm-docs` with a fixed version
 
 ## Block 4: Characterization tests backend
 

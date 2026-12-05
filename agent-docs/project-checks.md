@@ -39,7 +39,7 @@ Common causes of bugs in this project, for the skill `issue-plan`:
 - **Configuration:** viper reads keys case-insensitively. A typo in `config.yaml` silently falls back to the default.
 - **Frontend and API out of sync:** field names in `internal/models` (JSON tags) and in the Svelte components diverge.
 - **Embed:** `go build` or `go vet` fail with `pattern all:build: no matching files found` when the frontend is not built.
-- **Chart:** the bjw-s library `common` is old (0.2.2), its repository URL returns 404.
+- **Chart:** the bjw-s library `common` is old (0.2.2) and comes from `https://bjw-s-labs.github.io/helm-charts` (the old `bjw-s.github.io` address returns 404). `helm dependency build` fails with "no repository definition" once a local `Chart.lock` exists, `make chart-check` therefore uses `helm dependency update`.
 
 ## Plan review
 

@@ -39,7 +39,6 @@ Always apply, for every tool. Reasons and details: `agent-docs/workflow.md`.
 - **Known findings** (not caused by us, do not fix them on the side, they have their own blocks in `plan.md`):
   - `golangci-lint` has 15 findings on `8569789` (7 `errcheck`, block 5, 8 `staticcheck`, block 6). `make check` only reports new ones (`--new-from-rev`, decision J).
   - `govulncheck` reports 12 reachable vulnerabilities in `golang.org/x/net`, `golang.org/x/text` and `github.com/go-chi/chi/v5` (block 12). Until then `make check` shows them without failing (`Error 1 (ignored)`).
-  - The Helm dependency `common` 0.2.2 from `https://bjw-s.github.io/helm-charts` is no longer reachable (404).
 - **CI does not check pull requests**, except for chart changes. `ci.yaml` only builds an image after a push to `main`.
 - **HTTPRoutes are not read yet.** Only Ingresses and the CRD `Application` (`plan.md`, blocks 6 to 8).
 - **Module path, image and chart** still point to `toboshii` (`go.mod`, `ghcr.io/toboshii/hajimari`, `Chart.yaml`). The switch to `github.com/BlauerFasan/hajimari` and `ghcr.io/blauerfasan/hajimari` is a block of its own in `plan.md` (block 10).
@@ -94,7 +93,7 @@ Always apply, for every tool. Reasons and details: `agent-docs/workflow.md`.
 - **Kubernetes in tests:** fake clients from client-go (`k8s.io/client-go/kubernetes/fake`, `k8s.io/client-go/dynamic/fake`), no real cluster for unit tests.
 - **HTTP in tests:** `net/http/httptest` against `handlers.NewHandler()` or single resources.
 - **Frontend:** TypeScript strict, `svelte-check` without new findings. API types in one file, not redefined in every component.
-- **Helm:** values with a default that keeps the existing behavior. Change `charts/hajimari/README.md` only through `README.md.gotmpl`. Bump the chart version on every chart change.
+- **Helm:** values with a default that keeps the existing behavior. Change `charts/hajimari/README.md` only through `README.md.gotmpl` and `helm-docs` (command in the error message of `make chart-check`). Bump the chart version on every chart change.
 - **Dependencies:** Renovate creates updates. Larger jumps (stable SvelteKit, Go version, Node in the image) only as a block of their own with a plan.
 
 ## Security and privacy
@@ -136,10 +135,12 @@ Prerequisite: `make deps`. Needs no cluster.
 
 ```bash
 make check                                # expected: exit code 0
-helm lint charts/hajimari                 # only for chart changes, needs helm dependency build
+make chart-check                          # only for chart changes, needs helm, expected: exit code 0
 ```
 
 `make check` builds the frontend (needed for `go:embed`) and runs `gofmt -l -s`, `go vet`, `go test -cover`, `svelte-check`, `golangci-lint` and `govulncheck`, the last two with fixed versions from the `Makefile`. It stops at the first failing step. Expected today: `0 issues.` from `golangci-lint`, `govulncheck` lists the 12 known vulnerabilities followed by `Error 1 (ignored)` (see "Status").
+
+`make chart-check` loads the library `common` (`helm dependency update`, `Chart.lock` is not versioned), runs `helm lint` and `helm template` with `ci/ct-values.yaml`, and fails if `charts/hajimari/README.md` differs from what `helm-docs` (fixed version in the `Makefile`) generates.
 
 Report with the actual output, not with "should be green". A new finding is never "known". As soon as a block in `plan.md` fixes a known finding, update it here and under "Status".
 

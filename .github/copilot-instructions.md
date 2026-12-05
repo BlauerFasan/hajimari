@@ -27,5 +27,5 @@ Always apply, for every tool. Reasons and details: `agent-docs/workflow.md`.
 - **No login:** everything the API returns or accepts is reachable by anyone. Never expose cluster internals, never use input from the URL unchecked in file paths.
 - **Read-only in the cluster:** RBAC in the chart stays at `get` and `list`.
 - **There are hardly any tests yet:** changes to existing code start with characterization tests (`plan.md`).
-- **Known findings** (`golangci-lint` baseline, `govulncheck` vulnerabilities, chart dependency) are listed in `AGENTS.md` under "Status". New findings are never known.
+- **Known findings** (`golangci-lint` baseline, `govulncheck` vulnerabilities) are listed in `AGENTS.md` under "Status". New findings are never known.
 - **Chart:** bump the chart version on every change, change `charts/hajimari/README.md` only through `README.md.gotmpl`.
