@@ -110,13 +110,17 @@ func startKubeAppCacheUpdater(logger *logrus.Logger, ticker *time.Ticker, update
 	for {
 		select {
 		case <-ticker.C:
-			// update cache
-			mutex.Lock() // lock the cache before writing to it
-			kubeAppCache = getKubeApps(logger, getKubeClient, getDynamicClient)
-			mutex.Unlock() // unlock the cache after writing to it
+			updateKubeAppCache(logger, getKubeClient, getDynamicClient)
 		case <-updaterChan:
 			// stop the daemon
 			return
 		}
 	}
+}
+
+// updateKubeAppCache reads the apps from the cluster and replaces the cache.
+func updateKubeAppCache(logger *logrus.Logger, getKubeClient KubeClientFunc, getDynamicClient DynamicClientFunc) {
+	mutex.Lock() // lock the cache before writing to it
+	kubeAppCache = getKubeApps(logger, getKubeClient, getDynamicClient)
+	mutex.Unlock() // unlock the cache after writing to it
 }
