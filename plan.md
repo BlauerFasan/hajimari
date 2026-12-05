@@ -155,6 +155,10 @@ Failure of a source (`internal/services/app.go`, fakes for all sources, necessar
 
 **Scope:** every line is a commit `fix:` of its own with a changelog entry. No restructuring except what the test needs (`refactor:` before, separate).
 
+**Decision of the block:**
+
+- **K** (2026-12-05): the changelog is `CHANGELOG.md` in the repo root, format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), entries under `## [Unreleased]` (`Fixed`, `Changed`, `Added`). Every `fix:` commit adds its line there. The first fix creates the file.
+
 ### Tests
 
 - [ ] Each source fails individually (Ingress, `Application`), triggered **at the fake client** on `List` (reactor), not through a simulated source in the app service: `/apps` returns the apps of the other source and the custom apps, without a crash, the error is in the log with source and namespace (ADR 0003, point 6). The characterization tests from block 4 are deliberately adjusted for this, with a reference to this line
