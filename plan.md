@@ -142,7 +142,7 @@ Start pages (`internal/stores/memory.go`, `internal/handlers/startpage.go` with 
 Replica status (`internal/kube/util/replicastatusgetter.go`, `ingressapps`):
 
 - [x] Ingress with a service of three endpoints, two ready: `replicas.total` 3, `replicas.available` 2, `replicas.pctReady` today **100**, because the ratio is rounded before `* 100`. Capture it, fix in block 5
-- [ ] Ingress with `hajimari.io/statusCheckEnabled: "false"`: app without status
+- [x] Ingress with `hajimari.io/statusCheckEnabled: "false"`: app without status
 
 Failure of a source (`internal/services/app.go`, fakes for all sources, necessary `refactor:` steps for constructor dependencies first):
 

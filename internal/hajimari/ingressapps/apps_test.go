@@ -3,6 +3,7 @@ package ingressapps
 import (
 	"testing"
 
+	"github.com/toboshii/hajimari/internal/annotations"
 	"github.com/toboshii/hajimari/internal/config"
 	"github.com/toboshii/hajimari/internal/models"
 	"github.com/toboshii/hajimari/internal/util/pointer"
@@ -74,5 +75,22 @@ func TestReplicaStatus_ThreeEndpointsTwoReady(t *testing.T) {
 	// Known bug, plan.md block 5 fixes it to 67 and adjusts this expectation.
 	if got.PctReady != 100 {
 		t.Errorf("replicas pctReady = %v, want 100 (today's behavior)", got.PctReady)
+	}
+}
+
+func TestReplicaStatus_StatusCheckDisabled_AppWithoutStatus(t *testing.T) {
+	apps := listApps(t, config.Config{DefaultEnable: true},
+		newIngressForService("web", map[string]string{
+			annotations.HajimariStatusCheckEnabledAnnotation: "false",
+		}),
+		// Endpoints exist, so a status would be available.
+		newEndpointSlice("web", true, true, false),
+	)
+	if len(apps) != 1 {
+		t.Fatalf("apps = %+v, want one app", apps)
+	}
+
+	if got := apps[0].Replicas; got != (models.ReplicaInfo{}) {
+		t.Errorf("replicas = %+v, want no status (zero value)", got)
 	}
 }
