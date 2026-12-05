@@ -20,7 +20,7 @@ Sources: `AGENTS.md` ("Goal", "Status", "Core domain rules"), ADR 0002, ADR 0003
 | # | Block | Reference | State |
 | --- | --- | --- | --- |
 | 1 | Fix known findings (`go vet`, `svelte-check`) | AGENTS.md "Status" | done |
-| 2 | Check command `make check` | AGENTS.md "Definition of Done" | open |
+| 2 | Check command `make check` | AGENTS.md "Definition of Done" | done |
 | 3 | Helm chart buildable and publishable again | AGENTS.md "Status" | open, decision A made |
 | 4 | Characterization tests backend | ADR 0002 | open |
 | 5 | Fix bugs before the extension | ADR 0003, review 2026-12-05 | open |
@@ -30,8 +30,9 @@ Sources: `AGENTS.md` ("Goal", "Status", "Core domain rules"), ADR 0002, ADR 0003
 | 9 | CI for pull requests | ADR 0001 | open |
 | 10 | Own namespace (module, image, chart) | ADR 0002, decision F | open, decision I made |
 | 11 | Deployment in `home-ops` | Decision F | 👤 after 10, change in the repo `home-ops` |
+| 12 | Security updates of dependencies | Decision J | open, before 10 |
 
-**Order:** 1 and 2 first, so every further step can be checked with `make check`. 4 captures today's behavior, 5 fixes individual bugs in a targeted way (test first each time), 6 restructures without behavior change, 7 adds HTTPRoutes. 9 and 10 can run in parallel (remote since 2026-12-05, decision I). 11 last.
+**Order:** 1 and 2 first, so every further step can be checked with `make check`. 4 captures today's behavior, 5 fixes individual bugs in a targeted way (test first each time), 6 restructures without behavior change, 7 adds HTTPRoutes. 9 and 10 can run in parallel (remote since 2026-12-05, decision I). 12 before 10, so the published image no longer contains the known vulnerabilities. 11 last.
 
 ## Block 1: Fix known findings
 
@@ -55,15 +56,16 @@ Sources: `AGENTS.md` ("Goal", "Status", "Core domain rules"), ADR 0002, ADR 0003
 **Decisions:**
 
 - **B** (2026-12-05): `golangci-lint` and `govulncheck` are part of `make check`. Invoked through `go run <module>@<version>` with a fixed version in the `Makefile`, so no local installation is needed.
+- **J** (2026-12-05): existing findings of the two tools, classified by the human. `golangci-lint` v2.15.0 (default linters, no configuration) reports 15 findings on `8569789`: `make check` runs it with `--new-from-rev=8569789`, so only new findings fail. The 7 `errcheck` findings go to block 5 (they change behavior, only after the characterization tests), the 8 `staticcheck` findings to block 6 (structure only). When both are fixed, the baseline is removed. `govulncheck` v1.10.0 reports 12 reachable vulnerabilities (9 in `golang.org/x/net`, 1 in `golang.org/x/text`, 2 in `github.com/go-chi/chi/v5`): they are fixed in block 12, until then `make check` shows them without failing.
 
 ### Tests
 
-- [ ] `make check` builds the frontend and runs `gofmt -l -s`, `go vet ./...`, `go test -cover ./...` and `npm run check`. On the state after block 1 it exits with 0
-- [ ] `make check` additionally runs `golangci-lint` and `govulncheck`, both with a fixed version in the `Makefile` (decision B). Existing findings of these two tools are reported beforehand and classified by the human, not silently fixed or switched off
-- [ ] Counter-check: a badly formatted Go file makes `make check` exit with an error code, and the output names the file
-- [ ] Counter-check: a failing Go test makes `make check` exit with an error code
-- [ ] Counter-check: a type error in a Svelte component makes `make check` exit with an error code
-- [ ] `AGENTS.md` ("Status", "Definition of Done") names `make check` instead of the command sequence, the known findings are removed
+- [x] `make check` builds the frontend and runs `gofmt -l -s`, `go vet ./...`, `go test -cover ./...` and `npm run check`. On the state after block 1 it exits with 0
+- [x] `make check` additionally runs `golangci-lint` and `govulncheck`, both with a fixed version in the `Makefile` (decision B). Existing findings of these two tools are reported beforehand and classified by the human, not silently fixed or switched off
+- [x] Counter-check: a badly formatted Go file makes `make check` exit with an error code, and the output names the file
+- [x] Counter-check: a failing Go test makes `make check` exit with an error code
+- [x] Counter-check: a type error in a Svelte component makes `make check` exit with an error code
+- [x] `AGENTS.md` ("Status", "Definition of Done") names `make check` instead of the command sequence, the known findings are removed
 
 ## Block 3: Helm chart buildable again
 
@@ -162,6 +164,8 @@ Failure of a source (`internal/services/app.go`, fakes for all sources, necessar
 - [ ] Present but invalid `startpageID` (`..`, `%2e%2e%2fx`, 200 characters, special characters): 404, the store is not called (the fake store counts calls). Valid nanoid IDs (21 characters from `A-Za-z0-9_-`) work as before, including the sample IDs from `memory.go`
 - [ ] Counter-check: `GET /startpage/` without ID still returns 200 with the default page (route of its own, test from block 4 stays green). The empty ID is tested directly on the check function: rejected
 - [ ] Startup without a readable Kubernetes configuration (no cluster, `KUBECONFIG` points nowhere): the server starts and serves the start page and custom apps, the Kubernetes apps stay empty, an error message explains why. Today: crash with `nil pointer dereference`
+- [ ] Errors of `json.Unmarshal` when merging configuration and start page (`internal/services/startpage.go:63`, `:66`, `:84`) are no longer ignored (`errcheck`, decision J). What should happen on such an error (log and keep the unmerged start page, or 500) is decided by the human before the test
+- [ ] Errors of `render.Render` in the error paths (`internal/handlers/apps.go:52`, `:71`, `internal/handlers/bookmarks.go:36`) and of `f.Close` (`internal/handlers/notfound.go:22`) are logged (`errcheck`, decision J). Afterwards `golangci-lint` without baseline reports no `errcheck` finding
 - [ ] `AGENTS.md` ("Develop and check locally", "Status") and `project-checks.md` ("Typical causes") describe the new behavior
 
 ## Block 6: Filters, replica status and groups independent of Ingress
@@ -175,6 +179,7 @@ Failure of a source (`internal/services/app.go`, fakes for all sources, necessar
 - [ ] The filters `enable` and `instance` work on the annotations (`map[string]string`) and the configuration instead of `v1.Ingress`. The filter tests from block 4 run unchanged
 - [ ] The replica status takes namespace and service name instead of an Ingress. Test with a fake client: service `web` with three endpoints, two of them ready, gives total 3 and available 2
 - [ ] Counter-check replica status: a service without an EndpointSlice gives 0 and 0, without a crash
+- [ ] The 8 `staticcheck` findings from decision J are fixed (comparison to `true` in `replicastatusgetter.go:76`, capitalized error string `:83`, `ObjectMeta.` selectors in `wrappers/app.go:29` and `wrappers/ingress.go:37`, `:42`, `nil` check before `len` in `wrappers/ingress.go:111`, `:126`, `:139`). Afterwards `golangci-lint` without baseline reports no finding, and the baseline in the `Makefile` is removed
 - [ ] Sorting an app into its group is one shared function instead of a copy each in `ingressapps` and `crdapps` (rule of two). Test: two apps of the same group and one of another give two groups in the order of their first appearance
 
 ## Block 7: HTTPRoutes as apps
@@ -290,6 +295,20 @@ Remote: `github.com/BlauerFasan/hajimari` (decision I). The human sets up the ru
 - [ ] The `imageID` of this container belongs to the published image, **matching the node's platform**: for amd64 and arm64 the release digest denotes the image index, the runtime may report the index digest or the digest of the platform manifest. Acceptance: architecture of the node (`.status.nodeInfo.architecture` of the node from `.spec.nodeName`), list the platform manifests of the index (for example `docker buildx imagetools inspect <image>@<index-digest>`), then the reported `imageID` is either the index digest or the digest of the manifest for `linux/<architecture>`. Any other digest counts as a failure. Record commands and output in the `home-ops` PR
 - [ ] After the rollout the page shows the routes with `hajimari.io/enable: "true"` with the correct URL, the routes with `"false"` not (create the list of expected apps from `home-ops` beforehand)
 - [ ] 👤 The two routes with `hajimari.io/description` (`erp/odoo`, `services/it-tools`) use `hajimari.io/info`, which Hajimari knows. The human fixes this in `home-ops`, here it is only checked
+
+## Block 12: Security updates of dependencies
+
+**Goal:** `govulncheck` reports no reachable vulnerability, and `make check` fails again on any finding of it (decision J).
+
+**Scope:** only the modules with reachable vulnerabilities, each raised to the lowest version that fixes them. No other updates. If a module cannot be raised without updating client-go or the Go version, stop and ask: decision E excludes a client-go update in this stage, the human decides.
+
+### Tests
+
+- [ ] `github.com/go-chi/chi/v5` raised from v5.0.8 to at least v5.3.0 (GO-2026-5777, `X-Forwarded-For` spoofing in `middleware.RealIP`, used in `internal/handlers/handler.go:26`, and GO-2026-5775). `make check` green, the tests from block 4 unchanged
+- [ ] `golang.org/x/net` raised to at least v0.60.0 and `golang.org/x/text` to at least v0.39.0 (10 vulnerabilities, reached through client-go). `make check` green
+- [ ] `govulncheck` reports no reachable vulnerability. The leading `-` before `govulncheck` in the `Makefile` is removed, so `make check` fails on any finding
+- [ ] Counter-check: run against the old `go.mod` and `go.sum` (`git stash` of the updates), `make check` exits with an error code
+- [ ] Changelog entry for the updates. `AGENTS.md` ("Status", "Definition of Done") no longer names the vulnerabilities
 
 ## Later (not yet for "go")
 
