@@ -130,7 +130,7 @@ Configuration (`internal/config`):
 
 Start pages (`internal/stores/memory.go`, `internal/handlers/startpage.go` with `httptest` and the memory store):
 
-- [ ] Create a new start page: response 201, the ID has 21 characters, afterwards `GET /startpage/<id>` returns it with the same bookmarks
+- [x] Create a new start page: response 201, the ID has 21 characters, afterwards `GET /startpage/<id>` returns it with the same bookmarks
 - [ ] `GET /startpage/<unknown>`: 404
 - [ ] `PUT /startpage/<id>` changes the name, a following `GET` returns the new name
 - [ ] `DELETE /startpage/<id>`, then `GET`: 404

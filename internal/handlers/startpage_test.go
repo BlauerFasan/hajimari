@@ -1,0 +1,93 @@
+package handlers_test
+
+import (
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"reflect"
+	"strings"
+	"testing"
+
+	"github.com/spf13/viper"
+	"github.com/toboshii/hajimari/internal/config"
+	"github.com/toboshii/hajimari/internal/handlers"
+	"github.com/toboshii/hajimari/internal/log"
+	"github.com/toboshii/hajimari/internal/models"
+	"github.com/toboshii/hajimari/internal/services"
+	"github.com/toboshii/hajimari/internal/stores"
+)
+
+// newStartpageServer serves only the start page resource with the memory store.
+// handlers.NewHandler is not used, because it always starts the app service,
+// which needs a Kubernetes configuration (plan.md, block 5).
+// The handlers read the configuration through viper, so the defaults are set.
+func newStartpageServer(t *testing.T) *httptest.Server {
+	t.Helper()
+	viper.Reset()
+	t.Cleanup(viper.Reset)
+	config.SetDefaults()
+
+	service := services.NewStartpageService(stores.NewMemoryStore(), log.New())
+	server := httptest.NewServer(handlers.NewStartpageResource(service).StartpageRoutes())
+	t.Cleanup(server.Close)
+	return server
+}
+
+// do sends a request with an optional JSON body and decodes a JSON response into out, if out is not nil.
+func do(t *testing.T, method, url, body string, out any) *http.Response {
+	t.Helper()
+	req, err := http.NewRequest(method, url, strings.NewReader(body))
+	if err != nil {
+		t.Fatalf("new request %s %s: %v", method, url, err)
+	}
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatalf("%s %s: %v", method, url, err)
+	}
+	defer func() {
+		if err := resp.Body.Close(); err != nil {
+			t.Errorf("close response body of %s %s: %v", method, url, err)
+		}
+	}()
+	if out != nil {
+		if err := json.NewDecoder(resp.Body).Decode(out); err != nil {
+			t.Fatalf("decode response of %s %s: %v", method, url, err)
+		}
+	}
+	return resp
+}
+
+func TestCreateStartpage_ReturnsCreatedWithIDAndCanBeRead(t *testing.T) {
+	server := newStartpageServer(t)
+	wantBookmarks := []models.BookmarkGroup{{
+		Group: "Docs",
+		Bookmarks: []models.Bookmark{
+			{Name: "Example", Icon: "mdi:book", URL: "https://docs.example", TargetBlank: true},
+		},
+	}}
+	body, err := json.Marshal(models.Startpage{Name: "Test", Bookmarks: wantBookmarks})
+	if err != nil {
+		t.Fatalf("marshal request: %v", err)
+	}
+
+	var created models.Startpage
+	resp := do(t, http.MethodPost, server.URL+"/", string(body), &created)
+
+	if resp.StatusCode != http.StatusCreated {
+		t.Fatalf("POST status = %d, want %d", resp.StatusCode, http.StatusCreated)
+	}
+	if len(created.ID) != 21 {
+		t.Fatalf("ID = %q has %d characters, want 21", created.ID, len(created.ID))
+	}
+
+	var got models.Startpage
+	resp = do(t, http.MethodGet, server.URL+"/"+created.ID, "", &got)
+
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("GET status = %d, want %d", resp.StatusCode, http.StatusOK)
+	}
+	if !reflect.DeepEqual(got.Bookmarks, wantBookmarks) {
+		t.Errorf("GET bookmarks = %+v, want %+v", got.Bookmarks, wantBookmarks)
+	}
+}
