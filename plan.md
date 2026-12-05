@@ -172,7 +172,7 @@ Failure of a source (`internal/services/app.go`, fakes for all sources, necessar
 - [x] Counter-check: `GET /startpage/` without ID still returns 200 with the default page (route of its own, test from block 4 stays green). The empty ID is tested directly on the check function: rejected
 - [x] Startup without a readable Kubernetes configuration (no cluster, `KUBECONFIG` points nowhere): the server starts and serves the start page and custom apps, the Kubernetes apps stay empty, an error message explains why. Today: crash with `nil pointer dereference`
 - [x] Errors of `json.Unmarshal` when merging configuration and start page (`internal/services/startpage.go:63`, `:66`, `:84`) are no longer ignored (`errcheck`, decision J). What should happen on such an error (log and keep the unmerged start page, or 500) is decided by the human before the test
-- [ ] Errors of `render.Render` (all handlers in `internal/handlers`, 17 calls, see the correction of decision J) and of `f.Close` (`internal/handlers/notfound.go:22`) are logged (`errcheck`, decision J). Afterwards `golangci-lint` without baseline and without issue limits reports no `errcheck` finding
+- [x] Errors of `render.Render` (all handlers in `internal/handlers`, 17 calls, see the correction of decision J) and of `f.Close` (`internal/handlers/notfound.go:22`) are logged (`errcheck`, decision J). Afterwards `golangci-lint` without baseline and without issue limits reports no `errcheck` finding
 - [ ] `AGENTS.md` ("Develop and check locally", "Status") and `project-checks.md` ("Typical causes") describe the new behavior
 
 ## Block 6: Filters, replica status and groups independent of Ingress

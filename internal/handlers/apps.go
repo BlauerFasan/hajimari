@@ -49,7 +49,7 @@ func (rs *appResource) ListApps(w http.ResponseWriter, r *http.Request) {
 	customApps, err := customAppsList.Populate().Get()
 	if err != nil {
 		logger.Error("An error occured while populating custom hajimari apps: ", err)
-		render.Render(w, r, ErrServerError(err))
+		renderResponse(w, r, ErrServerError(err))
 	}
 
 	// Merge apps together
@@ -68,7 +68,7 @@ func (rs *appResource) ListApps(w http.ResponseWriter, r *http.Request) {
 	apps = append(kubeApps, customApps...)
 
 	if err := render.RenderList(w, r, NewAppListResponse(apps)); err != nil {
-		render.Render(w, r, ErrServerError(err))
+		renderResponse(w, r, ErrServerError(err))
 		return
 	}
 

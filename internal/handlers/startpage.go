@@ -60,9 +60,7 @@ func (sr *startpageResource) StartpageCtx(next http.Handler) http.Handler {
 		if startpageID := chi.URLParam(r, "startpageID"); startpageID != "" {
 			// The ID becomes part of a file path in the store: never pass it on unchecked.
 			if !isValidStartpageID(startpageID) {
-				if err := render.Render(w, r, ErrNotFound); err != nil {
-					logger.Errorf("Failed to render not found response: %v", err)
-				}
+				renderResponse(w, r, ErrNotFound)
 				return
 			}
 			startpage, err = sr.service.GetStartpage(startpageID)
@@ -71,7 +69,7 @@ func (sr *startpageResource) StartpageCtx(next http.Handler) http.Handler {
 			return
 		}
 		if err != nil {
-			render.Render(w, r, ErrNotFound)
+			renderResponse(w, r, ErrNotFound)
 			return
 		}
 
@@ -83,9 +81,7 @@ func (sr *startpageResource) StartpageCtx(next http.Handler) http.Handler {
 // renderServerError logs err and answers 500 with it.
 func (sr *startpageResource) renderServerError(w http.ResponseWriter, r *http.Request, err error) {
 	logger.Errorf("Failed to serve start page: %v", err)
-	if renderErr := render.Render(w, r, ErrServerError(err)); renderErr != nil {
-		logger.Errorf("Failed to render server error response: %v", renderErr)
-	}
+	renderResponse(w, r, ErrServerError(err))
 }
 
 func (sr *startpageResource) GetStartpage(w http.ResponseWriter, r *http.Request) {
@@ -94,7 +90,7 @@ func (sr *startpageResource) GetStartpage(w http.ResponseWriter, r *http.Request
 	appConfig, err := config.GetConfig()
 	if err != nil {
 		logger.Error("Failed to read configuration for hajimari: ", err)
-		render.Render(w, r, ErrServerError(err))
+		renderResponse(w, r, ErrServerError(err))
 		return
 	}
 
@@ -104,7 +100,7 @@ func (sr *startpageResource) GetStartpage(w http.ResponseWriter, r *http.Request
 	}
 
 	if err := render.Render(w, r, NewStartpageResponse(startpage)); err != nil {
-		render.Render(w, r, ErrServerError(err))
+		renderResponse(w, r, ErrServerError(err))
 		return
 	}
 }
@@ -115,7 +111,7 @@ func (sr *startpageResource) GetDefaultStartpage(w http.ResponseWriter, r *http.
 	appConfig, err := config.GetConfig()
 	if err != nil {
 		logger.Error("Failed to read configuration for hajimari: ", err)
-		render.Render(w, r, ErrServerError(err))
+		renderResponse(w, r, ErrServerError(err))
 		return
 	}
 
@@ -127,7 +123,7 @@ func (sr *startpageResource) GetDefaultStartpage(w http.ResponseWriter, r *http.
 	startpage.Bookmarks = appConfig.GlobalBookmarks
 
 	if err := render.Render(w, r, NewStartpageResponse(&startpage)); err != nil {
-		render.Render(w, r, ErrServerError(err))
+		renderResponse(w, r, ErrServerError(err))
 		return
 	}
 }
@@ -135,7 +131,7 @@ func (sr *startpageResource) GetDefaultStartpage(w http.ResponseWriter, r *http.
 func (sr *startpageResource) CreateStartpage(w http.ResponseWriter, r *http.Request) {
 	data := &StartpageRequest{}
 	if err := render.Bind(r, data); err != nil {
-		render.Render(w, r, ErrInvalidRequest(err))
+		renderResponse(w, r, ErrInvalidRequest(err))
 		return
 	}
 
@@ -143,12 +139,12 @@ func (sr *startpageResource) CreateStartpage(w http.ResponseWriter, r *http.Requ
 
 	if _, err := sr.service.NewStartpage(startpage); err != nil {
 		logger.Error("Error writing startpage data: ", err)
-		render.Render(w, r, ErrServerError(err))
+		renderResponse(w, r, ErrServerError(err))
 		return
 	}
 
 	render.Status(r, http.StatusCreated)
-	render.Render(w, r, NewStartpageResponse(startpage))
+	renderResponse(w, r, NewStartpageResponse(startpage))
 }
 
 func (sr *startpageResource) UpdateStartpage(w http.ResponseWriter, r *http.Request) {
@@ -156,7 +152,7 @@ func (sr *startpageResource) UpdateStartpage(w http.ResponseWriter, r *http.Requ
 
 	data := &StartpageRequest{Startpage: startpage}
 	if err := render.Bind(r, data); err != nil {
-		render.Render(w, r, ErrInvalidRequest(err))
+		renderResponse(w, r, ErrInvalidRequest(err))
 		return
 	}
 
@@ -164,11 +160,11 @@ func (sr *startpageResource) UpdateStartpage(w http.ResponseWriter, r *http.Requ
 
 	if _, err := sr.service.UpdateStartpage(startpage.ID, startpage); err != nil {
 		logger.Error("Error writing startpage data: ", err)
-		render.Render(w, r, ErrServerError(err))
+		renderResponse(w, r, ErrServerError(err))
 		return
 	}
 
-	render.Render(w, r, NewStartpageResponse(startpage))
+	renderResponse(w, r, NewStartpageResponse(startpage))
 }
 
 func (sr *startpageResource) DeleteStartpage(w http.ResponseWriter, r *http.Request) {
@@ -178,11 +174,11 @@ func (sr *startpageResource) DeleteStartpage(w http.ResponseWriter, r *http.Requ
 
 	startpage, err = sr.service.RemoveStartpage(startpage.ID)
 	if err != nil {
-		render.Render(w, r, ErrInvalidRequest(err))
+		renderResponse(w, r, ErrInvalidRequest(err))
 		return
 	}
 
-	render.Render(w, r, NewStartpageResponse(startpage))
+	renderResponse(w, r, NewStartpageResponse(startpage))
 }
 
 type StartpageRequest struct {
