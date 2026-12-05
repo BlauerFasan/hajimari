@@ -12,7 +12,9 @@ Eine HTTPRoute ([Spezifikation v1](https://gateway-api.sigs.k8s.io/reference/api
 ## Entscheid
 
 1. Hajimari liest **HTTPRoutes aus `gateway.networking.k8s.io/v1`** in den gewählten Namespaces und behandelt sie wie Ingresses: dieselben Annotationen, dieselben Filter (`enable`, `instance`), derselbe Replica-Status über die Services in `backendRefs`.
-2. **URL:** `hajimari.io/url`, sonst Schema aus dem Protokoll des Listeners (`HTTPS` → `https://`, `HTTP` → `http://`), erster Hostname der Route, erster Pfad. Ist der Gateway nicht lesbar, gilt `https://`.
+2. **URL:** `hajimari.io/url`, sonst Schema aus dem Protokoll des Listeners (`HTTPS` → `https://`, `HTTP` → `http://`), erster Hostname der Route, erster Pfad. Ohne `sectionName` zählen nur Listener, deren Hostname zur Route passt, mit `HTTPS` vor `HTTP`. Ist der Gateway nicht lesbar oder passt kein Listener, gilt `https://`.
+
+   *Nachtrag 2026-12-05:* Regel ohne `sectionName` präzisiert nach externem Review (Entscheid H in `plan.md`).
 3. **Automatisch:** Gesucht wird immer. Fehlt die CRD, ist das kein Fehler. Es gibt keine neue Einstellung.
 4. **Dynamischer Client** mit eigenen kleinen Typen, wie bei `Application`. Kein neues Modul, kein Update der Kubernetes-Bibliotheken dafür.
 5. **RBAC** im Chart erweitert um `get` und `list` auf `httproutes` und `gateways` in `gateway.networking.k8s.io`. Weiterhin nur lesend.

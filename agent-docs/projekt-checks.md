@@ -29,6 +29,9 @@ Häufige Fehlerursachen in diesem Projekt, für den Skill `issue-plan`:
 - **Unbekannte Annotation:** `hajimari.io/description` gibt es nicht, gemeint ist `hajimari.io/info`. Tippfehler in Annotationen werden still ignoriert.
 - **URL falsch:** Reihenfolge `hajimari.io/url` → TLS-Host → Rule-Host, nur die erste Rule und der erste Pfad zählen (`internal/kube/wrappers/ingress.go`).
 - **Alle Apps weg:** `getKubeApps` in `internal/services/app.go` gibt bei einem Fehler irgendeiner Quelle gar keine Apps zurück.
+- **Status falsch:** `GetRatio` rundet den Anteil, bevor `* 100` gerechnet wird (2 von 3 ergibt 100 %). Behebung in `plan.md` Block 5.
+- **Absturz beim Start:** keine lesbare Kubernetes-Konfiguration, der Client wird mit `nil` gebaut.
+- **Sporadisch falsche Apps:** Der App-Cache wird ohne Lesesperre gelesen, während der Updater ihn ersetzt (`go test -race`).
 - **Veralteter Stand:** Die Kubernetes-Apps kommen aus einem Cache, der alle 60 s neu geladen wird (`internal/services/app.go`). Änderungen im Cluster erscheinen verzögert.
 - **Fehler verschluckt:** Viele Fehler werden nur geloggt und nicht zurückgegeben. In `ingressapps.Populate` überschreibt der Instanz-Filter einen Fehler aus dem ersten Schritt.
 - **Konfiguration:** viper liest Schlüssel ohne Rücksicht auf Gross- und Kleinschreibung. Ein Tippfehler in `config.yaml` fällt still auf den Standardwert zurück.

@@ -36,9 +36,10 @@ Gelten immer, für alle Werkzeuge. Begründungen und Details: `agent-docs/arbeit
 ## Stand
 
 - **Es gibt keine Tests.** Jede Änderung beginnt deshalb mit Charakterisierungstests, die das heutige Verhalten festhalten, bevor etwas geändert wird (`plan.md`, Block 4).
+- **Bekannte Fehler mit eigenem Block 5 in `plan.md`:** Scheitert eine Kubernetes-Quelle, liefert `/apps` gar keine Kubernetes-Apps. Der Status-Anteil wird vor `* 100` gerundet (2 von 3 ergibt 100 %). Der App-Cache wird ohne Lesesperre gelesen. `startpageID` geht ungeprüft in den Dateipfad. Ohne Kubernetes-Konfiguration stürzt der Server ab.
 - **Bekannte Befunde** (nicht selbst verursacht, nicht nebenbei beheben, sie haben eigene Blöcke in `plan.md`): `go vet` meldet `internal/hajimari/crdapps/apps.go:72` (lässt deshalb auch `go test ./...` scheitern), `svelte-check` meldet 16 Fehler, die Helm-Abhängigkeit `common` 0.2.2 aus `https://bjw-s.github.io/helm-charts` ist nicht mehr erreichbar (404).
 - **Die CI prüft Pull Requests nicht**, ausser Änderungen am Chart. `ci.yaml` baut nur nach einem Push auf `main` ein Image.
-- **HTTPRoutes werden noch nicht gelesen.** Nur Ingresses und die CRD `Application` (`plan.md`, Blöcke 5 bis 7).
+- **HTTPRoutes werden noch nicht gelesen.** Nur Ingresses und die CRD `Application` (`plan.md`, Blöcke 6 bis 8).
 - **Modulpfad, Image und Chart** zeigen noch auf `toboshii` (`go.mod`, `ghcr.io/toboshii/hajimari`, `Chart.yaml`). Die Umstellung ist ein eigener Block in `plan.md` und wartet auf die neue Repo-Adresse.
 
 ## Stack
@@ -80,9 +81,9 @@ Gelten immer, für alle Werkzeuge. Begründungen und Details: `agent-docs/arbeit
 - **Die API ist die Schnittstelle zum Frontend.** Felder in `internal/models` nicht umbenennen, ohne das Frontend im selben Change anzupassen. Gespeicherte Startseiten in `/data` müssen nach einem Update weiter lesbar sein.
 - **Welche Ingresses erscheinen:** Mit `defaultEnable: true` alle, ausser `hajimari.io/enable: "false"`. Mit `defaultEnable: false` nur die mit `hajimari.io/enable: "true"`. Ist `instanceName` gesetzt, zusätzlich nur die, deren `hajimari.io/instance` (kommagetrennt) den Namen enthält.
 - **URL einer App:** `hajimari.io/url`, sonst erster TLS-Host mit `https://`, sonst erster Rule-Host mit `http://`, jeweils mit dem ersten Pfad ohne abschliessenden `/`.
-- **HTTPRoutes (geplant, `plan.md` Block 6):** dieselben Filter und Annotationen wie beim Ingress. URL aus `hajimari.io/url`, sonst Schema aus dem Listener des Gateways (`parentRefs[0].sectionName`, Protokoll `HTTPS` → `https://`), erster Eintrag in `hostnames` und erster Pfad. Fehlt die HTTPRoute-CRD im Cluster, ist das kein Fehler. Gelesen über den dynamischen Client, nicht über das Modul `sigs.k8s.io/gateway-api`.
+- **HTTPRoutes (geplant, `plan.md` Block 7):** dieselben Filter und Annotationen wie beim Ingress. URL aus `hajimari.io/url`, sonst Schema aus dem Listener des Gateways (`parentRefs[0].sectionName`, Protokoll `HTTPS` → `https://`, ohne `sectionName` nach Entscheid H), erster Eintrag in `hostnames` und erster Pfad. Fehlt die HTTPRoute-CRD im Cluster, ist das kein Fehler. Gelesen über den dynamischen Client, nicht über das Modul `sigs.k8s.io/gateway-api`.
 - **Fehler einer Quelle dürfen die anderen nicht verdrängen:** Scheitert das Lesen von HTTPRoutes, `Application`s oder Ingresses, erscheinen die Apps der übrigen Quellen trotzdem.
-- **Hajimari liest den Cluster nur.** Keine schreibenden Kubernetes-Zugriffe, RBAC im Chart bleibt bei `get` und `list` (ab Block 7 auch auf `httproutes` und `gateways`).
+- **Hajimari liest den Cluster nur.** Keine schreibenden Kubernetes-Zugriffe, RBAC im Chart bleibt bei `get` und `list` (ab Block 8 auch auf `httproutes` und `gateways`).
 
 ## Projektregeln für Code
 
@@ -111,7 +112,7 @@ make dev                      # Backend (air, Hot Reload) und Frontend (vite dev
 ```
 
 - Die Konfiguration kommt aus `./config.yaml` (Kopie von `config.yaml.example`, nicht versioniert), `/config` oder `~/.hajimari`. Ohne Konfigurationsdatei startet der Server nicht.
-- Kubernetes: im Cluster automatisch, lokal über `KUBECONFIG` oder `~/.kube/config`. Ohne Cluster läuft der Server, die Kubernetes-Apps bleiben leer und es gibt Fehlermeldungen im Log.
+- Kubernetes: im Cluster automatisch, lokal über `KUBECONFIG` oder `~/.kube/config`. **Ohne lesbare Kubernetes-Konfiguration stürzt der Server heute beim Start ab** (`nil pointer dereference`), auch mit `MEMORY=true`, weil der App-Service immer startet (geprüft 2026-12-05, Behebung in `plan.md` Block 5). Lokal deshalb immer eine gültige `KUBECONFIG` setzen, nur lesend. Für automatisierte Tests nie den echten Server starten, sondern Services und Resources mit Fakes.
 - Mit `MEMORY=true` liegen die Startseiten im Speicher (Beispieldaten in `internal/stores/memory.go`), ohne `/data`.
 - Eine Änderung am Verhalten gilt erst als fertig, wenn der Agent sie lokal durchgespielt hat (`curl localhost:3000/apps`, `/startpage`, Seite im Browser) und das Ergebnis zeigt.
 
