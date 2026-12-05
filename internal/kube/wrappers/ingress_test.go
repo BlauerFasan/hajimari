@@ -43,3 +43,24 @@ func TestGetURL_InvalidURLAnnotation_IsEmpty(t *testing.T) {
 		t.Errorf("GetURL() = %q, want empty", got)
 	}
 }
+
+func TestGetURL_TLSHostAndRulePath_IsHTTPSWithoutTrailingSlash(t *testing.T) {
+	ingress := newIngress(nil)
+	ingress.Spec = networkingv1.IngressSpec{
+		TLS: []networkingv1.IngressTLS{{Hosts: []string{"a.example"}}},
+		Rules: []networkingv1.IngressRule{{
+			Host: "a.example",
+			IngressRuleValue: networkingv1.IngressRuleValue{
+				HTTP: &networkingv1.HTTPIngressRuleValue{
+					Paths: []networkingv1.HTTPIngressPath{{Path: "/app/"}},
+				},
+			},
+		}},
+	}
+
+	got := wrappers.NewIngressWrapper(ingress).GetURL()
+
+	if want := "https://a.example/app"; got != want {
+		t.Errorf("GetURL() = %q, want %q", got, want)
+	}
+}
