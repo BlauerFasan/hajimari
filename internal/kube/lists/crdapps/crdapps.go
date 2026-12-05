@@ -2,6 +2,7 @@ package crdapps
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/toboshii/hajimari/internal/config"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -41,7 +42,8 @@ func (il *List) Populate(namespaces ...string) *List {
 			Namespace(namespace).
 			List(context.Background(), metav1.ListOptions{})
 		if err != nil {
-			il.err = err
+			il.err = fmt.Errorf("list Applications in namespace %q: %w", namespace, err)
+			continue
 		}
 		il.items = append(il.items, apps.Items...)
 	}

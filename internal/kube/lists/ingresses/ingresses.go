@@ -2,6 +2,7 @@ package ingresses
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/toboshii/hajimari/internal/config"
 	v1 "k8s.io/api/networking/v1"
@@ -34,7 +35,8 @@ func (il *List) Populate(namespaces ...string) *List {
 	for _, namespace := range namespaces {
 		ingresses, err := il.kubeClient.NetworkingV1().Ingresses(namespace).List(context.Background(), metav1.ListOptions{})
 		if err != nil {
-			il.err = err
+			il.err = fmt.Errorf("list Ingresses in namespace %q: %w", namespace, err)
+			continue
 		}
 		il.items = append(il.items, ingresses.Items...)
 	}

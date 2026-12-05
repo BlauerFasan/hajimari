@@ -83,10 +83,10 @@ func getKubeApps(logger *logrus.Logger, getKubeClient KubeClientFunc, getDynamic
 
 	ingressAppsList := ingressapps.NewList(kubeClient, *appConfig)
 
+	// An error in one source must not suppress the other sources (ADR 0003, point 6).
 	ingressApps, err := ingressAppsList.Populate(namespaces...).Get()
 	if err != nil {
-		logger.Error("An error occurred while looking for hajimari Ingress apps", err)
-		return nil
+		logger.Errorf("Could not read all Ingress apps, the other sources are still shown: %v", err)
 	}
 
 	// Collect Custom Resource apps
@@ -95,8 +95,7 @@ func getKubeApps(logger *logrus.Logger, getKubeClient KubeClientFunc, getDynamic
 
 	crdApps, err := crdAppsList.Populate(namespaces...).Get()
 	if err != nil {
-		logger.Error("An error occurred while looking for hajimari Custom Resource apps", err)
-		return nil
+		logger.Errorf("Could not read all Application apps, the other sources are still shown: %v", err)
 	}
 
 	// Merge together

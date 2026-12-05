@@ -4,14 +4,15 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
-	goruntime "runtime"
+	"reflect"
 	"sort"
 	"strings"
 	"testing"
 
+	"github.com/sirupsen/logrus"
+	logtest "github.com/sirupsen/logrus/hooks/test"
 	"github.com/spf13/viper"
 	"github.com/toboshii/hajimari/internal/handlers"
-	"github.com/toboshii/hajimari/internal/log"
 	"github.com/toboshii/hajimari/internal/models"
 	"github.com/toboshii/hajimari/internal/services"
 	networkingv1 "k8s.io/api/networking/v1"
@@ -28,15 +29,20 @@ import (
 
 var applicationResource = schema.GroupVersionResource{Group: "hajimari.io", Version: "v1alpha1", Resource: "applications"}
 
-// newAppServer serves only the app resource. The app service reads the cluster
-// through the given fake clients once when it is created.
-func newAppServer(t *testing.T, kubeClient kubernetes.Interface, dynClient dynamic.Interface) *httptest.Server {
+// newAppServer serves only the app resource, with one custom app in the configuration.
+// The app service reads the cluster through the given fake clients once when it is
+// created and logs to logger.
+func newAppServer(t *testing.T, logger *logrus.Logger, kubeClient kubernetes.Interface, dynClient dynamic.Interface) *httptest.Server {
 	t.Helper()
 	useDefaultConfig(t)
 	viper.Set("defaultEnable", true)
 	viper.Set("namespaceSelector", map[string]any{"matchNames": []string{"default"}})
+	viper.Set("customApps", []map[string]any{{
+		"group": "custom",
+		"apps":  []map[string]any{{"name": "custom-app", "url": "https://custom.example"}},
+	}})
 
-	service := services.NewAppService(log.New(),
+	service := services.NewAppService(logger,
 		func() kubernetes.Interface { return kubeClient },
 		func() dynamic.Interface { return dynClient },
 	)
@@ -82,54 +88,97 @@ func listAppNames(t *testing.T, server *httptest.Server) []string {
 	return names
 }
 
-func TestListApps_IngressListFails_NoKubernetesAppsAtAll(t *testing.T) {
-	t.Run("positive control: without an error both sources appear", func(t *testing.T) {
-		server := newAppServer(t, newKubeClientWithIngress(), newDynamicClientWithApplication())
+// plan.md block 5, first line: an error in one source must not suppress the others
+// (ADR 0003, point 6). Replaces the two characterization tests from block 4
+// (no Kubernetes apps at all when the Ingresses fail, crash when the Applications fail).
+func TestListApps_OneSourceFails_OtherSourcesStillAppear(t *testing.T) {
+	tests := []struct {
+		name string
+		// failingResource is the resource whose List fails at the fake client, empty for none.
+		failingResource string
+		wantApps        []string
+		// wantLog are the parts the error log entry must contain: source, namespace and cause.
+		wantLog []string
+	}{
+		{
+			name:     "positive control: no source fails",
+			wantApps: []string{"crd-app", "custom-app", "ingress-app"},
+		},
+		{
+			name:            "listing Ingresses fails",
+			failingResource: "ingresses",
+			wantApps:        []string{"crd-app", "custom-app"},
+			wantLog:         []string{"Ingress", `"default"`, "ingresses unavailable"},
+		},
+		{
+			name:            "listing Applications fails",
+			failingResource: "applications",
+			wantApps:        []string{"custom-app", "ingress-app"},
+			wantLog:         []string{"Application", `"default"`, "applications unavailable"},
+		},
+	}
 
-		got := listAppNames(t, server)
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			kubeClient := newKubeClientWithIngress()
+			dynClient := newDynamicClientWithApplication()
+			switch tt.failingResource {
+			case "ingresses":
+				// Like the real typed client, the reactor returns an empty list together with the error.
+				kubeClient.PrependReactor("list", "ingresses", func(k8stesting.Action) (bool, runtime.Object, error) {
+					return true, &networkingv1.IngressList{}, errors.New("ingresses unavailable")
+				})
+			case "applications":
+				// Like the real dynamic client, the reactor returns no list together with the error.
+				dynClient.PrependReactor("list", "applications", func(k8stesting.Action) (bool, runtime.Object, error) {
+					return true, nil, errors.New("applications unavailable")
+				})
+			}
+			logger, hook := logtest.NewNullLogger()
 
-		if want := []string{"crd-app", "ingress-app"}; len(got) != 2 || got[0] != want[0] || got[1] != want[1] {
-			t.Fatalf("apps = %q, want %q", got, want)
-		}
-	})
+			got := listAppNames(t, newAppServer(t, logger, kubeClient, dynClient))
 
-	t.Run("listing Ingresses fails", func(t *testing.T) {
-		kubeClient := newKubeClientWithIngress()
-		// Like the real typed client, the reactor returns an empty list together with the error.
-		kubeClient.PrependReactor("list", "ingresses", func(k8stesting.Action) (bool, runtime.Object, error) {
-			return true, &networkingv1.IngressList{}, errors.New("ingresses unavailable")
+			if !reflect.DeepEqual(got, tt.wantApps) {
+				t.Errorf("apps = %q, want %q", got, tt.wantApps)
+			}
+			errorLogs := errorMessages(hook)
+			if tt.wantLog == nil {
+				if len(errorLogs) != 0 {
+					t.Errorf("error log = %q, want none", errorLogs)
+				}
+				return
+			}
+			if !containsEntryWithAll(errorLogs, tt.wantLog) {
+				t.Errorf("error log = %q, want an entry with %q", errorLogs, tt.wantLog)
+			}
 		})
-		server := newAppServer(t, kubeClient, newDynamicClientWithApplication())
-
-		got := listAppNames(t, server)
-
-		// Today not even the Application appears. Known bug, plan.md block 5
-		// fixes it and adjusts this expectation to ["crd-app"].
-		if len(got) != 0 {
-			t.Errorf("apps = %q, want none (today's behavior)", got)
-		}
-	})
+	}
 }
 
-func TestListApps_ApplicationListFails_Crashes(t *testing.T) {
-	dynClient := newDynamicClientWithApplication()
-	// Like the real dynamic client, the reactor returns no list together with the error.
-	dynClient.PrependReactor("list", "applications", func(k8stesting.Action) (bool, runtime.Object, error) {
-		return true, nil, errors.New("applications unavailable")
-	})
+// errorMessages returns the messages of all entries at level error.
+func errorMessages(hook *logtest.Hook) []string {
+	var messages []string
+	for _, entry := range hook.AllEntries() {
+		if entry.Level == logrus.ErrorLevel {
+			messages = append(messages, entry.Message)
+		}
+	}
+	return messages
+}
 
-	// Today the app service crashes while it fills its cache, because
-	// internal/kube/lists/crdapps reads apps.Items of the nil list after the error.
-	// Known bug, plan.md block 5 fixes it and replaces this test.
-	defer func() {
-		r := recover()
-		if r == nil {
-			t.Fatalf("no crash, want a crash (today's behavior)")
+// containsEntryWithAll reports whether one of the messages contains all parts.
+func containsEntryWithAll(messages, parts []string) bool {
+	for _, message := range messages {
+		all := true
+		for _, part := range parts {
+			if !strings.Contains(message, part) {
+				all = false
+				break
+			}
 		}
-		err, ok := r.(goruntime.Error)
-		if !ok || !strings.Contains(err.Error(), "nil pointer dereference") {
-			t.Errorf("crash = %v, want a nil pointer dereference", r)
+		if all {
+			return true
 		}
-	}()
-	newAppServer(t, newKubeClientWithIngress(), dynClient)
+	}
+	return false
 }
