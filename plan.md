@@ -267,7 +267,7 @@ Anzeige und Status:
 - [ ] `grep -rn toboshii` findet nur noch den Hinweis auf das Original in `README.md` und `LICENSE`
 - [ ] `ci.yaml` und `release.yaml` pushen nach der neuen Registry, `Dockerfile` hat die neue `org.opencontainers.image.source`
 - [ ] `Chart.yaml` (`home`, `sources`, `icon`, `maintainers`) und `values.yaml` (`image.repository`) zeigen auf die neue Adresse, Chart-Version erhöht
-- [ ] Ein **veröffentlichter GitHub-Release** (Auslöser von `release.yaml`: `release: published`, ein Tag allein genügt nicht) baut und veröffentlicht das Image mit HTTPRoute-Unterstützung, der Digest wird im Release notiert. `image.tag` in `values.yaml` und `appVersion` in `Chart.yaml` nennen genau diesen Tag (heute fest `v0.3.1`)
+- [ ] Ein **veröffentlichter GitHub-Release** (Auslöser von `release.yaml`: `release: published`, ein Tag allein genügt nicht) baut und veröffentlicht das Image mit HTTPRoute-Unterstützung, der Digest des Image-Index und die Digests der Plattform-Manifeste (`linux/amd64`, `linux/arm64`) werden im Release notiert. `image.tag` in `values.yaml` und `appVersion` in `Chart.yaml` nennen genau diesen Tag (heute fest `v0.3.1`)
 - [ ] `helm template` mit den Standardwerten: Das Deployment referenziert genau `<neue Registry>/hajimari:<veröffentlichter Tag>`
 
 ## Block 11: Einsatz in `home-ops`
@@ -282,7 +282,8 @@ Anzeige und Status:
 
 - [ ] `home-ops/archive/hajimari/` ist zurück unter `kubernetes/apps/`, mit eigenem Chart und eigenem Image (Block 10), Werte aus der archivierten HelmRelease übernommen
 - [ ] Aus den Values der HelmRelease in `home-ops` gerendert (`helm template` mit diesen Values) referenziert das Deployment genau das veröffentlichte Image mit HTTPRoute-Unterstützung, als Tag oder Digest (Sollzustand, belegt noch nicht, was läuft)
-- [ ] Rollout abgewartet (`kubectl rollout status deploy/hajimari` erfolgreich), danach stimmt die `imageID` des bereiten Pods (`kubectl get pod -o jsonpath='{.items[*].status.containerStatuses[*].imageID}'`) mit dem Digest aus dem Release überein
+- [ ] Rollout abgewartet (`kubectl rollout status deploy/hajimari` erfolgreich). Geprüft werden nur die **bereiten Pods der aktuellen ReplicaSet** des Deployments (Selector des Deployments plus `pod-template-hash` der neuesten ReplicaSet) und darin nur der **Container `hajimari`**, nicht alle Pods und Container im Namespace
+- [ ] Die `imageID` dieses Containers gehört zum veröffentlichten Image, **passend zur Plattform des Nodes**: Der Release-Digest bezeichnet bei amd64 und arm64 den Image-Index, die Runtime kann den Index-Digest oder den Digest des Plattform-Manifests melden. Abnahme: Architektur des Nodes (`.status.nodeInfo.architecture` des Nodes aus `.spec.nodeName`), Plattform-Manifeste des Index auflisten (zum Beispiel `docker buildx imagetools inspect <image>@<index-digest>`), dann ist die gemeldete `imageID` entweder der Index-Digest oder der Digest des Manifests für `linux/<architektur>`. Ein anderer Digest gilt als Fehler. Befehle und Ausgabe im PR von `home-ops` festhalten
 - [ ] Nach dem Rollout zeigt die Seite die Routen mit `hajimari.io/enable: "true"` mit korrekter URL, die Routen mit `"false"` nicht (Liste der erwarteten Apps vorher aus `home-ops` erstellen)
 - [ ] 👤 Die zwei Routen mit `hajimari.io/description` (`erp/odoo`, `services/it-tools`) nutzen `hajimari.io/info`, die Hajimari kennt. Korrigiert der Mensch in `home-ops`, hier nur prüfen
 
