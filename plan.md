@@ -102,7 +102,7 @@ Filters (`internal/hajimari/ingressapps/filters.go`):
 
 - [x] `defaultEnable: false`, Ingress without `hajimari.io/enable`: not shown
 - [x] `defaultEnable: false`, `hajimari.io/enable: "true"`: shown
-- [ ] Counter-check: `defaultEnable: false`, `hajimari.io/enable: "True"`: not shown (today only exactly `"true"`)
+- [x] Counter-check: `defaultEnable: false`, `hajimari.io/enable: "True"`: not shown (today only exactly `"true"`)
 - [ ] `defaultEnable: true`, Ingress without annotation: shown. With `hajimari.io/enable: "false"`: not shown
 - [ ] `instanceName: a`, `hajimari.io/instance: "a,b"`: shown. `"b"`: not shown. Without annotation: not shown
 - [ ] Counter-check: `instanceName: a`, `hajimari.io/instance: "ab"`: not shown (whole entry, no substring)

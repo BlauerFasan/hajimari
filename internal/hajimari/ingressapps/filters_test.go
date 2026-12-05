@@ -70,3 +70,16 @@ func TestDefaultEnableFalse_EnableAnnotationTrue_IsShown(t *testing.T) {
 		t.Errorf("apps = %v, want [web]", names)
 	}
 }
+
+// Today only exactly "true" enables an Ingress, the comparison is case-sensitive.
+func TestDefaultEnableFalse_EnableAnnotationCapitalizedTrue_IsNotShown(t *testing.T) {
+	appConfig := config.Config{DefaultEnable: false}
+
+	names := appNames(t, appConfig, newIngress("web", map[string]string{
+		annotations.HajimariEnableAnnotation: "True",
+	}))
+
+	if len(names) != 0 {
+		t.Errorf("apps = %v, want none", names)
+	}
+}
