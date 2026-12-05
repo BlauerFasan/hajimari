@@ -80,6 +80,14 @@ func (sr *startpageResource) StartpageCtx(next http.Handler) http.Handler {
 	})
 }
 
+// renderServerError logs err and answers 500 with it.
+func (sr *startpageResource) renderServerError(w http.ResponseWriter, r *http.Request, err error) {
+	logger.Errorf("Failed to serve start page: %v", err)
+	if renderErr := render.Render(w, r, ErrServerError(err)); renderErr != nil {
+		logger.Errorf("Failed to render server error response: %v", renderErr)
+	}
+}
+
 func (sr *startpageResource) GetStartpage(w http.ResponseWriter, r *http.Request) {
 	startpage := r.Context().Value(contextKeyStartpage).(*models.Startpage)
 
@@ -90,7 +98,10 @@ func (sr *startpageResource) GetStartpage(w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	sr.service.ConvertConfigToStartpage(appConfig, startpage)
+	if err := sr.service.ConvertConfigToStartpage(appConfig, startpage); err != nil {
+		sr.renderServerError(w, r, err)
+		return
+	}
 
 	if err := render.Render(w, r, NewStartpageResponse(startpage)); err != nil {
 		render.Render(w, r, ErrServerError(err))
@@ -108,7 +119,10 @@ func (sr *startpageResource) GetDefaultStartpage(w http.ResponseWriter, r *http.
 		return
 	}
 
-	sr.service.ConvertConfigToStartpage(appConfig, &startpage)
+	if err := sr.service.ConvertConfigToStartpage(appConfig, &startpage); err != nil {
+		sr.renderServerError(w, r, err)
+		return
+	}
 
 	startpage.Bookmarks = appConfig.GlobalBookmarks
 

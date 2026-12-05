@@ -2,6 +2,7 @@ package services
 
 import (
 	"encoding/json"
+	"fmt"
 
 	"github.com/sirupsen/logrus"
 	"github.com/toboshii/hajimari/internal/config"
@@ -14,7 +15,7 @@ type StartpageService interface {
 	GetStartpage(id string) (*models.Startpage, error)
 	UpdateStartpage(id string, startpage *models.Startpage) (*models.Startpage, error)
 	RemoveStartpage(id string) (*models.Startpage, error)
-	ConvertConfigToStartpage(appConfig *config.Config, startpage *models.Startpage)
+	ConvertConfigToStartpage(appConfig *config.Config, startpage *models.Startpage) error
 }
 
 type startpageService struct {
@@ -55,15 +56,27 @@ func (s *startpageService) RemoveStartpage(id string) (*models.Startpage, error)
 	return s.store.RemoveStartpage(id)
 }
 
-func (s *startpageService) ConvertConfigToStartpage(appConfig *config.Config, startpage *models.Startpage) {
+// ConvertConfigToStartpage fills the empty fields of the start page with the values
+// from the configuration. An error names the start page (decision M in plan.md).
+func (s *startpageService) ConvertConfigToStartpage(appConfig *config.Config, startpage *models.Startpage) error {
 	var configInterface map[string]interface{}
 	var startpageInterface map[string]interface{}
 
-	configJson, _ := json.Marshal(appConfig)
-	json.Unmarshal(configJson, &configInterface)
+	configJson, err := json.Marshal(appConfig)
+	if err != nil {
+		return fmt.Errorf("merge configuration into start page %q: encode configuration: %w", startpage.ID, err)
+	}
+	if err := json.Unmarshal(configJson, &configInterface); err != nil {
+		return fmt.Errorf("merge configuration into start page %q: decode configuration: %w", startpage.ID, err)
+	}
 
-	startpageJson, _ := json.Marshal(startpage)
-	json.Unmarshal(startpageJson, &startpageInterface)
+	startpageJson, err := json.Marshal(startpage)
+	if err != nil {
+		return fmt.Errorf("merge configuration into start page %q: encode start page: %w", startpage.ID, err)
+	}
+	if err := json.Unmarshal(startpageJson, &startpageInterface); err != nil {
+		return fmt.Errorf("merge configuration into start page %q: decode start page: %w", startpage.ID, err)
+	}
 
 	for k, v := range startpageInterface {
 		switch v := v.(type) {
@@ -80,6 +93,12 @@ func (s *startpageService) ConvertConfigToStartpage(appConfig *config.Config, st
 		}
 	}
 
-	mergedJson, _ := json.Marshal(startpageInterface)
-	json.Unmarshal(mergedJson, &startpage)
+	mergedJson, err := json.Marshal(startpageInterface)
+	if err != nil {
+		return fmt.Errorf("merge configuration into start page %q: encode merged start page: %w", startpage.ID, err)
+	}
+	if err := json.Unmarshal(mergedJson, &startpage); err != nil {
+		return fmt.Errorf("merge configuration into start page %q: decode merged start page: %w", startpage.ID, err)
+	}
+	return nil
 }

@@ -2,6 +2,8 @@ package handlers_test
 
 import (
 	"encoding/json"
+	"io"
+	"math"
 	"net/http"
 	"net/http/httptest"
 	"reflect"
@@ -200,5 +202,42 @@ func TestGetStartpage_StoredWithoutBookmarks_ReturnsEmptyListNotNull(t *testing.
 	}
 	if bookmarks := string(got["bookmarks"]); bookmarks != "[]" {
 		t.Errorf(`"bookmarks" = %s, want []`, bookmarks)
+	}
+}
+
+// plan.md block 5, decision M: if merging configuration and start page fails,
+// the response is 500 and the error names the start page, so the broken file can be found.
+// Before, the merge error was swallowed: the 500 only came by accident from rendering
+// the unmerged start page, with a bare "json: unsupported value" and no log entry.
+func TestGetStartpage_MergeFails_ServerErrorNamingTheStartpage(t *testing.T) {
+	const id = "108ZTGB77K09P4QJfu4vG"
+	// JSON cannot represent +Inf, YAML can (.inf), so a stored start page can contain it.
+	store := &countingStore{
+		known: map[string]bool{id: true},
+		startpage: &models.Startpage{
+			ID:     id,
+			Name:   "Broken",
+			Groups: []map[string]interface{}{{"weight": math.Inf(1)}},
+		},
+	}
+	server := newCountingStartpageServer(t, store)
+
+	resp, err := http.Get(server.URL + "/" + id)
+	if err != nil {
+		t.Fatalf("GET: %v", err)
+	}
+	body, err := io.ReadAll(resp.Body)
+	if closeErr := resp.Body.Close(); err == nil {
+		err = closeErr
+	}
+	if err != nil {
+		t.Fatalf("read response: %v", err)
+	}
+
+	if resp.StatusCode != http.StatusInternalServerError {
+		t.Errorf("GET status = %d, want %d", resp.StatusCode, http.StatusInternalServerError)
+	}
+	if !strings.Contains(string(body), id) {
+		t.Errorf("body = %q, want the error to name the start page %q", body, id)
 	}
 }

@@ -14,9 +14,11 @@ import (
 )
 
 // countingStore is a start page store that knows a fixed set of IDs and counts every call.
+// If startpage is set, GetStartpage returns it for every known ID.
 type countingStore struct {
-	known map[string]bool
-	calls int
+	known     map[string]bool
+	startpage *models.Startpage
+	calls     int
 }
 
 func (s *countingStore) NewStartpage(*models.Startpage) (string, error) {
@@ -28,6 +30,9 @@ func (s *countingStore) GetStartpage(id string) (*models.Startpage, error) {
 	s.calls++
 	if !s.known[id] {
 		return nil, errors.New("startpage not found")
+	}
+	if s.startpage != nil {
+		return s.startpage, nil
 	}
 	return &models.Startpage{ID: id, Name: "Known"}, nil
 }
