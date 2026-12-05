@@ -119,7 +119,7 @@ Ingress to app (`internal/kube/wrappers/ingress.go`):
 
 Namespaces (`internal/kube/util/namespaces.go`, fake client):
 
-- [ ] `namespaceSelector.any: true`: the result is exactly "all namespaces" (empty name)
+- [x] `namespaceSelector.any: true`: the result is exactly "all namespaces" (empty name)
 - [ ] `matchNames` with a duplicate (`[a, b, a]`): result `[a, b]`
 - [ ] `labelSelector` with `team: x` and additionally `matchNames: [c]`: the result is the namespaces with the label plus `c`, without duplicates. Counter-check: a namespace without the label is missing
 
