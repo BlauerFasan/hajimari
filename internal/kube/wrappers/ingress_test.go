@@ -129,3 +129,34 @@ func TestGetGroup_GroupAnnotationBeforeNamespace(t *testing.T) {
 		})
 	}
 }
+
+func TestGetStatusCheckEnabled_FromAnnotation(t *testing.T) {
+	tests := []struct {
+		name        string
+		annotations map[string]string
+		want        bool
+	}{
+		{"without annotation", nil, true},
+		{"annotation false", map[string]string{annotations.HajimariStatusCheckEnabledAnnotation: "false"}, false},
+		// Today an unreadable value disables the status check.
+		{"unreadable annotation", map[string]string{annotations.HajimariStatusCheckEnabledAnnotation: "maybe"}, false},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := wrappers.NewIngressWrapper(newIngress(tt.annotations)).GetStatusCheckEnabled()
+
+			if got != tt.want {
+				t.Errorf("GetStatusCheckEnabled() = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestGetTargetBlank_WithoutAnnotation_IsFalse(t *testing.T) {
+	got := wrappers.NewIngressWrapper(newIngress(nil)).GetTargetBlank()
+
+	if got {
+		t.Errorf("GetTargetBlank() = %v, want false", got)
+	}
+}

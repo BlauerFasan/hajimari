@@ -115,7 +115,7 @@ Ingress to app (`internal/kube/wrappers/ingress.go`):
 - [x] Without TLS, rule host `b.example`, without path: the URL is `http://b.example`
 - [x] Without rules and without `hajimari.io/url`: the URL is empty
 - [x] Name: `hajimari.io/appName` before the Ingress name. Group: `hajimari.io/group` before the namespace
-- [ ] `hajimari.io/statusCheckEnabled`: without annotation `true`, `"false"` gives `false`, an unreadable value gives `false`. `hajimari.io/targetBlank`: without annotation `false`
+- [x] `hajimari.io/statusCheckEnabled`: without annotation `true`, `"false"` gives `false`, an unreadable value gives `false`. `hajimari.io/targetBlank`: without annotation `false`
 
 Namespaces (`internal/kube/util/namespaces.go`, fake client):
 
