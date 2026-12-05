@@ -87,3 +87,45 @@ func TestGetURL_WithoutRulesAndURLAnnotation_IsEmpty(t *testing.T) {
 		t.Errorf("GetURL() = %q, want empty", got)
 	}
 }
+
+func TestGetName_AppNameAnnotationBeforeIngressName(t *testing.T) {
+	tests := []struct {
+		name        string
+		annotations map[string]string
+		want        string
+	}{
+		{"with appName annotation", map[string]string{annotations.HajimariAppNameAnnotation: "My App"}, "My App"},
+		{"without appName annotation", nil, "web"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := wrappers.NewIngressWrapper(newIngress(tt.annotations)).GetName()
+
+			if got != tt.want {
+				t.Errorf("GetName() = %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestGetGroup_GroupAnnotationBeforeNamespace(t *testing.T) {
+	tests := []struct {
+		name        string
+		annotations map[string]string
+		want        string
+	}{
+		{"with group annotation", map[string]string{annotations.HajimariGroupAnnotation: "Media"}, "Media"},
+		{"without group annotation", nil, "default"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := wrappers.NewIngressWrapper(newIngress(tt.annotations)).GetGroup()
+
+			if got != tt.want {
+				t.Errorf("GetGroup() = %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
