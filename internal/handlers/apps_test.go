@@ -2,6 +2,7 @@ package handlers_test
 
 import (
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"reflect"
@@ -12,6 +13,7 @@ import (
 	"github.com/sirupsen/logrus"
 	logtest "github.com/sirupsen/logrus/hooks/test"
 	"github.com/spf13/viper"
+	"github.com/toboshii/hajimari/internal/annotations"
 	"github.com/toboshii/hajimari/internal/handlers"
 	"github.com/toboshii/hajimari/internal/models"
 	"github.com/toboshii/hajimari/internal/services"
@@ -27,15 +29,20 @@ import (
 	k8stesting "k8s.io/client-go/testing"
 )
 
+// testInstance is the hajimari.io/instance of the test objects, so they also appear with instanceName set.
+const testInstance = "a"
+
 var applicationResource = schema.GroupVersionResource{Group: "hajimari.io", Version: "v1alpha1", Resource: "applications"}
 
-// newAppServer serves only the app resource, with one custom app in the configuration.
+// newAppServer serves only the app resource, with one custom app in the configuration
+// and the given instanceName (empty for none).
 // The app service reads the cluster through the given fake clients once when it is
 // created and logs to logger.
-func newAppServer(t *testing.T, logger *logrus.Logger, kubeClient kubernetes.Interface, dynClient dynamic.Interface) *httptest.Server {
+func newAppServer(t *testing.T, logger *logrus.Logger, instanceName string, kubeClient kubernetes.Interface, dynClient dynamic.Interface) *httptest.Server {
 	t.Helper()
 	useDefaultConfig(t)
 	viper.Set("defaultEnable", true)
+	viper.Set("instanceName", instanceName)
 	viper.Set("namespaceSelector", map[string]any{"matchNames": []string{"default"}})
 	viper.Set("customApps", []map[string]any{{
 		"group": "custom",
@@ -53,7 +60,11 @@ func newAppServer(t *testing.T, logger *logrus.Logger, kubeClient kubernetes.Int
 
 func newKubeClientWithIngress() *fake.Clientset {
 	return fake.NewSimpleClientset(&networkingv1.Ingress{
-		ObjectMeta: metav1.ObjectMeta{Name: "ingress-app", Namespace: "default"},
+		ObjectMeta: metav1.ObjectMeta{
+			Name:        "ingress-app",
+			Namespace:   "default",
+			Annotations: map[string]string{annotations.HajimariInstanceAnnotation: testInstance},
+		},
 	})
 }
 
@@ -61,8 +72,12 @@ func newDynamicClientWithApplication() *dynamicfake.FakeDynamicClient {
 	application := &unstructured.Unstructured{Object: map[string]any{
 		"apiVersion": "hajimari.io/v1alpha1",
 		"kind":       "Application",
-		"metadata":   map[string]any{"name": "crd-app", "namespace": "default"},
-		"spec":       map[string]any{"name": "crd-app", "url": "https://crd.example"},
+		"metadata": map[string]any{
+			"name":        "crd-app",
+			"namespace":   "default",
+			"annotations": map[string]any{annotations.HajimariInstanceAnnotation: testInstance},
+		},
+		"spec": map[string]any{"name": "crd-app", "url": "https://crd.example"},
 	}}
 	return dynamicfake.NewSimpleDynamicClientWithCustomListKinds(runtime.NewScheme(),
 		map[schema.GroupVersionResource]string{applicationResource: "ApplicationList"},
@@ -118,40 +133,44 @@ func TestListApps_OneSourceFails_OtherSourcesStillAppear(t *testing.T) {
 		},
 	}
 
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			kubeClient := newKubeClientWithIngress()
-			dynClient := newDynamicClientWithApplication()
-			switch tt.failingResource {
-			case "ingresses":
-				// Like the real typed client, the reactor returns an empty list together with the error.
-				kubeClient.PrependReactor("list", "ingresses", func(k8stesting.Action) (bool, runtime.Object, error) {
-					return true, &networkingv1.IngressList{}, errors.New("ingresses unavailable")
-				})
-			case "applications":
-				// Like the real dynamic client, the reactor returns no list together with the error.
-				dynClient.PrependReactor("list", "applications", func(k8stesting.Action) (bool, runtime.Object, error) {
-					return true, nil, errors.New("applications unavailable")
-				})
-			}
-			logger, hook := logtest.NewNullLogger()
-
-			got := listAppNames(t, newAppServer(t, logger, kubeClient, dynClient))
-
-			if !reflect.DeepEqual(got, tt.wantApps) {
-				t.Errorf("apps = %q, want %q", got, tt.wantApps)
-			}
-			errorLogs := errorMessages(hook)
-			if tt.wantLog == nil {
-				if len(errorLogs) != 0 {
-					t.Errorf("error log = %q, want none", errorLogs)
+	// plan.md block 5, second line: with instanceName set, the instance filter
+	// must not overwrite the error from List.
+	for _, instanceName := range []string{"", testInstance} {
+		for _, tt := range tests {
+			t.Run(fmt.Sprintf("%s, instanceName %q", tt.name, instanceName), func(t *testing.T) {
+				kubeClient := newKubeClientWithIngress()
+				dynClient := newDynamicClientWithApplication()
+				switch tt.failingResource {
+				case "ingresses":
+					// Like the real typed client, the reactor returns an empty list together with the error.
+					kubeClient.PrependReactor("list", "ingresses", func(k8stesting.Action) (bool, runtime.Object, error) {
+						return true, &networkingv1.IngressList{}, errors.New("ingresses unavailable")
+					})
+				case "applications":
+					// Like the real dynamic client, the reactor returns no list together with the error.
+					dynClient.PrependReactor("list", "applications", func(k8stesting.Action) (bool, runtime.Object, error) {
+						return true, nil, errors.New("applications unavailable")
+					})
 				}
-				return
-			}
-			if !containsEntryWithAll(errorLogs, tt.wantLog) {
-				t.Errorf("error log = %q, want an entry with %q", errorLogs, tt.wantLog)
-			}
-		})
+				logger, hook := logtest.NewNullLogger()
+
+				got := listAppNames(t, newAppServer(t, logger, instanceName, kubeClient, dynClient))
+
+				if !reflect.DeepEqual(got, tt.wantApps) {
+					t.Errorf("apps = %q, want %q", got, tt.wantApps)
+				}
+				errorLogs := errorMessages(hook)
+				if tt.wantLog == nil {
+					if len(errorLogs) != 0 {
+						t.Errorf("error log = %q, want none", errorLogs)
+					}
+					return
+				}
+				if !containsEntryWithAll(errorLogs, tt.wantLog) {
+					t.Errorf("error log = %q, want an entry with %q", errorLogs, tt.wantLog)
+				}
+			})
+		}
 	}
 }
 

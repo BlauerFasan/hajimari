@@ -40,9 +40,14 @@ func (al *List) Populate(namespaces ...string) *List {
 		Get()
 
 	// Apply Instance filter
+	// The filter must not overwrite an error from listing the Applications.
 	if len(al.appConfig.InstanceName) != 0 {
-		appsList, err = crdapps.NewList(al.dynClient, al.appConfig, appsList...).
+		var filterErr error
+		appsList, filterErr = crdapps.NewList(al.dynClient, al.appConfig, appsList...).
 			Get()
+		if err == nil {
+			err = filterErr
+		}
 	}
 
 	if err != nil {
