@@ -101,3 +101,34 @@ func TestGetStartpage_UnknownID_IsNotFound(t *testing.T) {
 		t.Errorf("GET status = %d, want %d", resp.StatusCode, http.StatusNotFound)
 	}
 }
+
+func TestUpdateStartpage_ChangesName(t *testing.T) {
+	server := newStartpageServer(t)
+	id := createStartpage(t, server, `{"name":"Before"}`)
+
+	resp := do(t, http.MethodPut, server.URL+"/"+id, `{"name":"After"}`, nil)
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("PUT status = %d, want %d", resp.StatusCode, http.StatusOK)
+	}
+
+	var got models.Startpage
+	resp = do(t, http.MethodGet, server.URL+"/"+id, "", &got)
+
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("GET status = %d, want %d", resp.StatusCode, http.StatusOK)
+	}
+	if got.Name != "After" {
+		t.Errorf("GET name = %q, want %q", got.Name, "After")
+	}
+}
+
+// createStartpage creates a start page from the JSON body and returns its ID.
+func createStartpage(t *testing.T, server *httptest.Server, body string) string {
+	t.Helper()
+	var created models.Startpage
+	resp := do(t, http.MethodPost, server.URL+"/", body, &created)
+	if resp.StatusCode != http.StatusCreated {
+		t.Fatalf("POST status = %d, want %d", resp.StatusCode, http.StatusCreated)
+	}
+	return created.ID
+}
