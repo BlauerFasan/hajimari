@@ -12,3 +12,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - With `instanceName` set, an error while listing Ingresses or `Application`s is no longer lost: the instance filter no longer overwrites it, so it appears in the log.
 - The share of ready replicas (`replicas.pctReady`) is no longer rounded to 0 or 100 %: 2 of 3 ready endpoints now show 67 % instead of 100 %.
 - The cache of the Kubernetes apps is read under a read lock. Before, a request to `/apps` could read the cache while the update every 60 s replaced it.
+- `/startpage/<id>` only accepts IDs in the format Hajimari creates (21 characters from `A-Za-z0-9_-`). Any other ID, for example with `..` or `/`, gets 404 and no longer reaches the file store, which builds the file path from it.

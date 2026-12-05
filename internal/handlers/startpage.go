@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"regexp"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/render"
@@ -39,6 +40,15 @@ func (rs *startpageResource) StartpageRoutes() chi.Router {
 	return router
 }
 
+// startpageIDPattern matches the IDs the stores create: nanoid with the default
+// alphabet A-Za-z0-9_- and the default length 21.
+var startpageIDPattern = regexp.MustCompile(`^[A-Za-z0-9_-]{21}$`)
+
+// isValidStartpageID reports whether id can be the ID of a start page.
+func isValidStartpageID(id string) bool {
+	return startpageIDPattern.MatchString(id)
+}
+
 // StartpageCtx middleware is used to load a Startpage object from
 // the URL parameters passed through as the request. In case
 // the Startpage could not be found, we stop here and return a 404.
@@ -48,6 +58,13 @@ func (sr *startpageResource) StartpageCtx(next http.Handler) http.Handler {
 		var err error
 
 		if startpageID := chi.URLParam(r, "startpageID"); startpageID != "" {
+			// The ID becomes part of a file path in the store: never pass it on unchecked.
+			if !isValidStartpageID(startpageID) {
+				if err := render.Render(w, r, ErrNotFound); err != nil {
+					logger.Errorf("Failed to render not found response: %v", err)
+				}
+				return
+			}
 			startpage, err = sr.service.GetStartpage(startpageID)
 		} else {
 			http.Error(w, err.Error(), http.StatusNotFound)
