@@ -2,8 +2,9 @@
     import { fade } from "svelte/transition";
     import { flip } from "svelte/animate";
     import Icon from "@iconify/svelte";
+    import type { AppGroup } from "$lib/types";
 
-    export let group: any;
+    export let group: AppGroup;
     export let defaultIcon: string = "mdi:application";
     export let showUrl: boolean = true;
     export let showInfo: boolean = true;

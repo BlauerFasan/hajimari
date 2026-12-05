@@ -1,10 +1,11 @@
 import { writable, derived } from 'svelte/store';
+import type { AppGroup, Theme } from '$lib/types';
 
 export const appQuery = writable('');
-export const apps = writable([]);
+export const apps = writable<AppGroup[]>([]);
 export const filteredApps = derived(
     [appQuery, apps],
-    ([$appQuery, $apps]) => $apps.reduce((r, o) => {
+    ([$appQuery, $apps]) => $apps.reduce<AppGroup[]>((r, o) => {
         if (o.apps) {
             var apps = o.apps.filter(a => a.name.toLowerCase().includes($appQuery))
             if (apps.length) r.push(Object.assign({}, o, apps.length && { apps }))
@@ -12,7 +13,7 @@ export const filteredApps = derived(
         return r;
     }, [])
 );
-export const themes = writable([
+export const themes = writable<Theme[]>([
     {
         'name': 'blackboard',
         'backgroundColor': '#1a1a1a',

@@ -1,11 +1,12 @@
 <script lang="ts">
     import { createEventDispatcher, onMount } from "svelte";
     import { themes } from "$lib/stores";
+    import type { Startpage } from "$lib/types";
 
     import Icon from "@iconify/svelte";
     import yaml from "js-yaml";
 
-    export let settings: Record<string, unknown>;
+    export let settings: Startpage;
     export let showHelp: boolean;
 
     $: darkMode =

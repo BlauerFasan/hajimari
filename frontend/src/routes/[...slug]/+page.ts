@@ -1,31 +1,7 @@
 import { error } from '@sveltejs/kit';
 import { api } from '$lib/api';
 import type { PageLoad } from './$types';
-
-type Startpage = {
-    id: string;
-    name: string;
-    title: string;
-    theme: string;
-    lightTheme: string;
-    darkTheme: string;
-    customThemes: Array<Record<string, string>>;
-    showSearch: string;
-    showGreeting: boolean;
-    showApps: boolean;
-    showAppGroups: boolean;
-    showAppUrls: boolean;
-    showAppInfo: boolean;
-    showAppStatus: boolean;
-    defaultAppIcon: string;
-    showBookmarks: boolean;
-    showBookmarkGroups: boolean;
-    showGlobalBookmarks: boolean;
-    alwaysTargetBlank: boolean;
-    defaultSearchProvider: string;
-    searchProviders: Array<Record<string, string>>;
-    bookmarks: any;
-};
+import type { AppGroup, BookmarkGroup, Startpage } from '$lib/types';
 
 export const load: PageLoad = async ({ fetch, params }) => {
     const { slug } = params;
@@ -43,8 +19,8 @@ export const load: PageLoad = async ({ fetch, params }) => {
 
     return {
         startpage: (await startpage.json() as Startpage),
-        apps: (await apps.json()),
-        globalBookmarks: (await bookmarks.json()),
+        apps: (await apps.json() as AppGroup[]),
+        globalBookmarks: (await bookmarks.json() as BookmarkGroup[]),
         slug
     }
 

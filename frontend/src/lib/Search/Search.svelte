@@ -1,8 +1,9 @@
 <script lang="ts">
     import { appQuery } from "$lib/stores.js";
     import Icon from "@iconify/svelte";
+    import type { SearchProvider } from "$lib/types";
 
-    export let providers = [
+    export let providers: SearchProvider[] = [
         {
             name: "Google",
             token: "g",
@@ -49,6 +50,7 @@
             name: "ABC",
             token: "a",
             icon: "mdi:test-tube",
+            searchUrl: "",
             url: "https://example.com",
         }
     ];
