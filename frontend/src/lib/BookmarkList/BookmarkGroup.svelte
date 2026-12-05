@@ -1,6 +1,7 @@
 <script type="ts">
     import Icon from "@iconify/svelte";
-    export let bookmarkGroup;
+    import type { BookmarkGroup } from "$lib/types";
+    export let bookmarkGroup: BookmarkGroup;
     export let targetBlank: boolean;
 </script>
 

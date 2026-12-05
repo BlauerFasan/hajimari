@@ -1,6 +1,5 @@
 <script>
     import { page } from '$app/stores';
-    import { dev } from '$app/environment';
     import Icon from "@iconify/svelte";
     // we don't want to use <svelte:window bind:online> here,
     // because we only care about the online state when
@@ -20,26 +19,22 @@
             <a href="/"><Icon icon="mdi:home" inline />Home</a>
         </nav>
 
-        {#if $page.error.message}
-            <p class="error">{$page.status}: {$page.error.message}</p>
+        {#if $page.error?.message}
+            <p class="error">{$page.status}: {$page.error?.message}</p>
         {:else}
             <p class="error">Encountered a {$page.status} error</p>
         {/if}
 
-        {#if dev && $page.error.stack}
-            <pre>{$page.error.stack}</pre>
-        {:else}
-            {#if $page.status >= 500}
-                <p>Please try reloading the page.</p>
-            {/if}
-
-            <p>
-                If the error persists, please drop by the <a target="_blank" rel="external noopener noreferrer" href="https://discord.gg/HWGZSWJsA8">Discord</a
-                >
-                and let us know, or raise an issue on
-                <a target="_blank" rel="external noopener noreferrer" href="https://github.com/toboshii/hajimari/issues/new/choose">GitHub</a>. Thanks!
-            </p>
+        {#if $page.status >= 500}
+            <p>Please try reloading the page.</p>
         {/if}
+
+        <p>
+            If the error persists, please drop by the <a target="_blank" rel="external noopener noreferrer" href="https://discord.gg/HWGZSWJsA8">Discord</a
+            >
+            and let us know, or raise an issue on
+            <a target="_blank" rel="external noopener noreferrer" href="https://github.com/toboshii/hajimari/issues/new/choose">GitHub</a>. Thanks!
+        </p>
     </section>
 {:else}
     <section>
@@ -64,9 +59,4 @@
     nav :global(svg) {
         margin-right: 2px;
     }
-
-    pre {
-        white-space: break-spaces;
-    }
-
 </style>

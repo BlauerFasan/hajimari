@@ -1,8 +1,9 @@
 <script lang="ts">
     import BookmarkGroup from "./BookmarkGroup.svelte";
+    import type { BookmarkGroup as BookmarkGroupData } from "$lib/types";
 
     export let header: string = "Bookmarks";
-    export let bookmarks: [];
+    export let bookmarks: BookmarkGroupData[];
     export let showGroups: boolean;
     export let targetBlank: boolean;
 </script>

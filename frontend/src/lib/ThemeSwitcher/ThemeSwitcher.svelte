@@ -1,11 +1,12 @@
 <script lang="ts">
     import { createEventDispatcher, onMount } from "svelte";
     import { themes } from "$lib/stores";
+    import type { Startpage } from "$lib/types";
 
     import Icon from "@iconify/svelte";
     import yaml from "js-yaml";
 
-    export let settings: Record<string, unknown>;
+    export let settings: Startpage;
     export let showHelp: boolean;
 
     $: darkMode =
@@ -33,11 +34,11 @@
             }
         };
 
-        const dataThemeButtons = document.querySelectorAll("[data-theme]");
+        const dataThemeButtons = document.querySelectorAll<HTMLElement>("[data-theme]");
 
         for (let i = 0; i < dataThemeButtons.length; i++) {
             dataThemeButtons[i].addEventListener("click", () => {
-                const theme: string = dataThemeButtons[i].dataset.theme;
+                const theme = dataThemeButtons[i].dataset.theme as string;
 
                 if (darkMode) {
                     settings.darkTheme = theme;

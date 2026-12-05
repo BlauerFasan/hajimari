@@ -1,8 +1,9 @@
 <script lang="ts">
     import { fade } from "svelte/transition";
     import AppGroup from "./AppGroup.svelte";
+    import type { AppGroup as AppGroupData } from "$lib/types";
 
-    export let apps: any;
+    export let apps: AppGroupData[];
     export let showGroups: boolean;
     export let defaultIcon: string = "mdi:application";
     export let showUrl: boolean = true;

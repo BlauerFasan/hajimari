@@ -10,8 +10,9 @@
     import yaml from "js-yaml";
     import { scale, slide } from "svelte/transition";
     import ThemeSwitcher from "$lib/ThemeSwitcher/ThemeSwitcher.svelte";
+    import type { Startpage } from "$lib/types";
 
-    export let settings = {};
+    export let settings: Startpage;
 
     const slug = $page.params.slug;
 
