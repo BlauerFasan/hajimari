@@ -105,3 +105,29 @@ func TestDefaultEnableTrue_EnableAnnotationFalse_IsNotShown(t *testing.T) {
 		t.Errorf("apps = %v, want none", names)
 	}
 }
+
+func TestInstanceName_FiltersByInstanceAnnotation(t *testing.T) {
+	tests := []struct {
+		name        string
+		annotations map[string]string
+		wantShown   bool
+	}{
+		{"instance listed among others", map[string]string{annotations.HajimariInstanceAnnotation: "a,b"}, true},
+		{"only another instance", map[string]string{annotations.HajimariInstanceAnnotation: "b"}, false},
+		{"without instance annotation", nil, false},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			// DefaultEnable true, so that only the instance filter decides.
+			appConfig := config.Config{DefaultEnable: true, InstanceName: "a"}
+
+			names := appNames(t, appConfig, newIngress("web", tt.annotations))
+
+			shown := len(names) == 1 && names[0] == "web"
+			if shown != tt.wantShown || len(names) > 1 {
+				t.Errorf("apps = %v, want shown = %v", names, tt.wantShown)
+			}
+		})
+	}
+}
