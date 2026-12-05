@@ -101,7 +101,7 @@ Sources: `AGENTS.md` ("Goal", "Status", "Core domain rules"), ADR 0002, ADR 0003
 Filters (`internal/hajimari/ingressapps/filters.go`):
 
 - [x] `defaultEnable: false`, Ingress without `hajimari.io/enable`: not shown
-- [ ] `defaultEnable: false`, `hajimari.io/enable: "true"`: shown
+- [x] `defaultEnable: false`, `hajimari.io/enable: "true"`: shown
 - [ ] Counter-check: `defaultEnable: false`, `hajimari.io/enable: "True"`: not shown (today only exactly `"true"`)
 - [ ] `defaultEnable: true`, Ingress without annotation: shown. With `hajimari.io/enable: "false"`: not shown
 - [ ] `instanceName: a`, `hajimari.io/instance: "a,b"`: shown. `"b"`: not shown. Without annotation: not shown

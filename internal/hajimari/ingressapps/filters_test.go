@@ -3,6 +3,7 @@ package ingressapps
 import (
 	"testing"
 
+	"github.com/toboshii/hajimari/internal/annotations"
 	"github.com/toboshii/hajimari/internal/config"
 	networkingv1 "k8s.io/api/networking/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -55,5 +56,17 @@ func TestDefaultEnableFalse_IngressWithoutEnableAnnotation_IsNotShown(t *testing
 
 	if len(names) != 0 {
 		t.Errorf("apps = %v, want none", names)
+	}
+}
+
+func TestDefaultEnableFalse_EnableAnnotationTrue_IsShown(t *testing.T) {
+	appConfig := config.Config{DefaultEnable: false}
+
+	names := appNames(t, appConfig, newIngress("web", map[string]string{
+		annotations.HajimariEnableAnnotation: "true",
+	}))
+
+	if len(names) != 1 || names[0] != "web" {
+		t.Errorf("apps = %v, want [web]", names)
 	}
 }
