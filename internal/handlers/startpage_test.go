@@ -132,3 +132,19 @@ func createStartpage(t *testing.T, server *httptest.Server, body string) string 
 	}
 	return created.ID
 }
+
+func TestDeleteStartpage_ThenGetIsNotFound(t *testing.T) {
+	server := newStartpageServer(t)
+	id := createStartpage(t, server, `{"name":"Doomed"}`)
+
+	resp := do(t, http.MethodDelete, server.URL+"/"+id, "", nil)
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("DELETE status = %d, want %d", resp.StatusCode, http.StatusOK)
+	}
+
+	resp = do(t, http.MethodGet, server.URL+"/"+id, "", nil)
+
+	if resp.StatusCode != http.StatusNotFound {
+		t.Errorf("GET after DELETE status = %d, want %d", resp.StatusCode, http.StatusNotFound)
+	}
+}

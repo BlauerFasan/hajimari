@@ -133,7 +133,7 @@ Start pages (`internal/stores/memory.go`, `internal/handlers/startpage.go` with 
 - [x] Create a new start page: response 201, the ID has 21 characters, afterwards `GET /startpage/<id>` returns it with the same bookmarks
 - [x] `GET /startpage/<unknown>`: 404
 - [x] `PUT /startpage/<id>` changes the name, a following `GET` returns the new name
-- [ ] `DELETE /startpage/<id>`, then `GET`: 404
+- [x] `DELETE /startpage/<id>`, then `GET`: 404
 - [ ] `GET /startpage/` without ID: values from the configuration and the global bookmarks
 - [ ] Stored start page without `bookmarks`: `GET /startpage/<id>` returns `"bookmarks": []`, not `null` (`internal/services/startpage.go:39`). The frontend relies on it (`bookmarks.length` in `BookmarkList`)
 - [ ] `GET /bookmarks` without `globalBookmarks` in the configuration: the body is `[]`, not `null`. The frontend relies on it, like above
