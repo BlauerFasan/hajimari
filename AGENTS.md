@@ -36,7 +36,7 @@ Always apply, for every tool. Reasons and details: `agent-docs/workflow.md`.
 
 - **There are no tests.** Every change therefore starts with characterization tests that capture today's behavior before anything is changed (`plan.md`, block 4).
 - **Known bugs with their own block 5 in `plan.md`:** if one Kubernetes source fails, `/apps` returns no Kubernetes apps at all. The status ratio is rounded before `* 100` (2 of 3 gives 100 %). The app cache is read without a read lock. `startpageID` goes unchecked into the file path. Without a Kubernetes configuration the server crashes.
-- **Known findings** (not caused by us, do not fix them on the side, they have their own blocks in `plan.md`): `svelte-check` reports 16 errors, the Helm dependency `common` 0.2.2 from `https://bjw-s.github.io/helm-charts` is no longer reachable (404).
+- **Known findings** (not caused by us, do not fix them on the side, they have their own blocks in `plan.md`): the Helm dependency `common` 0.2.2 from `https://bjw-s.github.io/helm-charts` is no longer reachable (404).
 - **CI does not check pull requests**, except for chart changes. `ci.yaml` only builds an image after a push to `main`.
 - **HTTPRoutes are not read yet.** Only Ingresses and the CRD `Application` (`plan.md`, blocks 6 to 8).
 - **Module path, image and chart** still point to `toboshii` (`go.mod`, `ghcr.io/toboshii/hajimari`, `Chart.yaml`). The switch to `github.com/BlauerFasan/hajimari` and `ghcr.io/blauerfasan/hajimari` is a block of its own in `plan.md` (block 10).
@@ -64,7 +64,7 @@ Always apply, for every tool. Reasons and details: `agent-docs/workflow.md`.
 | `internal/kube/` | Client (in cluster or `KUBECONFIG`), lists, wrappers (Ingress and Application → App), namespace selection, replica status |
 | `internal/annotations/` | The `hajimari.io/*` annotations |
 | `internal/models/` | API data types (app, group, bookmark, start page, theme, search provider) |
-| `frontend/` | SvelteKit app, `frontend.go` embeds `build/` |
+| `frontend/` | SvelteKit app, API types in `src/lib/types.ts`, `frontend.go` embeds `build/` |
 | `charts/hajimari/` | Helm chart: CRD, RBAC, ConfigMap, sample app. `README.md` is generated from `README.md.gotmpl` |
 | `config.yaml.example` | Sample configuration |
 | `.github/workflows/` | `ci.yaml` (image after push to `main`), `release.yaml` (image on release), `lint-test-chart.yaml` and `release-chart.yaml` (chart) |
@@ -135,7 +135,7 @@ npm run build --prefix frontend/          # build the frontend, needed for go:em
 gofmt -l -s .                             # expected: no output
 go vet ./...                              # expected: no output
 go test -cover ./...                      # expected: exit code 0
-npm run check --prefix frontend/          # expected: no more than 16 errors
+npm run check --prefix frontend/          # expected: 0 errors
 helm lint charts/hajimari                 # only for chart changes, needs helm dependency build
 ```
 
