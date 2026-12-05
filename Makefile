@@ -41,3 +41,11 @@ lint: ## Lint code with golangci-lint
 .PHONY: test
 test: ## Run the tests
 	go test -cover ./...
+
+.PHONY: check
+check: ## Run all local checks (needs `make deps`)
+	npm run build --prefix frontend/
+	gofmt -l -s .
+	go vet ./...
+	go test -cover ./...
+	npm run check --prefix frontend/
