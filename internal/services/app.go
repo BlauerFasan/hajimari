@@ -50,6 +50,8 @@ func NewAppService(logger *logrus.Logger, getKubeClient KubeClientFunc, getDynam
 }
 
 func (as *appService) GetCachedKubeApps() []models.AppGroup {
+	mutex.RLock() // the updater replaces the cache concurrently
+	defer mutex.RUnlock()
 	return kubeAppCache
 }
 

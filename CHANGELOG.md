@@ -11,3 +11,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - An error while reading one source of apps no longer hides the others: if listing the Ingresses or the `Application`s fails, `/apps` still shows the apps of the other source and the custom apps. Before, a failing Ingress list removed all Kubernetes apps, and a failing `Application` list crashed Hajimari. The error is logged with the source and the namespace.
 - With `instanceName` set, an error while listing Ingresses or `Application`s is no longer lost: the instance filter no longer overwrites it, so it appears in the log.
 - The share of ready replicas (`replicas.pctReady`) is no longer rounded to 0 or 100 %: 2 of 3 ready endpoints now show 67 % instead of 100 %.
+- The cache of the Kubernetes apps is read under a read lock. Before, a request to `/apps` could read the cache while the update every 60 s replaced it.
