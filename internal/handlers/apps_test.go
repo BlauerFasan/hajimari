@@ -50,8 +50,8 @@ func newAppServer(t *testing.T, logger *logrus.Logger, instanceName string, kube
 	}})
 
 	service := services.NewAppService(logger,
-		func() kubernetes.Interface { return kubeClient },
-		func() dynamic.Interface { return dynClient },
+		func() (kubernetes.Interface, error) { return kubeClient, nil },
+		func() (dynamic.Interface, error) { return dynClient, nil },
 	)
 	server := httptest.NewServer(handlers.NewAppResource(service).AppRoutes())
 	t.Cleanup(server.Close)

@@ -36,7 +36,7 @@ func getConfig() *rest.Config {
 }
 
 // GetClient returns a k8s clientset
-func GetClient() kubernetes.Interface {
+func GetClient() (kubernetes.Interface, error) {
 	var client kubernetes.Interface
 
 	config := getConfig()
@@ -46,11 +46,11 @@ func GetClient() kubernetes.Interface {
 		logger.Fatalf("Can not create new kubernetes client from config: %v", err)
 	}
 
-	return client
+	return client, nil
 }
 
-// GetClient returns a k8s clientset
-func GetDynamicClient() dynamic.Interface {
+// GetDynamicClient returns a dynamic k8s client
+func GetDynamicClient() (dynamic.Interface, error) {
 	var client dynamic.Interface
 
 	config := getConfig()
@@ -60,5 +60,5 @@ func GetDynamicClient() dynamic.Interface {
 		logger.Fatalf("Can not create new kubernetes client from config: %v", err)
 	}
 
-	return client
+	return client, nil
 }

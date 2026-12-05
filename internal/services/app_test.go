@@ -33,8 +33,8 @@ func TestAppCache_ReadDuringUpdate_NoRace(t *testing.T) {
 		map[schema.GroupVersionResource]string{
 			{Group: "hajimari.io", Version: "v1alpha1", Resource: "applications"}: "ApplicationList",
 		})
-	getKubeClient := func() kubernetes.Interface { return kubeClient }
-	getDynamicClient := func() dynamic.Interface { return dynClient }
+	getKubeClient := func() (kubernetes.Interface, error) { return kubeClient, nil }
+	getDynamicClient := func() (dynamic.Interface, error) { return dynClient, nil }
 	logger, _ := logtest.NewNullLogger()
 	service := NewAppService(logger, getKubeClient, getDynamicClient)
 

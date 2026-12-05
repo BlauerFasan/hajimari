@@ -32,10 +32,10 @@ type appService struct {
 }
 
 // KubeClientFunc returns the Kubernetes client. It is called on every cache update.
-type KubeClientFunc func() kubernetes.Interface
+type KubeClientFunc func() (kubernetes.Interface, error)
 
 // DynamicClientFunc returns the dynamic Kubernetes client. It is called on every cache update.
-type DynamicClientFunc func() dynamic.Interface
+type DynamicClientFunc func() (dynamic.Interface, error)
 
 func NewAppService(logger *logrus.Logger, getKubeClient KubeClientFunc, getDynamicClient DynamicClientFunc) *appService {
 	// todo: make time configurable
@@ -62,8 +62,9 @@ func getKubeApps(logger *logrus.Logger, getKubeClient KubeClientFunc, getDynamic
 		return nil
 	}
 
-	kubeClient := getKubeClient()
-	dynClient := getDynamicClient()
+	// The getters do not return errors yet (plan.md block 5 handles them).
+	kubeClient, _ := getKubeClient()
+	dynClient, _ := getDynamicClient()
 
 	namespaces, err := util.PopulateNamespaceList(kubeClient, appConfig.NamespaceSelector)
 	if err != nil {
