@@ -1,6 +1,7 @@
 package kube
 
 import (
+	"fmt"
 	"os"
 
 	"github.com/toboshii/hajimari/internal/log"
@@ -14,51 +15,53 @@ var (
 	logger = log.New()
 )
 
-func getConfig() *rest.Config {
-	var config *rest.Config
-
-	config, err := rest.InClusterConfig()
-	if err != nil {
-		logger.Error("Could not load in-cluster config")
+// getConfig returns the in-cluster configuration, otherwise the one from KUBECONFIG
+// or ~/.kube/config. Without a readable configuration it returns an error that says why.
+func getConfig() (*rest.Config, error) {
+	config, inClusterErr := rest.InClusterConfig()
+	if inClusterErr == nil {
+		return config, nil
 	}
-
-	if err == nil {
-		return config
-	}
+	logger.Error("Could not load in-cluster config")
 
 	configPath := os.Getenv("KUBECONFIG")
 	if configPath == "" {
 		configPath = os.Getenv("HOME") + "/.kube/config"
 	}
-	config, _ = clientcmd.BuildConfigFromFlags("", configPath)
+	config, err := clientcmd.BuildConfigFromFlags("", configPath)
+	if err != nil {
+		return nil, fmt.Errorf("no readable Kubernetes configuration: not in a cluster (%v), and kubeconfig %q: %w", inClusterErr, configPath, err)
+	}
 
-	return config
+	return config, nil
 }
 
 // GetClient returns a k8s clientset
-func GetClient() kubernetes.Interface {
-	var client kubernetes.Interface
-
-	config := getConfig()
+func GetClient() (kubernetes.Interface, error) {
+	config, err := getConfig()
+	if err != nil {
+		return nil, err
+	}
 
 	client, err := kubernetes.NewForConfig(config)
 	if err != nil {
-		logger.Fatalf("Can not create new kubernetes client from config: %v", err)
+		return nil, fmt.Errorf("create Kubernetes client: %w", err)
 	}
 
-	return client
+	return client, nil
 }
 
-// GetClient returns a k8s clientset
-func GetDynamicClient() dynamic.Interface {
-	var client dynamic.Interface
-
-	config := getConfig()
+// GetDynamicClient returns a dynamic k8s client
+func GetDynamicClient() (dynamic.Interface, error) {
+	config, err := getConfig()
+	if err != nil {
+		return nil, err
+	}
 
 	client, err := dynamic.NewForConfig(config)
 	if err != nil {
-		logger.Fatalf("Can not create new kubernetes client from config: %v", err)
+		return nil, fmt.Errorf("create dynamic Kubernetes client: %w", err)
 	}
 
-	return client
+	return client, nil
 }

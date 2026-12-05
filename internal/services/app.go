@@ -32,10 +32,10 @@ type appService struct {
 }
 
 // KubeClientFunc returns the Kubernetes client. It is called on every cache update.
-type KubeClientFunc func() kubernetes.Interface
+type KubeClientFunc func() (kubernetes.Interface, error)
 
 // DynamicClientFunc returns the dynamic Kubernetes client. It is called on every cache update.
-type DynamicClientFunc func() dynamic.Interface
+type DynamicClientFunc func() (dynamic.Interface, error)
 
 func NewAppService(logger *logrus.Logger, getKubeClient KubeClientFunc, getDynamicClient DynamicClientFunc) *appService {
 	// todo: make time configurable
@@ -43,25 +43,36 @@ func NewAppService(logger *logrus.Logger, getKubeClient KubeClientFunc, getDynam
 	updaterChan := make(chan struct{})
 	mutex = sync.RWMutex{}
 
-	kubeAppCache = getKubeApps(getKubeClient, getDynamicClient)
-	go startKubeAppCacheUpdater(ticker, updaterChan, getKubeClient, getDynamicClient)
+	kubeAppCache = getKubeApps(logger, getKubeClient, getDynamicClient)
+	go startKubeAppCacheUpdater(logger, ticker, updaterChan, getKubeClient, getDynamicClient)
 
 	return &appService{logger: logger}
 }
 
 func (as *appService) GetCachedKubeApps() []models.AppGroup {
+	mutex.RLock() // the updater replaces the cache concurrently
+	defer mutex.RUnlock()
 	return kubeAppCache
 }
 
-func getKubeApps(getKubeClient KubeClientFunc, getDynamicClient DynamicClientFunc) []models.AppGroup {
+func getKubeApps(logger *logrus.Logger, getKubeClient KubeClientFunc, getDynamicClient DynamicClientFunc) []models.AppGroup {
 	appConfig, err := config.GetConfig()
 	if err != nil {
 		logger.Error("Failed to read configuration for hajimari: ", err)
 		return nil
 	}
 
-	kubeClient := getKubeClient()
-	dynClient := getDynamicClient()
+	// Without a client the Kubernetes apps stay empty, the rest of Hajimari keeps working.
+	kubeClient, err := getKubeClient()
+	if err != nil {
+		logger.Errorf("Kubernetes apps are not shown: %v", err)
+		return nil
+	}
+	dynClient, err := getDynamicClient()
+	if err != nil {
+		logger.Errorf("Kubernetes apps are not shown: %v", err)
+		return nil
+	}
 
 	namespaces, err := util.PopulateNamespaceList(kubeClient, appConfig.NamespaceSelector)
 	if err != nil {
@@ -83,10 +94,10 @@ func getKubeApps(getKubeClient KubeClientFunc, getDynamicClient DynamicClientFun
 
 	ingressAppsList := ingressapps.NewList(kubeClient, *appConfig)
 
+	// An error in one source must not suppress the other sources (ADR 0003, point 6).
 	ingressApps, err := ingressAppsList.Populate(namespaces...).Get()
 	if err != nil {
-		logger.Error("An error occurred while looking for hajimari Ingress apps", err)
-		return nil
+		logger.Errorf("Could not read all Ingress apps, the other sources are still shown: %v", err)
 	}
 
 	// Collect Custom Resource apps
@@ -95,8 +106,7 @@ func getKubeApps(getKubeClient KubeClientFunc, getDynamicClient DynamicClientFun
 
 	crdApps, err := crdAppsList.Populate(namespaces...).Get()
 	if err != nil {
-		logger.Error("An error occurred while looking for hajimari Custom Resource apps", err)
-		return nil
+		logger.Errorf("Could not read all Application apps, the other sources are still shown: %v", err)
 	}
 
 	// Merge together
@@ -106,18 +116,22 @@ func getKubeApps(getKubeClient KubeClientFunc, getDynamicClient DynamicClientFun
 	return ingressApps
 }
 
-func startKubeAppCacheUpdater(ticker *time.Ticker, updaterChan chan struct{}, getKubeClient KubeClientFunc, getDynamicClient DynamicClientFunc) {
+func startKubeAppCacheUpdater(logger *logrus.Logger, ticker *time.Ticker, updaterChan chan struct{}, getKubeClient KubeClientFunc, getDynamicClient DynamicClientFunc) {
 	logger.Info("KubeApp cache daemon started")
 	for {
 		select {
 		case <-ticker.C:
-			// update cache
-			mutex.Lock() // lock the cache before writing to it
-			kubeAppCache = getKubeApps(getKubeClient, getDynamicClient)
-			mutex.Unlock() // unlock the cache after writing to it
+			updateKubeAppCache(logger, getKubeClient, getDynamicClient)
 		case <-updaterChan:
 			// stop the daemon
 			return
 		}
 	}
+}
+
+// updateKubeAppCache reads the apps from the cluster and replaces the cache.
+func updateKubeAppCache(logger *logrus.Logger, getKubeClient KubeClientFunc, getDynamicClient DynamicClientFunc) {
+	mutex.Lock() // lock the cache before writing to it
+	kubeAppCache = getKubeApps(logger, getKubeClient, getDynamicClient)
+	mutex.Unlock() // unlock the cache after writing to it
 }

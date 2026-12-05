@@ -43,3 +43,11 @@ func ErrServerError(err error) *ErrorResponse {
 		ErrorText:      err.Error(),
 	}
 }
+
+// renderResponse renders v. The status may already be sent when rendering fails,
+// so the error can only be logged.
+func renderResponse(w http.ResponseWriter, r *http.Request, v render.Renderer) {
+	if err := render.Render(w, r, v); err != nil {
+		logger.Errorf("Failed to render response to %s %s: %v", r.Method, r.URL.Path, err)
+	}
+}

@@ -28,14 +28,13 @@ Common causes of bugs in this project, for the skill `issue-plan`:
 - **HTTPRoute missing or URL wrong:** HTTPRoute CRD not installed, route in a namespace outside `namespaceSelector`, RBAC without `httproutes` or `gateways`, `sectionName` points to a listener that does not exist, wildcard hostname without `hajimari.io/url`.
 - **Unknown annotation:** `hajimari.io/description` does not exist, `hajimari.io/info` is meant. Typos in annotations are silently ignored.
 - **URL wrong:** order `hajimari.io/url` → TLS host → rule host, only the first rule and the first path count (`internal/kube/wrappers/ingress.go`).
-- **Crash when reading `Application`s:** after an error in `List`, `internal/kube/lists/crdapps` accesses `apps.Items` of a `nil` list. Fix in `plan.md` block 5.
-- **Error disappears with `instanceName`:** the instance filter in `ingressapps.Populate` and `crdapps.Populate` overwrites the error from `List`.
-- **All apps gone:** `getKubeApps` in `internal/services/app.go` returns no apps at all when any source fails.
-- **Status wrong:** `GetRatio` rounds the ratio before multiplying by 100 (2 of 3 gives 100 %). Fix in `plan.md` block 5.
-- **Crash at startup:** no readable Kubernetes configuration, the client is built with `nil`.
-- **Sporadically wrong apps:** the app cache is read without a read lock while the updater replaces it (`go test -race`).
+- **Apps of one source missing:** listing that source failed (RBAC, CRD missing, API server). The other sources still appear. The log names source, namespace and cause (`Could not read all Ingress apps …`, `Could not read all Application apps …`). If several namespaces fail, only the last error per source is logged.
+- **All Kubernetes apps missing, custom apps there:** no readable Kubernetes configuration (not in a cluster, `KUBECONFIG` missing or unreadable, log `Kubernetes apps are not shown: …`), or the namespace selection failed (log `An error occurred while populating namespaces`).
+- **`Application` appears despite `instanceName`:** `Application`s are not filtered by `hajimari.io/instance` (`plan.md`, "Later").
+- **Start page 404 although the file exists:** the ID is not 21 characters from `A-Za-z0-9_-`, `isValidStartpageID` rejects it before the store (`internal/handlers/startpage.go`).
+- **Start page 500:** merging configuration and start page failed, for example a value JSON cannot represent (`.inf`) in a stored YAML file. The error names the start page ID (decision M).
 - **Stale state:** the Kubernetes apps come from a cache reloaded every 60 s (`internal/services/app.go`). Changes in the cluster appear with a delay.
-- **Error swallowed:** many errors are only logged and not returned. In `ingressapps.Populate` the instance filter overwrites an error from the first step.
+- **Error swallowed:** many errors are only logged and not returned, for example render errors of a response that was already started (`renderResponse`).
 - **Configuration:** viper reads keys case-insensitively. A typo in `config.yaml` silently falls back to the default.
 - **Frontend and API out of sync:** field names in `internal/models` (JSON tags) and in the Svelte components diverge.
 - **Embed:** `go build` or `go vet` fail with `pattern all:build: no matching files found` when the frontend is not built.

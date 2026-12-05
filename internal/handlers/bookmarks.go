@@ -33,7 +33,7 @@ func (rs *bookmarkResource) ListBookmarks(w http.ResponseWriter, r *http.Request
 	globalBookmarks := appConfig.GlobalBookmarks
 
 	if err := render.RenderList(w, r, NewBookmarkListResponse(globalBookmarks)); err != nil {
-		render.Render(w, r, ErrServerError(err))
+		renderResponse(w, r, ErrServerError(err))
 		return
 	}
 

@@ -34,10 +34,11 @@ Always apply, for every tool. Reasons and details: `agent-docs/workflow.md`.
 
 ## Status
 
-- **Characterization tests** (`plan.md`, block 4) capture today's behavior: Ingress filters, Ingress to app (URL, name, group, annotations), namespace selection, configuration defaults and `config.yaml.example`, the API `/startpage` and `/bookmarks`, the file format in `/data`, replica status and the failure of a source in `/apps`. A test that captures a known bug says so in a comment and names block 5, which adjusts it deliberately. Helpers without a real cluster: `listApps` (`internal/hajimari/ingressapps`), `newStartpageServer` and `newAppServer` (`internal/handlers`). Areas without tests yet start with characterization tests too.
-- **Known bugs with their own block 5 in `plan.md`** (the failure of a source and the rounded ratio are captured in tests from block 4, the others not yet): if one Kubernetes source fails, `/apps` returns no Kubernetes apps at all. The status ratio is rounded before `* 100` (2 of 3 gives 100 %). The app cache is read without a read lock. `startpageID` goes unchecked into the file path. Without a Kubernetes configuration the server crashes.
+- **Characterization tests** (`plan.md`, block 4) capture today's behavior: Ingress filters, Ingress to app (URL, name, group, annotations), namespace selection, configuration defaults and `config.yaml.example`, the API `/startpage` and `/bookmarks`, the file format in `/data` and replica status. Block 5 adjusted the tests that captured a known bug and added tests for its fixes. Helpers without a real cluster: `listApps` (`internal/hajimari/ingressapps`), `newStartpageServer`, `newCountingStartpageServer` and `newAppServer` (`internal/handlers`). Areas without tests yet start with characterization tests too.
+- **Bugs fixed in block 5** (`CHANGELOG.md`, `Unreleased`): a failing source no longer hides the others in `/apps`, the ready share is no longer rounded to 0 or 100 %, the app cache is read under a read lock, invalid `startpageID`s get 404 before the store, the server starts without a Kubernetes configuration, merge errors of a start page give 500, render errors are logged.
+- **Still open** (`plan.md`, "Later"): with `instanceName` set, `Application`s are not filtered by `hajimari.io/instance` (decision pending). If several namespaces fail, only the last error per source is logged.
 - **Known findings** (not caused by us, do not fix them on the side, they have their own blocks in `plan.md`):
-  - `golangci-lint` has 15 findings on `8569789` (7 `errcheck`, block 5, 8 `staticcheck`, block 6). `make check` only reports new ones (`--new-from-rev`, decision J).
+  - `golangci-lint` had 30 findings on `8569789` (21 `errcheck`, fixed in block 5, 9 `staticcheck`, block 6). The 9 `staticcheck` findings remain. `make check` only reports new ones (`--new-from-rev`, decision J), but all of them, without the default limit of 3 findings with the same message.
   - `govulncheck` reports 12 reachable vulnerabilities in `golang.org/x/net`, `golang.org/x/text` and `github.com/go-chi/chi/v5` (block 12). Until then `make check` shows them without failing (`Error 1 (ignored)`).
 - **CI does not check pull requests**, except for chart changes. `ci.yaml` only builds an image after a push to `main`.
 - **HTTPRoutes are not read yet.** Only Ingresses and the CRD `Application` (`plan.md`, blocks 6 to 8).
@@ -69,6 +70,7 @@ Always apply, for every tool. Reasons and details: `agent-docs/workflow.md`.
 | `frontend/` | SvelteKit app, API types in `src/lib/types.ts`, `frontend.go` embeds `build/` |
 | `charts/hajimari/` | Helm chart: CRD, RBAC, ConfigMap, sample app. `README.md` is generated from `README.md.gotmpl` |
 | `config.yaml.example` | Sample configuration |
+| `CHANGELOG.md` | Changes for users, "Keep a Changelog", entries under `Unreleased`. Every `fix:` and every user-visible change adds a line (decision K) |
 | `.github/workflows/` | `ci.yaml` (image after push to `main`), `release.yaml` (image on release), `lint-test-chart.yaml` and `release-chart.yaml` (chart) |
 | `plan.md` | Test list of the current stage for the "go" loop |
 | `docs/plan/` | Completed plans |
@@ -91,7 +93,7 @@ Always apply, for every tool. Reasons and details: `agent-docs/workflow.md`.
 - **Go:** `gofmt -s`, `go vet` and `golangci-lint` without new findings. Wrap errors with context (`fmt.Errorf("read start page: %w", err)`), do not only log them. Logging through `internal/log` (logrus) with placeholders (`Errorf`, not `Error` with `%s`).
 - **New code** gets its dependencies through the constructor (Kubernetes client, store, clock) instead of package variables or global viper calls, so it is testable. Change existing package variables (`services/app.go`) only as part of a planned refactoring.
 - **Kubernetes in tests:** fake clients from client-go (`k8s.io/client-go/kubernetes/fake`, `k8s.io/client-go/dynamic/fake`), no real cluster for unit tests.
-- **HTTP in tests:** `net/http/httptest` against single resources (`NewStartpageResource`, `NewAppResource` with fake clients). `handlers.NewHandler()` needs a Kubernetes configuration until `plan.md` block 5.
+- **HTTP in tests:** `net/http/httptest` against single resources (`NewStartpageResource`, `NewAppResource` with fake clients). `handlers.NewHandler()` also works without a cluster (`KUBECONFIG` pointing to a missing file, `MEMORY=true`, see `internal/handlers/handler_test.go`), but never reaches a real cluster in tests.
 - **Frontend:** TypeScript strict, `svelte-check` without new findings. API types in one file, not redefined in every component.
 - **Helm:** values with a default that keeps the existing behavior. Change `charts/hajimari/README.md` only through `README.md.gotmpl` and `helm-docs` (command in the error message of `make chart-check`). Bump the chart version on every chart change.
 - **Dependencies:** Renovate creates updates. Larger jumps (stable SvelteKit, Go version, Node in the image) only as a block of their own with a plan.
@@ -114,7 +116,7 @@ make check                    # all local checks, see "Definition of Done"
 ```
 
 - The configuration comes from `./config.yaml` (copy of `config.yaml.example`, not versioned), `/config` or `~/.hajimari`. Without a configuration file the server does not start.
-- Kubernetes: automatic in the cluster, locally through `KUBECONFIG` or `~/.kube/config`. **Without a readable Kubernetes configuration the server currently crashes at startup** (`nil pointer dereference`), even with `MEMORY=true`, because the app service always starts (checked 2026-12-05, fix in `plan.md` block 5). Locally, therefore always set a valid `KUBECONFIG`, read-only. For automated tests never start the real server, use services and resources with fakes.
+- Kubernetes: automatic in the cluster, locally through `KUBECONFIG` or `~/.kube/config`. Without a readable Kubernetes configuration the server still starts: start page, bookmarks and custom apps work, the Kubernetes apps stay empty and the log says why (`Kubernetes apps are not shown: …`, checked 2026-12-05). A `KUBECONFIG` (read-only) is only needed to see Kubernetes apps. For automated tests use services and resources with fakes, never a real cluster.
 - With `MEMORY=true` the start pages live in memory (sample data in `internal/stores/memory.go`), without `/data`.
 - A behavior change only counts as done when the agent has run it locally (`curl localhost:3000/apps`, `/startpage`, page in the browser) and shows the result.
 
@@ -131,14 +133,14 @@ In `.claude/skills/<name>/SKILL.md`. Claude Code and GitHub Copilot both read th
 
 ## Definition of Done
 
-Prerequisite: `make deps`. Needs no cluster.
+Prerequisites: `make deps` and a C compiler (`gcc`, for the race detector through cgo, decision L in `plan.md`). Needs no cluster.
 
 ```bash
 make check                                # expected: exit code 0
 make chart-check                          # only for chart changes, needs helm, expected: exit code 0
 ```
 
-`make check` builds the frontend (needed for `go:embed`) and runs `gofmt -l -s`, `go vet`, `go test -cover`, `svelte-check`, `golangci-lint` and `govulncheck`, the last two with fixed versions from the `Makefile`. It stops at the first failing step. Expected today: `0 issues.` from `golangci-lint`, `govulncheck` lists the 12 known vulnerabilities followed by `Error 1 (ignored)` (see "Status").
+`make check` builds the frontend (needed for `go:embed`) and runs `gofmt -l -s`, `go vet`, `go test -race -cover` (with `CGO_ENABLED=1`), `svelte-check`, `golangci-lint` and `govulncheck`, the last two with fixed versions from the `Makefile`. It stops at the first failing step. Expected today: `0 issues.` from `golangci-lint`, `govulncheck` lists the 12 known vulnerabilities followed by `Error 1 (ignored)` (see "Status").
 
 `make chart-check` loads the library `common` (`helm dependency update`, `Chart.lock` is not versioned), runs `helm lint` and `helm template` with `ci/ct-values.yaml`, and fails if `charts/hajimari/README.md` differs from what `helm-docs` (fixed version in the `Makefile`) generates.
 

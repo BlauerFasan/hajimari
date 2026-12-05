@@ -3,7 +3,6 @@ package util
 import (
 	"context"
 	"fmt"
-	"math"
 
 	// v1 "k8s.io/api/apps/v1"
 	"github.com/toboshii/hajimari/internal/log"
@@ -107,14 +106,14 @@ func (rsg *ReplicaStatusGetter) GetAvailableReplicas() int {
 	return rsg.availableReplicas
 }
 
-// Gets the current ratio of availableReplicas to replicas
-// math.Round only works with float64
+// Gets the current ratio of availableReplicas to replicas, between 0 and 1, not rounded.
+// Without replicas rsg.err is set, so there is no division by zero.
 func (rsg *ReplicaStatusGetter) GetRatio() float64 {
 	if rsg.err != nil {
 		logger.Warn(rsg.err)
 		return 0
 	}
-	return math.Round(float64(rsg.availableReplicas) / float64(rsg.replicas))
+	return float64(rsg.availableReplicas) / float64(rsg.replicas)
 }
 
 // Gets Service Names that the Ingress is actually meant for

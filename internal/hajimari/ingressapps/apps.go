@@ -41,9 +41,14 @@ func (al *List) Populate(namespaces ...string) *List {
 		Filter(byHajimariEnableAnnotation).Get()
 
 	// Apply Instance filter
+	// The filter must not overwrite an error from listing the Ingresses.
 	if len(al.appConfig.InstanceName) != 0 {
-		ingressList, err = ingresses.NewList(al.kubeClient, al.appConfig, ingressList...).
+		var filterErr error
+		ingressList, filterErr = ingresses.NewList(al.kubeClient, al.appConfig, ingressList...).
 			Filter(byHajimariInstanceAnnotation).Get()
+		if err == nil {
+			err = filterErr
+		}
 	}
 
 	if err != nil {

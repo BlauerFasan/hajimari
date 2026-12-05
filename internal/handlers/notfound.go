@@ -19,7 +19,11 @@ func tryRead(fs embed.FS, prefix, requestedPath string, w http.ResponseWriter) e
 	if err != nil {
 		return err
 	}
-	defer f.Close()
+	defer func() {
+		if err := f.Close(); err != nil {
+			logger.Errorf("Failed to close frontend file %s: %v", requestedPath, err)
+		}
+	}()
 
 	stat, _ := f.Stat()
 	if stat.IsDir() {

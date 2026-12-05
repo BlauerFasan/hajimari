@@ -57,6 +57,7 @@ Sources: `AGENTS.md` ("Goal", "Status", "Core domain rules"), ADR 0002, ADR 0003
 
 - **B** (2026-12-05): `golangci-lint` and `govulncheck` are part of `make check`. Invoked through `go run <module>@<version>` with a fixed version in the `Makefile`, so no local installation is needed.
 - **J** (2026-12-05): existing findings of the two tools, classified by the human. `golangci-lint` v2.15.0 (default linters, no configuration) reports 15 findings on `8569789`: `make check` runs it with `--new-from-rev=8569789`, so only new findings fail. The 7 `errcheck` findings go to block 5 (they change behavior, only after the characterization tests), the 8 `staticcheck` findings to block 6 (structure only). When both are fixed, the baseline is removed. `govulncheck` v1.10.0 reports 12 reachable vulnerabilities (9 in `golang.org/x/net`, 1 in `golang.org/x/text`, 2 in `github.com/go-chi/chi/v5`): they are fixed in block 12, until then `make check` shows them without failing.
+  - **Corrected** (2026-12-05, decided by the human in block 5): the count above was too low. By default `golangci-lint` shows at most 3 findings with the same message (`max-same-issues`), so identical `errcheck` findings were hidden. Without the limits there are 30 findings on `8569789`: 21 `errcheck` (block 5) and 9 `staticcheck` (block 6). `make check` runs `golangci-lint` with `--max-same-issues=0 --max-issues-per-linter=0`, so nothing stays hidden.
 
 ### Tests
 
@@ -155,18 +156,24 @@ Failure of a source (`internal/services/app.go`, fakes for all sources, necessar
 
 **Scope:** every line is a commit `fix:` of its own with a changelog entry. No restructuring except what the test needs (`refactor:` before, separate).
 
+**Decision of the block:**
+
+- **K** (2026-12-05): the changelog is `CHANGELOG.md` in the repo root, format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), entries under `## [Unreleased]` (`Fixed`, `Changed`, `Added`). Every `fix:` commit adds its line there. The first fix creates the file.
+- **L** (2026-12-05): `make check` runs the Go tests with the race detector (`CGO_ENABLED=1 go test -race -cover ./...`), so the cache test and later concurrency bugs are checked every time. This needs a C compiler (`gcc`) for cgo: a prerequisite in `AGENTS.md` ("Definition of Done"). The `Makefile` changes only once `gcc` is installed locally, together with the cache test.
+- **M** (2026-12-05): if merging configuration and start page fails (`json.Marshal` or `json.Unmarshal` in `ConvertConfigToStartpage`), `GET /startpage/<id>` and `GET /startpage/` answer 500 and log the error with the start page ID. Realistic trigger: a stored start page with a value JSON cannot represent (for example `.inf` in `groups`). Before, the error was swallowed and the unmerged start page was served.
+
 ### Tests
 
-- [ ] Each source fails individually (Ingress, `Application`), triggered **at the fake client** on `List` (reactor), not through a simulated source in the app service: `/apps` returns the apps of the other source and the custom apps, without a crash, the error is in the log with source and namespace (ADR 0003, point 6). The characterization tests from block 4 are deliberately adjusted for this, with a reference to this line
-- [ ] The same with `instanceName` set: the error from `List` is not lost because the instance filter overwrites it (today in `ingressapps.Populate` and `crdapps.Populate`)
-- [ ] Status with three endpoints, two ready: `replicas.pctReady` is **67**. With zero endpoints: 0, without division by zero
-- [ ] Concurrent reading and updating of the app cache: a test with several reading goroutines during an update runs with `go test -race` without findings
-- [ ] Present but invalid `startpageID` (`..`, `%2e%2e%2fx`, 200 characters, special characters): 404, the store is not called (the fake store counts calls). Valid nanoid IDs (21 characters from `A-Za-z0-9_-`) work as before, including the sample IDs from `memory.go`
-- [ ] Counter-check: `GET /startpage/` without ID still returns 200 with the default page (route of its own, test from block 4 stays green). The empty ID is tested directly on the check function: rejected
-- [ ] Startup without a readable Kubernetes configuration (no cluster, `KUBECONFIG` points nowhere): the server starts and serves the start page and custom apps, the Kubernetes apps stay empty, an error message explains why. Today: crash with `nil pointer dereference`
-- [ ] Errors of `json.Unmarshal` when merging configuration and start page (`internal/services/startpage.go:63`, `:66`, `:84`) are no longer ignored (`errcheck`, decision J). What should happen on such an error (log and keep the unmerged start page, or 500) is decided by the human before the test
-- [ ] Errors of `render.Render` in the error paths (`internal/handlers/apps.go:52`, `:71`, `internal/handlers/bookmarks.go:36`) and of `f.Close` (`internal/handlers/notfound.go:22`) are logged (`errcheck`, decision J). Afterwards `golangci-lint` without baseline reports no `errcheck` finding
-- [ ] `AGENTS.md` ("Develop and check locally", "Status") and `project-checks.md` ("Typical causes") describe the new behavior
+- [x] Each source fails individually (Ingress, `Application`), triggered **at the fake client** on `List` (reactor), not through a simulated source in the app service: `/apps` returns the apps of the other source and the custom apps, without a crash, the error is in the log with source and namespace (ADR 0003, point 6). The characterization tests from block 4 are deliberately adjusted for this, with a reference to this line
+- [x] The same with `instanceName` set: the error from `List` is not lost because the instance filter overwrites it (today in `ingressapps.Populate` and `crdapps.Populate`)
+- [x] Status with three endpoints, two ready: `replicas.pctReady` is **67**. With zero endpoints: 0, without division by zero
+- [x] Concurrent reading and updating of the app cache: a test with several reading goroutines during an update runs with `go test -race` without findings
+- [x] Present but invalid `startpageID` (`..`, `%2e%2e%2fx`, 200 characters, special characters): 404, the store is not called (the fake store counts calls). Valid nanoid IDs (21 characters from `A-Za-z0-9_-`) work as before, including the sample IDs from `memory.go`
+- [x] Counter-check: `GET /startpage/` without ID still returns 200 with the default page (route of its own, test from block 4 stays green). The empty ID is tested directly on the check function: rejected
+- [x] Startup without a readable Kubernetes configuration (no cluster, `KUBECONFIG` points nowhere): the server starts and serves the start page and custom apps, the Kubernetes apps stay empty, an error message explains why. Today: crash with `nil pointer dereference`
+- [x] Errors of `json.Unmarshal` when merging configuration and start page (`internal/services/startpage.go:63`, `:66`, `:84`) are no longer ignored (`errcheck`, decision J). What should happen on such an error (log and keep the unmerged start page, or 500) is decided by the human before the test
+- [x] Errors of `render.Render` (all handlers in `internal/handlers`, 17 calls, see the correction of decision J) and of `f.Close` (`internal/handlers/notfound.go:22`) are logged (`errcheck`, decision J). Afterwards `golangci-lint` without baseline and without issue limits reports no `errcheck` finding
+- [x] `AGENTS.md` ("Develop and check locally", "Status") and `project-checks.md` ("Typical causes") describe the new behavior
 
 ## Block 6: Filters, replica status and groups independent of Ingress
 
@@ -179,7 +186,7 @@ Failure of a source (`internal/services/app.go`, fakes for all sources, necessar
 - [ ] The filters `enable` and `instance` work on the annotations (`map[string]string`) and the configuration instead of `v1.Ingress`. The filter tests from block 4 run unchanged
 - [ ] The replica status takes namespace and service name instead of an Ingress. Test with a fake client: service `web` with three endpoints, two of them ready, gives total 3 and available 2
 - [ ] Counter-check replica status: a service without an EndpointSlice gives 0 and 0, without a crash
-- [ ] The 8 `staticcheck` findings from decision J are fixed (comparison to `true` in `replicastatusgetter.go:76`, capitalized error string `:83`, `ObjectMeta.` selectors in `wrappers/app.go:29` and `wrappers/ingress.go:37`, `:42`, `nil` check before `len` in `wrappers/ingress.go:111`, `:126`, `:139`). Afterwards `golangci-lint` without baseline reports no finding, and the baseline in the `Makefile` is removed
+- [ ] The 9 `staticcheck` findings from decision J are fixed (comparison to `true` in `replicastatusgetter.go:75`, capitalized error string `:82`, `ObjectMeta.` selectors in `replicastatusgetter.go:40`, `wrappers/app.go:29` and `wrappers/ingress.go:37`, `:42`, `nil` check before `len` in `wrappers/ingress.go:111`, `:126`, `:139`). Afterwards `golangci-lint` without baseline reports no finding, and the baseline in the `Makefile` is removed
 - [ ] Sorting an app into its group is one shared function instead of a copy each in `ingressapps` and `crdapps` (rule of two). Test: two apps of the same group and one of another give two groups in the order of their first appearance
 
 ## Block 7: HTTPRoutes as apps
@@ -314,7 +321,7 @@ Remote: `github.com/BlauerFasan/hajimari` (decision I). The human sets up the ru
 
 - Spotify search in the defaults and in `config.yaml.example`: `searchUrl` starts with `hhttps://`
 - `ingress.go`: a TLS entry without `hosts` leads to a crash (`Spec.TLS[0].Hosts[0]`)
-- `ingressapps.Populate`: the instance filter overwrites an error from the first step
+- `crdapps.Populate`: with `instanceName` set, `Application`s are not filtered by `hajimari.io/instance` (the "instance filter" only builds the list again, without a filter). Ingresses are filtered. Intended or a bug? Decision of the human, before block 7 (HTTPRoutes get the Ingress rules)
 - `StartpageCtx`: with an empty ID, `err.Error()` is called on `nil`
 - `services/app.go`: cache and mutex as package variables, goroutine without end, interval fixed at 60 s (block 5 fixes the missing read lock)
 - Updates: Go version, stable SvelteKit, Node in the image (16 today), Alpine, client-go. An unreviewed earlier attempt lives on `archiv/fork-2026-04` (decision I), only as a template, do not adopt it unreviewed
