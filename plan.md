@@ -159,6 +159,7 @@ Failure of a source (`internal/services/app.go`, fakes for all sources, necessar
 
 - **K** (2026-12-05): the changelog is `CHANGELOG.md` in the repo root, format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), entries under `## [Unreleased]` (`Fixed`, `Changed`, `Added`). Every `fix:` commit adds its line there. The first fix creates the file.
 - **L** (2026-12-05): `make check` runs the Go tests with the race detector (`CGO_ENABLED=1 go test -race -cover ./...`), so the cache test and later concurrency bugs are checked every time. This needs a C compiler (`gcc`) for cgo: a prerequisite in `AGENTS.md` ("Definition of Done"). The `Makefile` changes only once `gcc` is installed locally, together with the cache test.
+- **M** (2026-12-05): if merging configuration and start page fails (`json.Marshal` or `json.Unmarshal` in `ConvertConfigToStartpage`), `GET /startpage/<id>` and `GET /startpage/` answer 500 and log the error with the start page ID. Realistic trigger: a stored start page with a value JSON cannot represent (for example `.inf` in `groups`). Before, the error was swallowed and the unmerged start page was served.
 
 ### Tests
 
