@@ -13,7 +13,7 @@ Every plan states per area "changed", "not affected (why)" or "needs follow-up":
 Additional questions to `impact-analysis-checklist.md`:
 
 - **Existing installations:** does an existing `config.yaml` keep working unchanged? After the update, do the same apps appear as before (filters `enable` and `instance`, namespace selection)?
-- **Saved start pages:** can YAML files in `/data` from the previous version still be read and written back unchanged?
+- **Saved start pages:** can YAML files in `/data` from the previous version still be read and written back unchanged? The format has lowercase keys without separators (`lighttheme`, `showappgroups`), because `models.Startpage` has no `yaml` tags. Adding `yaml` tags breaks saved start pages. Test: `internal/stores/file_test.go` with `testdata/startpage.yaml`.
 - **Helm:** do existing values keep working unchanged? Chart version bumped? Does the CRD change (then `helm upgrade` alone is not enough, Helm does not update CRDs)?
 - **RBAC:** does the change need new permissions in the cluster? If so: justify, keep minimal, ADR.
 - **Load on the Kubernetes API server:** new list or watch calls, shorter intervals, calls per request instead of from the cache?

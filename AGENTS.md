@@ -34,8 +34,8 @@ Always apply, for every tool. Reasons and details: `agent-docs/workflow.md`.
 
 ## Status
 
-- **There are no tests.** Every change therefore starts with characterization tests that capture today's behavior before anything is changed (`plan.md`, block 4).
-- **Known bugs with their own block 5 in `plan.md`:** if one Kubernetes source fails, `/apps` returns no Kubernetes apps at all. The status ratio is rounded before `* 100` (2 of 3 gives 100 %). The app cache is read without a read lock. `startpageID` goes unchecked into the file path. Without a Kubernetes configuration the server crashes.
+- **Characterization tests** (`plan.md`, block 4) capture today's behavior: Ingress filters, Ingress to app (URL, name, group, annotations), namespace selection, configuration defaults and `config.yaml.example`, the API `/startpage` and `/bookmarks`, the file format in `/data`, replica status and the failure of a source in `/apps`. A test that captures a known bug says so in a comment and names block 5, which adjusts it deliberately. Helpers without a real cluster: `listApps` (`internal/hajimari/ingressapps`), `newStartpageServer` and `newAppServer` (`internal/handlers`). Areas without tests yet start with characterization tests too.
+- **Known bugs with their own block 5 in `plan.md`** (the failure of a source and the rounded ratio are captured in tests from block 4, the others not yet): if one Kubernetes source fails, `/apps` returns no Kubernetes apps at all. The status ratio is rounded before `* 100` (2 of 3 gives 100 %). The app cache is read without a read lock. `startpageID` goes unchecked into the file path. Without a Kubernetes configuration the server crashes.
 - **Known findings** (not caused by us, do not fix them on the side, they have their own blocks in `plan.md`):
   - `golangci-lint` has 15 findings on `8569789` (7 `errcheck`, block 5, 8 `staticcheck`, block 6). `make check` only reports new ones (`--new-from-rev`, decision J).
   - `govulncheck` reports 12 reachable vulnerabilities in `golang.org/x/net`, `golang.org/x/text` and `github.com/go-chi/chi/v5` (block 12). Until then `make check` shows them without failing (`Error 1 (ignored)`).
@@ -91,7 +91,7 @@ Always apply, for every tool. Reasons and details: `agent-docs/workflow.md`.
 - **Go:** `gofmt -s`, `go vet` and `golangci-lint` without new findings. Wrap errors with context (`fmt.Errorf("read start page: %w", err)`), do not only log them. Logging through `internal/log` (logrus) with placeholders (`Errorf`, not `Error` with `%s`).
 - **New code** gets its dependencies through the constructor (Kubernetes client, store, clock) instead of package variables or global viper calls, so it is testable. Change existing package variables (`services/app.go`) only as part of a planned refactoring.
 - **Kubernetes in tests:** fake clients from client-go (`k8s.io/client-go/kubernetes/fake`, `k8s.io/client-go/dynamic/fake`), no real cluster for unit tests.
-- **HTTP in tests:** `net/http/httptest` against `handlers.NewHandler()` or single resources.
+- **HTTP in tests:** `net/http/httptest` against single resources (`NewStartpageResource`, `NewAppResource` with fake clients). `handlers.NewHandler()` needs a Kubernetes configuration until `plan.md` block 5.
 - **Frontend:** TypeScript strict, `svelte-check` without new findings. API types in one file, not redefined in every component.
 - **Helm:** values with a default that keeps the existing behavior. Change `charts/hajimari/README.md` only through `README.md.gotmpl` and `helm-docs` (command in the error message of `make chart-check`). Bump the chart version on every chart change.
 - **Dependencies:** Renovate creates updates. Larger jumps (stable SvelteKit, Go version, Node in the image) only as a block of their own with a plan.
