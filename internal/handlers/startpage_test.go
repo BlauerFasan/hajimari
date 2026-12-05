@@ -180,3 +180,19 @@ func TestGetDefaultStartpage_ReturnsConfigValuesAndGlobalBookmarks(t *testing.T)
 		t.Errorf("Bookmarks = %+v, want %+v (globalBookmarks)", got.Bookmarks, wantBookmarks)
 	}
 }
+
+// The frontend relies on an empty list instead of null (bookmarks.length in BookmarkList).
+func TestGetStartpage_StoredWithoutBookmarks_ReturnsEmptyListNotNull(t *testing.T) {
+	server := newStartpageServer(t)
+	id := createStartpage(t, server, `{"name":"Without bookmarks"}`)
+
+	var got map[string]json.RawMessage
+	resp := do(t, http.MethodGet, server.URL+"/"+id, "", &got)
+
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("GET status = %d, want %d", resp.StatusCode, http.StatusOK)
+	}
+	if bookmarks := string(got["bookmarks"]); bookmarks != "[]" {
+		t.Errorf(`"bookmarks" = %s, want []`, bookmarks)
+	}
+}

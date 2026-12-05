@@ -135,7 +135,7 @@ Start pages (`internal/stores/memory.go`, `internal/handlers/startpage.go` with 
 - [x] `PUT /startpage/<id>` changes the name, a following `GET` returns the new name
 - [x] `DELETE /startpage/<id>`, then `GET`: 404
 - [x] `GET /startpage/` without ID: values from the configuration and the global bookmarks
-- [ ] Stored start page without `bookmarks`: `GET /startpage/<id>` returns `"bookmarks": []`, not `null` (`internal/services/startpage.go:39`). The frontend relies on it (`bookmarks.length` in `BookmarkList`)
+- [x] Stored start page without `bookmarks`: `GET /startpage/<id>` returns `"bookmarks": []`, not `null` (`internal/services/startpage.go:39`). The frontend relies on it (`bookmarks.length` in `BookmarkList`)
 - [ ] `GET /bookmarks` without `globalBookmarks` in the configuration: the body is `[]`, not `null`. The frontend relies on it, like above
 - [ ] File store with the data directory as a parameter (`refactor:` before, the default stays `/data`): a start page in today's YAML format (sample file under `internal/stores/testdata/`, created with today's code) is read and written back unchanged
 
