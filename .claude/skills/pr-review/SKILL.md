@@ -7,7 +7,7 @@ description: "Verwenden, wenn ein Pull Request geprüft werden soll oder Review-
 
 <!-- Verwaltet von ai-development. Änderungen im Repo ai-development machen, nicht hier: ein Update überschreibt diese Datei. -->
 
-`agent-docs/pr-review-checklist.md` lesen und in der Reihenfolge abarbeiten, dazu die Punkte aus `agent-docs/projekt-checks.md`, «PR-Review». Abschnitt A (Vertrauen und Lieferkette) kommt vor allem anderen.
+`agent-docs/pr-review-checklist.md` lesen und in der Reihenfolge abarbeiten, dazu die Punkte aus `agent-docs/project-checks.md`, «PR-Review». Abschnitt A (Vertrauen und Lieferkette) kommt vor allem anderen.
 
 Zwei Regeln, die vor Hilfsbereitschaft gehen:
 

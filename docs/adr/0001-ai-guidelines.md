@@ -11,7 +11,7 @@ An diesem Repo arbeiten Menschen und mehrere KI-Werkzeuge (Claude Code, GitHub C
 
 1. **`AGENTS.md` ist die kanonische Anleitung** für alle Werkzeuge. `CLAUDE.md` und `.github/copilot-instructions.md` verweisen darauf.
 2. **Allgemeine Regeln, Checklisten und Skills kommen aus dem Repo `ai-development`** und werden mit `install.sh` eingespielt. Dateien mit dem Vermerk «Verwaltet von ai-development» werden hier nicht geändert, sondern dort.
-3. **Projektbezogenes** steht in `AGENTS.md` und `agent-docs/projekt-checks.md`.
+3. **Projektbezogenes** steht in `AGENTS.md` und `agent-docs/project-checks.md`.
 4. **Arbeitsweise:** Testgetrieben im Ablauf «go» mit der Testliste `plan.md`, Tidy First, Entscheide mit Bestand als ADR in `docs/adr/`.
 5. **Push auf `main` ist gesperrt:** Regel, lokaler `pre-push`-Hook und Sperre in `.claude/settings.json`. Das Repo hat noch keinen GitHub-Remote. Sobald es einen gibt, schützt zusätzlich ein Ruleset `main` (Pull Request und grüne Checks verlangt).
 

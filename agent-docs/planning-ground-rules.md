@@ -40,14 +40,14 @@ Gilt für die Skills `enhancement-plan` und `issue-plan` und für projekteigene 
 Bei allem, was grösser ist als ein einzelner Test oder eine kleine Korrektur:
 
 1. **Recherche:** Code, Fachgrundlage und Doku lesen, Ergebnis kompakt festhalten (betroffene Dateien, belegte Fakten, offene Fragen). Keine Änderungen.
-2. **Plan:** Daraus den Plan nach dem jeweiligen Skill. Der Mensch prüft ihn. Für TDD-Arbeit landen die Tests als Liste in `plan.md`, Entscheide mit Bestand als ADR (`plan-und-adr.md`).
-3. **Umsetzung:** Schrittweise, bei TDD im Ablauf «go» (`arbeitsweise.md`). Fortschritt in `plan.md` abhaken.
+2. **Plan:** Daraus den Plan nach dem jeweiligen Skill. Der Mensch prüft ihn. Für TDD-Arbeit landen die Tests als Liste in `plan.md`, Entscheide mit Bestand als ADR (`plans-and-adrs.md`).
+3. **Umsetzung:** Schrittweise, bei TDD im Ablauf «go» (`workflow.md`). Fortschritt in `plan.md` abhaken.
 
 Zwischen den Phasen eine **neue Sitzung** beginnen, wenn die bisherige lang geworden ist. Ein voller Kontext macht Agenten ungenauer. Die neue Sitzung startet mit dem Plan-Dokument, nicht mit dem Gesprächsverlauf. Deshalb muss der Plan eigenständig verständlich sein. Ein Fehler in der Recherche erzeugt hunderte falsche Zeilen, ein Fehler im Plan Dutzende, ein Fehler in der Umsetzung eine. Die Prüfung lohnt sich deshalb am meisten am Anfang.
 
 ## Auswirkungen: immer alle Bereiche
 
-Jeder Plan sagt pro Bereich «geändert», «nicht betroffen (warum)» oder «braucht Nacharbeit». Die Bereiche des Projekts stehen in `projekt-checks.md`, «Auswirkungsbereiche». Dann `impact-analysis-checklist.md` durchgehen.
+Jeder Plan sagt pro Bereich «geändert», «nicht betroffen (warum)» oder «braucht Nacharbeit». Die Bereiche des Projekts stehen in `project-checks.md`, «Auswirkungsbereiche». Dann `impact-analysis-checklist.md` durchgehen.
 
 ## Form des Plans
 

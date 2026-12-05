@@ -4,11 +4,11 @@
 .claude/skills/issue-plan/SKILL.md
 .claude/skills/pr-review/SKILL.md
 .claude/skills/pr-submission/SKILL.md
-agent-docs/arbeitsweise.md
+agent-docs/workflow.md
 agent-docs/impact-analysis-checklist.md
 agent-docs/plan-review-checklist.md
-agent-docs/plan-und-adr.md
+agent-docs/plans-and-adrs.md
 agent-docs/planning-ground-rules.md
 agent-docs/pr-review-checklist.md
-agent-docs/testing-grundsaetze.md
+agent-docs/testing-principles.md
 scripts/git-hooks/pre-push

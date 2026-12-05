@@ -7,7 +7,7 @@ description: "Verwenden, wenn ein neues Feature, eine Etappe oder eine Verbesser
 
 <!-- Verwaltet von ai-development. Änderungen im Repo ai-development machen, nicht hier: ein Update überschreibt diese Datei. -->
 
-Zuerst `agent-docs/planning-ground-rules.md` lesen. Dort stehen die gemeinsamen Regeln aller Planungs-Skills. Diese Datei ergänzt nur die Schritte für Features. Projektbezogenes (Fachgrundlage, Prüfbefehl, Auswirkungsbereiche) steht in `AGENTS.md` und `agent-docs/projekt-checks.md`.
+Zuerst `agent-docs/planning-ground-rules.md` lesen. Dort stehen die gemeinsamen Regeln aller Planungs-Skills. Diese Datei ergänzt nur die Schritte für Features. Projektbezogenes (Fachgrundlage, Prüfbefehl, Auswirkungsbereiche) steht in `AGENTS.md` und `agent-docs/project-checks.md`.
 
 Was der Mensch bei jedem Feature erwartet, ohne es wiederholen zu müssen: verstehen, was fachlich gebraucht wird, es in das Bestehende einfügen statt ein Parallelsystem zu bauen, sicherstellen, dass nichts kaputtgeht, und einen Plan in kleinen, prüfbaren Schritten liefern, mit den Entscheiden klar ausgewiesen.
 
@@ -37,7 +37,7 @@ Für Teile, die von aussen abhängen (Bibliotheken, externe Dienste, Kubernetes,
 
 ## 4. Auswirkungen
 
-`agent-docs/impact-analysis-checklist.md` und `agent-docs/projekt-checks.md` («Auswirkungen») vollständig durchgehen.
+`agent-docs/impact-analysis-checklist.md` und `agent-docs/project-checks.md` («Auswirkungen») vollständig durchgehen.
 
 ## 5. Der Plan
 
@@ -49,9 +49,9 @@ Gegen `agent-docs/plan-review-checklist.md` prüfen und einmal selbst durchlesen
 4. **Entwurf:** Datenmodell, Schnittstellen, Logik und Rechteprüfung, Oberfläche, Konfiguration und Deployment.
 5. **Schritte:** geordnet, jeder einzeln lieferbar und prüfbar, Dateien pro Schritt (neu oder geändert), Vorschlag für die PR-Aufteilung.
 6. **Auswirkungen:** Ergebnis pro Bereich und die Aussage, was für Bestehendes unverändert bleibt.
-7. **Tests und Prüfung:** Tests pro Schicht (`agent-docs/testing-grundsaetze.md`), als Testliste im Format von `plan.md`, der Prüfbefehl aus `AGENTS.md`, Anpassungen an `AGENTS.md` und Doku, ein manueller Ablauf in einfacher Sprache.
+7. **Tests und Prüfung:** Tests pro Schicht (`agent-docs/testing-principles.md`), als Testliste im Format von `plan.md`, der Prüfbefehl aus `AGENTS.md`, Anpassungen an `AGENTS.md` und Doku, ein manueller Ablauf in einfacher Sprache.
 8. **Offene Entscheide:** nur, was der Mensch entscheiden muss, jeweils mit Empfehlung.
-   Entscheide, die über die Etappe hinaus gelten, als ADR-Entwurf vorschlagen (`agent-docs/plan-und-adr.md`).
+   Entscheide, die über die Etappe hinaus gelten, als ADR-Entwurf vorschlagen (`agent-docs/plans-and-adrs.md`).
 9. **Risiken und Zurückgestelltes.**
 
 Vor jeder Änderung die Freigabe des Menschen einholen (Plan-Modus, Plan im Chat oder Plan-Dokument). Mit der Empfehlung beginnen, keine Aufzählung verworfener Varianten.

@@ -1,7 +1,7 @@
 <!-- Verwaltet von ai-development. Änderungen im Repo ai-development machen, nicht hier: ein Update überschreibt diese Datei. -->
 # Checkliste Auswirkungen
 
-Für die Skills `enhancement-plan` und `issue-plan`, zusammen mit `planning-ground-rules.md`. Jeden Punkt im Plan beantworten. «Nicht zutreffend» braucht eine Begründung in einer Zeile. Danach die projektbezogenen Fragen aus `projekt-checks.md`, «Auswirkungen».
+Für die Skills `enhancement-plan` und `issue-plan`, zusammen mit `planning-ground-rules.md`. Jeden Punkt im Plan beantworten. «Nicht zutreffend» braucht eine Begründung in einer Zeile. Danach die projektbezogenen Fragen aus `project-checks.md`, «Auswirkungen».
 
 ## Bestehende Daten und Konfiguration
 

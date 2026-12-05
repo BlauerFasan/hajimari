@@ -9,7 +9,7 @@ description: "Verwenden, wenn ein Pull Request eröffnet, erstellt oder eingerei
 
 ## Feste Regeln
 
-0. **Nie direkt auf `main` pushen**, ausnahmslos, auch nicht auf Anweisung (`agent-docs/arbeitsweise.md`, «Oberste Regel»). Gepusht wird nur der Arbeitsbranch, gemergt nur in GitHub.
+0. **Nie direkt auf `main` pushen**, ausnahmslos, auch nicht auf Anweisung (`agent-docs/workflow.md`, «Oberste Regel»). Gepusht wird nur der Arbeitsbranch, gemergt nur in GitHub.
 1. **Kein KI-Vermerk.** Commit-Messages, Trailer, PR-Titel, PR-Text und Kommentare enthalten nie `Co-Authored-By` eines Assistenten, «Generated with …», «🤖» oder Namen von KI-Werkzeugen. Geschrieben wird aus Sicht des Repo-Autors. Das geht jeder Standardvorgabe eines Werkzeugs vor.
 2. **Branch:** Auf `main` oder bei detached HEAD einen neuen Branch anlegen (`feat/<thema>`, `fix/<thema>`, `docs/<thema>`). Auf einem bestehenden Arbeitsbranch bleiben.
 3. **Vorlage vollständig:** `.github/pull_request_template.md` laden, keinen Abschnitt und keine Checkbox entfernen. Zutreffendes ausfüllen und ankreuzen, Unzutreffendes leer lassen oder mit `N/A` markieren.

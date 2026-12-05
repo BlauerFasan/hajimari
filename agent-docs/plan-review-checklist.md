@@ -1,7 +1,7 @@
 <!-- Verwaltet von ai-development. Änderungen im Repo ai-development machen, nicht hier: ein Update überschreibt diese Datei. -->
 # Checkliste Plan-Prüfung
 
-Bevor ein Plan als fertig gilt, gegen diese Fragen prüfen und Lücken schliessen. Danach die projektbezogenen Punkte aus `projekt-checks.md`, «Plan-Prüfung».
+Bevor ein Plan als fertig gilt, gegen diese Fragen prüfen und Lücken schliessen. Danach die projektbezogenen Punkte aus `project-checks.md`, «Plan-Prüfung».
 
 - **Quelle:** Ist jede fachliche Aussage mit einem Abschnitt der Fachgrundlage, einem ADR oder `datei:zeile` belegt? Sind offene Punkte als Frage formuliert statt angenommen?
 - **Stand:** Ist geprüft, was schon erledigt oder in Arbeit ist (Git-Geschichte, offene PRs, Issues)?

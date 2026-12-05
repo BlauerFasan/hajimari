@@ -21,12 +21,12 @@ Allgemeine Regeln für alle KI-Werkzeuge (Claude Code, GitHub Copilot und andere
 - Conventional Commits: `feat(<bereich>): …`, `fix(<bereich>): …`, `refactor(<bereich>): …`, `docs: …`, `chore: …`, `ci: …`.
 - **Tidy First:** Strukturelle Änderungen (umbenennen, verschieben, extrahieren, ohne Verhaltensänderung) und Verhaltensänderungen nie im selben Commit. Strukturelles zuerst. `refactor:` nur für strukturell, `feat:` oder `fix:` für Verhalten. Bei beidem zwei Commit-Messages vorschlagen.
 - Kleine, häufige Commits. Nur committen, wenn alle Tests grün und Linter ohne Befund sind.
-- Wichtige Entscheide als kurzen ADR in `docs/adr/` festhalten, als Entwurf mit Status «vorgeschlagen». Wann und wie: `plan-und-adr.md`.
+- Wichtige Entscheide als kurzen ADR in `docs/adr/` festhalten, als Entwurf mit Status «vorgeschlagen». Wann und wie: `plans-and-adrs.md`.
 - Einen Release-Tag setzen und pushen nur, wenn der Mensch es in derselben Nachricht verlangt.
 
 ## Arbeitsweise
 
-- **Zuerst die Tests, dann der Code.** Neues Verhalten kommt mit einem Test, der vorher fehlschlägt. Regeln für gute Tests: `testing-grundsaetze.md`.
+- **Zuerst die Tests, dann der Code.** Neues Verhalten kommt mit einem Test, der vorher fehlschlägt. Regeln für gute Tests: `testing-principles.md`.
 - **Tests nie passend machen.** Einen Test nie abschwächen, überspringen, auskommentieren, löschen oder seinen Erwartungswert an eine falsche Ausgabe anpassen, damit er grün wird. Keine Sonderfälle im Code, die nur den Test bedienen. Ist ein Test falsch, das melden und begründen, der Mensch entscheidet.
 - **«Fertig» nur mit Beleg.** Erst melden, dass etwas funktioniert, wenn der Befehl gelaufen ist, und die tatsächliche Ausgabe zeigen. «Sollte funktionieren» ist keine Abschlussmeldung. Der Prüfbefehl steht in `AGENTS.md`, «Definition of Done».
 - **Nach zwei Anläufen stoppen.** Scheitert derselbe Fehler oder Test zweimal, nicht weiter probieren, sondern die Ursache neu untersuchen und dem Menschen den Stand melden.
@@ -39,7 +39,7 @@ Allgemeine Regeln für alle KI-Werkzeuge (Claude Code, GitHub Copilot und andere
 
 ## Ablauf «go» (TDD nach Kent Beck)
 
-`plan.md` im Repo-Root enthält die Tests der laufenden Etappe als Liste mit Checkboxen, vom einfachsten zum schwierigsten Fall. Aufbau und Pflege: `plan-und-adr.md`. Wenn der Mensch **«go»** schreibt:
+`plan.md` im Repo-Root enthält die Tests der laufenden Etappe als Liste mit Checkboxen, vom einfachsten zum schwierigsten Fall. Aufbau und Pflege: `plans-and-adrs.md`. Wenn der Mensch **«go»** schreibt:
 
 1. Den ersten nicht abgehakten Test im ersten offenen Block von `plan.md` suchen. Nur diesen einen. Ist der Block mit 👤 als blockiert markiert, zum nächsten Block gehen und das sagen.
 2. **Rot:** Den Test schreiben und laufen lassen. Zeigen, dass er fehlschlägt, und zwar aus dem erwarteten Grund (nicht wegen eines Tippfehlers oder Kompilierfehlers an anderer Stelle).
@@ -52,7 +52,7 @@ Regeln im Ablauf:
 
 - Passt ein Test in `plan.md` nicht zur Fachgrundlage oder ist er unklar: stoppen und fragen, nicht selbst auslegen.
 - Fehlt ein Test, der sich beim Umsetzen zeigt: in `plan.md` als neue Zeile vorschlagen, nicht stillschweigend mitbauen.
-- Ist die Etappe abgeschlossen, wandert `plan.md` nach `docs/plan/` (`plan-und-adr.md`).
+- Ist die Etappe abgeschlossen, wandert `plan.md` nach `docs/plan/` (`plans-and-adrs.md`).
 
 ## Typische Fehler im Ablauf
 
@@ -76,4 +76,4 @@ Die häufigsten Fehler entstehen nicht im Code, sondern im Ablauf.
 - Wer ein Paket, ein Modul oder eine Konvention hinzufügt, aktualisiert im selben Change `AGENTS.md` (Repo-Karte, Datum) und betroffene `agent-docs/`.
 - Eine veraltete Anleitung ist schlimmer als keine. Wer einen Widerspruch zum Code findet, korrigiert die Anleitung im selben Change.
 - Änderungen an `AGENTS.md`, `agent-docs/`, `.claude/` und `.github/copilot-instructions.md` werden wie Code geprüft.
-- Dateien mit dem Vermerk «Verwaltet von ai-development» nicht im Projekt ändern, sondern im Repo `ai-development` und dann neu installieren. Projektbezogenes gehört in `AGENTS.md` oder `agent-docs/projekt-checks.md`.
+- Dateien mit dem Vermerk «Verwaltet von ai-development» nicht im Projekt ändern, sondern im Repo `ai-development` und dann neu installieren. Projektbezogenes gehört in `AGENTS.md` oder `agent-docs/project-checks.md`.

@@ -1,6 +1,6 @@
 # Plan: Etappe 1, Apps aus der Gateway API (HTTPRoute)
 
-Testliste für den Ablauf «go» (`agent-docs/arbeitsweise.md`). Bei «go» den **ersten nicht abgehakten Test** im ersten offenen Block umsetzen, nur diesen, dann stoppen. Der Mensch committet. Ist ein Block durch einen Schritt des Menschen blockiert (markiert mit 👤), geht «go» zum nächsten Block weiter. Aufbau und Pflege: `agent-docs/plan-und-adr.md`.
+Testliste für den Ablauf «go» (`agent-docs/workflow.md`). Bei «go» den **ersten nicht abgehakten Test** im ersten offenen Block umsetzen, nur diesen, dann stoppen. Der Mensch committet. Ist ein Block durch einen Schritt des Menschen blockiert (markiert mit 👤), geht «go» zum nächsten Block weiter. Aufbau und Pflege: `agent-docs/plans-and-adrs.md`.
 
 Quellen: `AGENTS.md` («Ziel», «Stand», «Fachliche Kernregeln»), ADR 0002, ADR 0003 (Entwurf), `README.md`, `config.yaml.example`, [HTTPRoute v1](https://gateway-api.sigs.k8s.io/reference/api-types/httproute/), Wunsch im Original: [toboshii/hajimari#163](https://github.com/toboshii/hajimari/issues/163).
 
@@ -92,7 +92,7 @@ Quellen: `AGENTS.md` («Ziel», «Stand», «Fachliche Kernregeln»), ADR 0002, 
 
 **Ziel:** Das heutige Verhalten der App-Erkennung, der Konfiguration und der Startseiten ist mit Tests festgehalten, bevor etwas daran geändert wird (ADR 0002).
 
-**Grenze:** Tests halten fest, was heute passiert, auch wo es fragwürdig ist. Kein Produktionscode ändert sich, ausser kleinen `refactor:`-Schritten, die Testbarkeit herstellen (zum Beispiel eine Funktion exportieren). Fehler, die dabei auffallen, kommen unter «Später». Tests nach `agent-docs/testing-grundsaetze.md`, Kubernetes nur mit Fake-Clients.
+**Grenze:** Tests halten fest, was heute passiert, auch wo es fragwürdig ist. Kein Produktionscode ändert sich, ausser kleinen `refactor:`-Schritten, die Testbarkeit herstellen (zum Beispiel eine Funktion exportieren). Fehler, die dabei auffallen, kommen unter «Später». Tests nach `agent-docs/testing-principles.md`, Kubernetes nur mit Fake-Clients.
 
 ### Tests
 
@@ -160,7 +160,7 @@ Ausfall einer Quelle (`internal/services/app.go`, Fakes für alle Quellen, nöti
 - [ ] Vorhandene, aber ungültige `startpageID` (`..`, `%2e%2e%2fx`, 200 Zeichen, Sonderzeichen): 404, der Store wird nicht aufgerufen (Fake-Store zählt Aufrufe). Gültige nanoid-IDs (21 Zeichen aus `A-Za-z0-9_-`) funktionieren wie vorher, auch die Beispiel-IDs aus `memory.go`
 - [ ] Gegenprobe: `GET /startpage/` ohne ID liefert weiterhin 200 mit der Standardseite (eigene Route, Test aus Block 4 bleibt grün). Die leere ID wird direkt an der Prüffunktion getestet: abgelehnt
 - [ ] Start ohne lesbare Kubernetes-Konfiguration (kein Cluster, `KUBECONFIG` zeigt ins Leere): Der Server startet und liefert Startseite und Custom Apps, die Kubernetes-Apps bleiben leer, eine Fehlermeldung erklärt warum. Heute: Absturz mit `nil pointer dereference`
-- [ ] `AGENTS.md` («Lokal entwickeln», «Stand») und `projekt-checks.md` («Typische Ursachen») beschreiben das neue Verhalten
+- [ ] `AGENTS.md` («Lokal entwickeln», «Stand») und `project-checks.md` («Typische Ursachen») beschreiben das neue Verhalten
 
 ## Block 6: Filter, Replica-Status und Gruppen unabhängig vom Ingress
 

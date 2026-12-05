@@ -7,7 +7,7 @@ description: "Verwenden, wenn ein Fehler, ein falsches Ergebnis, ein Absturz ode
 
 <!-- Verwaltet von ai-development. Änderungen im Repo ai-development machen, nicht hier: ein Update überschreibt diese Datei. -->
 
-Zuerst `agent-docs/planning-ground-rules.md` lesen. Diese Datei ergänzt nur die Schritte für Fehler. Projektbezogenes steht in `AGENTS.md` und `agent-docs/projekt-checks.md`.
+Zuerst `agent-docs/planning-ground-rules.md` lesen. Diese Datei ergänzt nur die Schritte für Fehler. Projektbezogenes steht in `AGENTS.md` und `agent-docs/project-checks.md`.
 
 Was der Mensch bei jedem Fehler erwartet: genau verstehen, was beobachtet wurde, entscheiden, ob es ein echter Fehler ist, die Ursache im Code finden, prüfen, dass er nicht schon behoben ist, und einen kleinen, prüfbaren Plan liefern, der nichts anderes beschädigt.
 
@@ -26,7 +26,7 @@ Regeln, die vor Hilfsbereitschaft gehen:
 ## 2. Ursache im Code
 
 - Den Datenweg vollständig verfolgen, vom Eingang (Oberfläche, API, Konfiguration, Kubernetes-Objekt) bis zur Ausgabe und zurück. Umliegende Dateien lesen, nicht nur die verdächtige Funktion.
-- Typische Ursachen des Projekts stehen in `agent-docs/projekt-checks.md`, «Typische Ursachen».
+- Typische Ursachen des Projekts stehen in `agent-docs/project-checks.md`, «Typische Ursachen».
 - **Warum** ist der Code so (`git log -S`, `git blame`, ADRs)? Würde die Behebung einen früheren Entscheid rückgängig machen?
 - Sicherheit angeben: **im Code nachvollzogen**, **wahrscheinlich** oder **unbekannt**. Bei unbekannt gezieltes Logging oder einen Reproduktionsschritt vorschlagen statt einer spekulativen Behebung.
 - Die Ursache beheben, keinen Umweg.
@@ -37,7 +37,7 @@ Nur wenn die Spur zu einer Bibliothek, einem externen Dienst, Kubernetes oder ei
 
 ## 4. Auswirkungen
 
-`agent-docs/impact-analysis-checklist.md` und `agent-docs/projekt-checks.md` («Auswirkungen») durchgehen. Wichtig bei Fehlern: Ändert die Behebung gespeicherte Daten oder bestehende Konfigurationen? Muss etwas nachkorrigiert werden?
+`agent-docs/impact-analysis-checklist.md` und `agent-docs/project-checks.md` («Auswirkungen») durchgehen. Wichtig bei Fehlern: Ändert die Behebung gespeicherte Daten oder bestehende Konfigurationen? Muss etwas nachkorrigiert werden?
 
 ## 5. Der Plan
 
@@ -48,7 +48,7 @@ Gegen `agent-docs/plan-review-checklist.md` prüfen, einmal selbst durchlesen. K
 3. **Vom Menschen zu prüfen:** Verhaltensänderungen, Datenkorrekturen, Migrationen.
 4. **Behebung:** die kleinste Änderung, die es behebt. Ändern, nicht neu schreiben.
 5. **Auswirkungen** pro Bereich und das Urteil in einer Zeile.
-6. **Tests:** der Regressionstest, der vorher fehlschlägt und nachher besteht (`agent-docs/testing-grundsaetze.md`), der Prüfbefehl aus `AGENTS.md`, eine manuelle Prüfung in einfacher Sprache.
+6. **Tests:** der Regressionstest, der vorher fehlschlägt und nachher besteht (`agent-docs/testing-principles.md`), der Prüfbefehl aus `AGENTS.md`, eine manuelle Prüfung in einfacher Sprache.
 7. **Offene Fragen**, jeweils mit Empfehlung.
 
 Vor jeder Änderung die Freigabe des Menschen einholen.

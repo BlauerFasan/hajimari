@@ -1,14 +1,14 @@
 <!-- Verwaltet von ai-development. Änderungen im Repo ai-development machen, nicht hier: ein Update überschreibt diese Datei. -->
 # Testgrundsätze
 
-Allgemeine Regeln für Tests, in jeder Sprache. Werkzeuge, Befehle und Muster des Projekts stehen in `AGENTS.md` und `projekt-checks.md`.
+Allgemeine Regeln für Tests, in jeder Sprache. Werkzeuge, Befehle und Muster des Projekts stehen in `AGENTS.md` und `project-checks.md`.
 
 ## Vorgehen
 
 - **Test zuerst.** Neues Verhalten und jede Fehlerbehebung beginnen mit einem Test, der fehlschlägt, und zwar aus dem erwarteten Grund. Bei einem Fehler ist das der Regressionstest, der den Fehler nachstellt.
 - **Ein Verhalten pro Test.** Der Name sagt, was geprüft wird, so dass man ihn der Testzeile in `plan.md` oder der Fachgrundlage zuordnen kann.
 - **Verhalten prüfen, nicht Implementierung.** Über die öffentliche Schnittstelle testen. Ein Refactoring ohne Verhaltensänderung darf keinen Test brechen.
-- **Tests nie passend machen** (`arbeitsweise.md`). Ein falscher Test wird gemeldet, nicht stillschweigend geändert.
+- **Tests nie passend machen** (`workflow.md`). Ein falscher Test wird gemeldet, nicht stillschweigend geändert.
 
 ## Was jeder Test abdecken sollte
 

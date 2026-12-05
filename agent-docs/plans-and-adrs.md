@@ -16,7 +16,7 @@ Steht in einem Plan eine Begründung, die auch nach der Etappe wichtig ist, geh�
 
 ## `plan.md`
 
-`plan.md` liegt immer im Repo-Root, damit der Ablauf «go» (`arbeitsweise.md`) sie ohne Suche findet. Aufbau:
+`plan.md` liegt immer im Repo-Root, damit der Ablauf «go» (`workflow.md`) sie ohne Suche findet. Aufbau:
 
 1. **Kopf:** Titel der Etappe, ein Satz zum Ablauf «go», Quellen (Fachgrundlage, Issues, ADRs).
 2. **Übersicht:** Tabelle der Schritte oder Blöcke mit Nummer, Inhalt, Bezug (Issue, Feature) und Stand (`offen`, `in Arbeit`, `erledigt <Datum> (PR #n)`, `ausgelagert nach …`).
