@@ -9,14 +9,19 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-const filePath = "/data/%s.yaml"
-
 type fileStore struct {
 	StartpageStore
+	dataDir string
 }
 
-func NewFileStore() StartpageStore {
-	return &fileStore{}
+// NewFileStore returns a store that keeps every start page as <dataDir>/<id>.yaml.
+func NewFileStore(dataDir string) StartpageStore {
+	return &fileStore{dataDir: dataDir}
+}
+
+// filePath returns the path of the start page with the given ID.
+func (s *fileStore) filePath(id string) string {
+	return fmt.Sprintf("%s/%s.yaml", s.dataDir, id)
 }
 
 func (s *fileStore) NewStartpage(startpage *models.Startpage) (string, error) {
@@ -29,7 +34,7 @@ func (s *fileStore) NewStartpage(startpage *models.Startpage) (string, error) {
 
 	if data, err := yaml.Marshal(&startpage); err != nil {
 		return "", err
-	} else if err := os.WriteFile(fmt.Sprintf(filePath, id), data, 0600); err != nil {
+	} else if err := os.WriteFile(s.filePath(id), data, 0600); err != nil {
 		return "", err
 	}
 
@@ -37,7 +42,7 @@ func (s *fileStore) NewStartpage(startpage *models.Startpage) (string, error) {
 }
 
 func (s *fileStore) GetStartpage(id string) (*models.Startpage, error) {
-	file, err := os.ReadFile(fmt.Sprintf(filePath, id))
+	file, err := os.ReadFile(s.filePath(id))
 	if err != nil {
 		return nil, fmt.Errorf("startpage %s doesn't exist", id)
 	}
@@ -52,14 +57,14 @@ func (s *fileStore) GetStartpage(id string) (*models.Startpage, error) {
 }
 
 func (s *fileStore) UpdateStartpage(id string, startpage *models.Startpage) (*models.Startpage, error) {
-	_, err := os.ReadFile(fmt.Sprintf(filePath, id))
+	_, err := os.ReadFile(s.filePath(id))
 	if err != nil {
 		return nil, fmt.Errorf("startpage %s doesn't exist", id)
 	}
 
 	if data, err := yaml.Marshal(&startpage); err != nil {
 		return nil, err
-	} else if err := os.WriteFile(fmt.Sprintf(filePath, id), data, 0600); err != nil {
+	} else if err := os.WriteFile(s.filePath(id), data, 0600); err != nil {
 		return nil, err
 	}
 
@@ -67,11 +72,11 @@ func (s *fileStore) UpdateStartpage(id string, startpage *models.Startpage) (*mo
 }
 
 func (s *fileStore) RemoveStartpage(id string) (*models.Startpage, error) {
-	if _, err := os.Stat(fmt.Sprintf(filePath, id)); err != nil {
+	if _, err := os.Stat(s.filePath(id)); err != nil {
 		return nil, fmt.Errorf("startpage %s doesn't exist", id)
 	}
 
-	if err := os.Remove(fmt.Sprintf(filePath, id)); err != nil {
+	if err := os.Remove(s.filePath(id)); err != nil {
 		return nil, err
 	}
 

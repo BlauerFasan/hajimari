@@ -1,0 +1,37 @@
+id: xKC9KfPbT8idWz4Jz1ltx
+name: Sample
+title: Sample Start
+lighttheme: gazette
+darktheme: horizon
+customthemes:
+    - name: sample
+      backgroundcolor: '#0c0e0c'
+      primarycolor: '#eaebea'
+      accentcolor: '#d8323c'
+showsearch: true
+showgreeting: false
+showapps: null
+showappgroups: true
+showappurls: null
+showappinfo: null
+showappstatus: true
+defaultappicon: mdi:application
+showbookmarks: true
+showglobalbookmarks: null
+showbookmarkgroups: null
+alwaystargetblank: false
+defaultsearchprovider: Example
+searchproviders:
+    - name: Example
+      token: e
+      icon: mdi:magnify
+      searchurl: https://search.example/?q={query}
+      url: https://search.example
+bookmarks:
+    - group: Docs
+      bookmarks:
+        - name: Example
+          icon: mdi:book
+          url: https://docs.example
+          targetblank: true
+groups: []

@@ -100,54 +100,54 @@ Sources: `AGENTS.md` ("Goal", "Status", "Core domain rules"), ADR 0002, ADR 0003
 
 Filters (`internal/hajimari/ingressapps/filters.go`):
 
-- [ ] `defaultEnable: false`, Ingress without `hajimari.io/enable`: not shown
-- [ ] `defaultEnable: false`, `hajimari.io/enable: "true"`: shown
-- [ ] Counter-check: `defaultEnable: false`, `hajimari.io/enable: "True"`: not shown (today only exactly `"true"`)
-- [ ] `defaultEnable: true`, Ingress without annotation: shown. With `hajimari.io/enable: "false"`: not shown
-- [ ] `instanceName: a`, `hajimari.io/instance: "a,b"`: shown. `"b"`: not shown. Without annotation: not shown
-- [ ] Counter-check: `instanceName: a`, `hajimari.io/instance: "ab"`: not shown (whole entry, no substring)
+- [x] `defaultEnable: false`, Ingress without `hajimari.io/enable`: not shown
+- [x] `defaultEnable: false`, `hajimari.io/enable: "true"`: shown
+- [x] Counter-check: `defaultEnable: false`, `hajimari.io/enable: "True"`: not shown (today only exactly `"true"`)
+- [x] `defaultEnable: true`, Ingress without annotation: shown. With `hajimari.io/enable: "false"`: not shown
+- [x] `instanceName: a`, `hajimari.io/instance: "a,b"`: shown. `"b"`: not shown. Without annotation: not shown
+- [x] Counter-check: `instanceName: a`, `hajimari.io/instance: "ab"`: not shown (whole entry, no substring)
 
 Ingress to app (`internal/kube/wrappers/ingress.go`):
 
-- [ ] `hajimari.io/url: "https://x.example/path"`: the URL is exactly this
-- [ ] `hajimari.io/url` invalid (`"not a url"`): the URL is empty
-- [ ] TLS host `a.example`, rule path `/app/`: the URL is `https://a.example/app`
-- [ ] Without TLS, rule host `b.example`, without path: the URL is `http://b.example`
-- [ ] Without rules and without `hajimari.io/url`: the URL is empty
-- [ ] Name: `hajimari.io/appName` before the Ingress name. Group: `hajimari.io/group` before the namespace
-- [ ] `hajimari.io/statusCheckEnabled`: without annotation `true`, `"false"` gives `false`, an unreadable value gives `false`. `hajimari.io/targetBlank`: without annotation `false`
+- [x] `hajimari.io/url: "https://x.example/path"`: the URL is exactly this
+- [x] `hajimari.io/url` invalid (`"not a url"`): the URL is empty
+- [x] TLS host `a.example`, rule path `/app/`: the URL is `https://a.example/app`
+- [x] Without TLS, rule host `b.example`, without path: the URL is `http://b.example`
+- [x] Without rules and without `hajimari.io/url`: the URL is empty
+- [x] Name: `hajimari.io/appName` before the Ingress name. Group: `hajimari.io/group` before the namespace
+- [x] `hajimari.io/statusCheckEnabled`: without annotation `true`, `"false"` gives `false`, an unreadable value gives `false`. `hajimari.io/targetBlank`: without annotation `false`
 
 Namespaces (`internal/kube/util/namespaces.go`, fake client):
 
-- [ ] `namespaceSelector.any: true`: the result is exactly "all namespaces" (empty name)
-- [ ] `matchNames` with a duplicate (`[a, b, a]`): result `[a, b]`
-- [ ] `labelSelector` with `team: x` and additionally `matchNames: [c]`: the result is the namespaces with the label plus `c`, without duplicates. Counter-check: a namespace without the label is missing
+- [x] `namespaceSelector.any: true`: the result is exactly "all namespaces" (empty name)
+- [x] `matchNames` with a duplicate (`[a, b, a]`): result `[a, b]`
+- [x] `labelSelector` with `team: x` and additionally `matchNames: [c]`: the result is the namespaces with the label plus `c`, without duplicates. Counter-check: a namespace without the label is missing
 
 Configuration (`internal/config`):
 
-- [ ] Without a configuration file after `SetDefaults`: `Title` is `Hajimari`, `DefaultSearchProvider` is `Google`, there are 6 search providers, `ShowAppStatus` is `true`, `DefaultEnable` is `false`
-- [ ] `config.yaml.example` can be read: `namespaceSelector.matchNames` is `[default, downloads, media]`, `defaultEnable` is `true`
+- [x] Without a configuration file after `SetDefaults`: `Title` is `Hajimari`, `DefaultSearchProvider` is `Google`, there are 6 search providers, `ShowAppStatus` is `true`, `DefaultEnable` is `false`
+- [x] `config.yaml.example` can be read: `namespaceSelector.matchNames` is `[default, downloads, media]`, `defaultEnable` is `true`
 
 Start pages (`internal/stores/memory.go`, `internal/handlers/startpage.go` with `httptest` and the memory store):
 
-- [ ] Create a new start page: response 201, the ID has 21 characters, afterwards `GET /startpage/<id>` returns it with the same bookmarks
-- [ ] `GET /startpage/<unknown>`: 404
-- [ ] `PUT /startpage/<id>` changes the name, a following `GET` returns the new name
-- [ ] `DELETE /startpage/<id>`, then `GET`: 404
-- [ ] `GET /startpage/` without ID: values from the configuration and the global bookmarks
-- [ ] Stored start page without `bookmarks`: `GET /startpage/<id>` returns `"bookmarks": []`, not `null` (`internal/services/startpage.go:39`). The frontend relies on it (`bookmarks.length` in `BookmarkList`)
-- [ ] `GET /bookmarks` without `globalBookmarks` in the configuration: the body is `[]`, not `null`. The frontend relies on it, like above
-- [ ] File store with the data directory as a parameter (`refactor:` before, the default stays `/data`): a start page in today's YAML format (sample file under `internal/stores/testdata/`, created with today's code) is read and written back unchanged
+- [x] Create a new start page: response 201, the ID has 21 characters, afterwards `GET /startpage/<id>` returns it with the same bookmarks
+- [x] `GET /startpage/<unknown>`: 404
+- [x] `PUT /startpage/<id>` changes the name, a following `GET` returns the new name
+- [x] `DELETE /startpage/<id>`, then `GET`: 404
+- [x] `GET /startpage/` without ID: values from the configuration and the global bookmarks
+- [x] Stored start page without `bookmarks`: `GET /startpage/<id>` returns `"bookmarks": []`, not `null` (`internal/services/startpage.go:39`). The frontend relies on it (`bookmarks.length` in `BookmarkList`)
+- [x] `GET /bookmarks` without `globalBookmarks` in the configuration: the body is `[]`, not `null`. The frontend relies on it, like above
+- [x] File store with the data directory as a parameter (`refactor:` before, the default stays `/data`): a start page in today's YAML format (sample file under `internal/stores/testdata/`, created with today's code) is read and written back unchanged
 
 Replica status (`internal/kube/util/replicastatusgetter.go`, `ingressapps`):
 
-- [ ] Ingress with a service of three endpoints, two ready: `replicas.total` 3, `replicas.available` 2, `replicas.pctReady` today **100**, because the ratio is rounded before `* 100`. Capture it, fix in block 5
-- [ ] Ingress with `hajimari.io/statusCheckEnabled: "false"`: app without status
+- [x] Ingress with a service of three endpoints, two ready: `replicas.total` 3, `replicas.available` 2, `replicas.pctReady` today **100**, because the ratio is rounded before `* 100`. Capture it, fix in block 5
+- [x] Ingress with `hajimari.io/statusCheckEnabled: "false"`: app without status
 
 Failure of a source (`internal/services/app.go`, fakes for all sources, necessary `refactor:` steps for constructor dependencies first):
 
-- [ ] Reading the Ingresses fails: today `/apps` returns **no** Kubernetes apps, not even `Application`s. Capture it, fix in block 5
-- [ ] Error on `List` of the dynamic fake client for `Application`: today a crash, because `internal/kube/lists/crdapps` accesses `apps.Items` of a `nil` list after the error. Capture it (the test expects the crash and refers to block 5), fix in block 5
+- [x] Reading the Ingresses fails: today `/apps` returns **no** Kubernetes apps, not even `Application`s. Capture it, fix in block 5
+- [x] Error on `List` of the dynamic fake client for `Application`: today a crash, because `internal/kube/lists/crdapps` accesses `apps.Items` of a `nil` list after the error. Capture it (the test expects the crash and refers to block 5), fix in block 5
 
 ## Block 5: Fix bugs before the extension
 
