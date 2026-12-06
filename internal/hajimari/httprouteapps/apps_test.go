@@ -439,3 +439,22 @@ func TestURL_WithoutSectionName_NoListenerForTheHostname_HTTPSWithWarning(t *tes
 		t.Errorf("warnings = %q, want one with %q", warningMessages(hook), want)
 	}
 }
+
+// Decision H: listener and URL belong to the same host. The first hostname goes into
+// the URL, so only its listener counts, not the HTTPS listener of the second hostname.
+func TestURL_WithoutSectionName_TwoHostnames_ListenerOfTheFirst(t *testing.T) {
+	apps := listApps(t, config.Config{DefaultEnable: true},
+		newRouteWithoutSectionName("a.example", "b.example"),
+		newGateway("network", "envoy-mixed",
+			listener{name: "a", protocol: "HTTP", hostname: "a.example"},
+			listener{name: "b", protocol: "HTTPS", hostname: "b.example"},
+		),
+	)
+	if len(apps) != 1 {
+		t.Fatalf("apps = %+v, want one app", apps)
+	}
+
+	if got, want := apps[0].URL, "http://a.example"; got != want {
+		t.Errorf("URL = %q, want %q", got, want)
+	}
+}
