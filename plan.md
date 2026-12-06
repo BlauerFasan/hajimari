@@ -313,8 +313,13 @@ Remote: `github.com/BlauerFasan/hajimari` (decision I). The human sets up the ru
 
 **Scope:** only the modules with reachable vulnerabilities, each raised to the lowest version that fixes them. No other updates. If a module cannot be raised without updating client-go or the Go version, stop and ask: decision E excludes a client-go update in this stage, the human decides.
 
+**Decision:**
+
+- **N** (2026-12-06): the fixed versions need a newer Go than `go 1.19` (`chi` v5.3.0: 1.23, `golang.org/x/text` v0.39.0: 1.25.0, `golang.org/x/net` v0.60.0: 1.26.0, from their `go.mod` on `proxy.golang.org`). Block 12 raises `go.mod` to `go 1.26.0` and the build image in the `Dockerfile` to Go 1.26, in a commit of its own before the module updates. client-go stays at 0.25.2 (decision E).
+
 ### Tests
 
+- [x] `go.mod` with `go 1.26.0`, `Dockerfile` builds with Go 1.26 (decision N). `make check` green, the image builds (`docker build`), no other module changes
 - [ ] `github.com/go-chi/chi/v5` raised from v5.0.8 to at least v5.3.0 (GO-2026-5777, `X-Forwarded-For` spoofing in `middleware.RealIP`, used in `internal/handlers/handler.go:26`, and GO-2026-5775). `make check` green, the tests from block 4 unchanged
 - [ ] `golang.org/x/net` raised to at least v0.60.0 and `golang.org/x/text` to at least v0.39.0 (10 vulnerabilities, reached through client-go). `make check` green
 - [ ] `govulncheck` reports no reachable vulnerability. The leading `-` before `govulncheck` in the `Makefile` is removed, so `make check` fails on any finding

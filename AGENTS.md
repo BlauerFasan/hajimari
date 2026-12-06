@@ -46,7 +46,7 @@ Always apply, for every tool. Reasons and details: `agent-docs/workflow.md`.
 
 ## Stack
 
-- **Backend:** Go (`go.mod`: 1.19, the image builds with 1.20), chi (router), viper (configuration with hot reload), logrus (logging), client-go (Kubernetes, typed and dynamic for the CRD)
+- **Backend:** Go (`go.mod`: 1.26.0, the image builds with 1.26, decision N in `plan.md`), chi (router), viper (configuration with hot reload), logrus (logging), client-go (Kubernetes, typed and dynamic for the CRD)
 - **Frontend:** SvelteKit (pre-release `1.0.0-next`), Svelte 3, TypeScript strict, Vite, `adapter-static`. The build in `frontend/build/` is embedded into the binary with `go:embed`
 - **Storage:** user start pages as YAML files in `/data/<id>.yaml`, in memory with `MEMORY=true` (development)
 - **Operations:** one container (Alpine, `tini`, user `hajimari`), port 3000, Helm chart in `charts/hajimari` based on the bjw-s library `common`. Reads Ingresses, Namespaces, EndpointSlices and `applications.hajimari.io` in the cluster, only `get` and `list`
