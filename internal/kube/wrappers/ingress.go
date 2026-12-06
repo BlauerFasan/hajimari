@@ -1,7 +1,6 @@
 package wrappers
 
 import (
-	"net/url"
 	"strings"
 
 	"github.com/toboshii/hajimari/internal/annotations"
@@ -80,12 +79,7 @@ func (iw *IngressWrapper) GetTargetBlank() bool {
 func (iw *IngressWrapper) GetURL() string {
 
 	if urlFromAnnotation := iw.GetAnnotationValue(annotations.HajimariURLAnnotation); urlFromAnnotation != "" {
-		parsedURL, err := url.ParseRequestURI(urlFromAnnotation)
-		if err != nil {
-			logger.Warn(err)
-			return ""
-		}
-		return parsedURL.String()
+		return URLFromAnnotation(urlFromAnnotation)
 	}
 
 	if !iw.rulesExist() {
