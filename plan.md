@@ -252,8 +252,8 @@ Display and status:
 
 - [x] `helm template`: the ClusterRole additionally contains `apiGroups: ["gateway.networking.k8s.io"]`, `resources: ["httproutes", "gateways"]`, `verbs: ["get", "list"]`. All other rules unchanged
 - [x] Counter-check: no verb other than `get` and `list` in the ClusterRole
-- [ ] Chart version bumped, `appVersion` matches the image, `README.md` generated from `README.md.gotmpl`
-- [ ] `make chart-check` green
+- [x] Chart version bumped (2.0.3 → 2.1.0), `appVersion` matches the image, `README.md` generated from `README.md.gotmpl`
+- [x] `make chart-check` green
 - [ ] Run against a real cluster with Envoy Gateway (locally with `KUBECONFIG`, read-only): the annotated routes from `home-ops` appear with the correct URL, show the output of `curl localhost:3000/apps` (moved from block 7 on 2026-12-06)
 
 ## Block 9: CI for pull requests
