@@ -25,8 +25,8 @@ Sources: `AGENTS.md` ("Goal", "Status", "Core domain rules"), ADR 0002, ADR 0003
 | 4 | Characterization tests backend | ADR 0002 | done |
 | 5 | Fix bugs before the extension | ADR 0003, review 2026-12-05 | done |
 | 6 | Filters, replica status and groups independent of Ingress (Tidy First) | Preparation for 7 | done |
-| 7 | HTTPRoutes as apps | Goal, decisions C, D, E, G, H | done, run against the cluster moved to 8 |
-| 8 | Chart: RBAC for HTTPRoutes and Gateways | Goal, ADR 0003 | open |
+| 7 | HTTPRoutes as apps | Goal, decisions C, D, E, G, H | done, run against the cluster moved to 11 |
+| 8 | Chart: RBAC for HTTPRoutes and Gateways | Goal, ADR 0003 | done, run against the cluster moved to 11 |
 | 9 | CI for pull requests | ADR 0001 | open |
 | 10 | Own namespace (module, image, chart) | ADR 0002, decision F | open, decision I made |
 | 11 | Deployment in `home-ops` | Decision F | 👤 after 10, change in the repo `home-ops` |
@@ -254,7 +254,6 @@ Display and status:
 - [x] Counter-check: no verb other than `get` and `list` in the ClusterRole
 - [x] Chart version bumped (2.0.3 → 2.1.0), `appVersion` matches the image, `README.md` generated from `README.md.gotmpl`
 - [x] `make chart-check` green
-- [ ] Run against a real cluster with Envoy Gateway (locally with `KUBECONFIG`, read-only): the annotated routes from `home-ops` appear with the correct URL, show the output of `curl localhost:3000/apps` (moved from block 7 on 2026-12-06)
 
 ## Block 9: CI for pull requests
 
@@ -304,6 +303,7 @@ Remote: `github.com/BlauerFasan/hajimari` (decision I). The human sets up the ru
 - [ ] Rendered from the values of the HelmRelease in `home-ops` (`helm template` with these values), the Deployment references exactly the published image with HTTPRoute support, as tag or digest (target state, does not yet prove what is running)
 - [ ] Rollout awaited (`kubectl rollout status deploy/hajimari` successful). Only the **ready pods of the current ReplicaSet** of the Deployment are checked (selector of the Deployment plus `pod-template-hash` of the newest ReplicaSet), and in them only the **container `hajimari`**, not all pods and containers in the namespace
 - [ ] The `imageID` of this container belongs to the published image, **matching the node's platform**: for amd64 and arm64 the release digest denotes the image index, the runtime may report the index digest or the digest of the platform manifest. Acceptance: architecture of the node (`.status.nodeInfo.architecture` of the node from `.spec.nodeName`), list the platform manifests of the index (for example `docker buildx imagetools inspect <image>@<index-digest>`), then the reported `imageID` is either the index digest or the digest of the manifest for `linux/<architecture>`. Any other digest counts as a failure. Record commands and output in the `home-ops` PR
+- [ ] Run against the real cluster (moved from blocks 7 and 8 on 2026-12-06, decided by the human): the pod of the rollout has the RBAC from the chart (block 8), `/apps` of the running Hajimari shows the annotated HTTPRoutes with the correct URL (scheme from the Gateway listener, decisions C and H), no `forbidden` and no Gateway warning in the pod log. Show the output of `/apps` and the log. Read-only, as in the cluster
 - [ ] After the rollout the page shows the routes with `hajimari.io/enable: "true"` with the correct URL, the routes with `"false"` not (create the list of expected apps from `home-ops` beforehand)
 - [ ] 👤 The two routes with `hajimari.io/description` (`erp/odoo`, `services/it-tools`) use `hajimari.io/info`, which Hajimari knows. The human fixes this in `home-ops`, here it is only checked
 
