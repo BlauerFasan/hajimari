@@ -63,7 +63,7 @@ func (al *List) routeURL(route unstructured.Unstructured) string {
 	if len(hostnames) == 0 {
 		return ""
 	}
-	return al.scheme(route) + hostnames[0] + firstPath(route)
+	return al.scheme(route, hostnames[0]) + hostnames[0] + firstPath(route)
 }
 
 // firstPath returns the path of the first match of the first rule without a
@@ -83,9 +83,11 @@ func firstPath(route unstructured.Unstructured) string {
 	return strings.TrimRight(path, "/")
 }
 
-// scheme returns http:// if the listener of the first parentRef has the protocol HTTP,
-// otherwise https:// (decision C).
-func (al *List) scheme(route unstructured.Unstructured) string {
+// scheme returns the scheme for hostname from the listeners of the Gateway of the
+// first parentRef. With sectionName the listener of that name decides (decision C),
+// without sectionName the listeners for hostname (decision H): https:// if one of
+// them is HTTPS, otherwise http://. If nothing can be found: https://.
+func (al *List) scheme(route unstructured.Unstructured, hostname string) string {
 	parentRefs, _, _ := unstructured.NestedSlice(route.Object, "spec", "parentRefs")
 	if len(parentRefs) == 0 {
 		return "https://"
@@ -105,6 +107,9 @@ func (al *List) scheme(route unstructured.Unstructured) string {
 		return "https://"
 	}
 	listeners, _, _ := unstructured.NestedSlice(gateway.Object, "spec", "listeners")
+	if sectionName == "" {
+		return schemeForHostname(listeners, hostname)
+	}
 	for _, l := range listeners {
 		listener, _ := l.(map[string]any)
 		listenerName, _, _ := unstructured.NestedString(listener, "name")
@@ -116,9 +121,29 @@ func (al *List) scheme(route unstructured.Unstructured) string {
 			return "https://"
 		}
 	}
-	if sectionName != "" {
-		al.logger.Warnf("HTTPRoute %s/%s: Gateway %s/%s has no listener %q, using https://",
-			route.GetNamespace(), route.GetName(), namespace, name, sectionName)
+	al.logger.Warnf("HTTPRoute %s/%s: Gateway %s/%s has no listener %q, using https://",
+		route.GetNamespace(), route.GetName(), namespace, name, sectionName)
+	return "https://"
+}
+
+// schemeForHostname returns https:// if one of the listeners for hostname is HTTPS,
+// http:// if they are all HTTP (decision H).
+func schemeForHostname(listeners []any, hostname string) string {
+	matched := false
+	for _, l := range listeners {
+		listener, _ := l.(map[string]any)
+		listenerHostname, _, _ := unstructured.NestedString(listener, "hostname")
+		protocol, _, _ := unstructured.NestedString(listener, "protocol")
+		if listenerHostname != hostname {
+			continue
+		}
+		if protocol == "HTTPS" {
+			return "https://"
+		}
+		matched = true
+	}
+	if matched {
+		return "http://"
 	}
 	return "https://"
 }

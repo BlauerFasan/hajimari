@@ -222,7 +222,7 @@ URL (decision C):
 - [x] First path `PathPrefix /app/`: URL `https://angou.example/app`. Rule without `matches`: URL without path
 - [x] `parentRef` without `namespace`: Gateway in the namespace of the route
 - [x] `parentRef` with a `sectionName` that does not exist in the Gateway: `https://` with a warning (decision C)
-- [ ] Mixed Gateway without `sectionName` in the `parentRef`: listener `HTTP` for `a.example`, listener `HTTPS` for `b.example`. Route with hostname `a.example`: `http://a.example`. Route with hostname `b.example`: `https://b.example` (decision H)
+- [x] Mixed Gateway without `sectionName` in the `parentRef`: listener `HTTP` for `a.example`, listener `HTTPS` for `b.example`. Route with hostname `a.example`: `http://a.example`. Route with hostname `b.example`: `https://b.example` (decision H)
 - [ ] Without `sectionName`, two matching listeners (`HTTP` and `HTTPS` for the same host, typically ports 80 and 443): `https://` (decision H)
 - [ ] Without `sectionName`, no listener matches the hostname of the route: `https://` with a warning (decision H)
 - [ ] A route with `hostnames: [a.example, b.example]`, mixed Gateway without `sectionName` (`HTTP` only for `a.example`, `HTTPS` only for `b.example`): URL `http://a.example`, not `https://a.example` (listener and URL belong to the same host)

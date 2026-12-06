@@ -347,3 +347,47 @@ func TestURL_SectionNameNotInGateway_HTTPSWithWarning(t *testing.T) {
 		t.Errorf("warnings = %q, want one with %q", warningMessages(hook), want)
 	}
 }
+
+// newRouteWithoutSectionName returns the sample route with the given hostnames and a
+// parentRef to Gateway envoy-mixed in namespace network without sectionName.
+func newRouteWithoutSectionName(hostnames ...string) *unstructured.Unstructured {
+	route := newSampleRoute("web", nil)
+	values := make([]any, 0, len(hostnames))
+	for _, hostname := range hostnames {
+		values = append(values, hostname)
+	}
+	_ = unstructured.SetNestedSlice(route.Object, values, "spec", "hostnames")
+	_ = unstructured.SetNestedSlice(route.Object, []any{map[string]any{
+		"name":      "envoy-mixed",
+		"namespace": "network",
+	}}, "spec", "parentRefs")
+	return route
+}
+
+// Decision H: without sectionName only the listeners count whose hostname matches
+// the hostname of the URL.
+func TestURL_WithoutSectionName_MixedGateway_ListenerOfTheHostname(t *testing.T) {
+	gateway := newGateway("network", "envoy-mixed",
+		listener{name: "a", protocol: "HTTP", hostname: "a.example"},
+		listener{name: "b", protocol: "HTTPS", hostname: "b.example"},
+	)
+	tests := []struct {
+		hostname, wantURL string
+	}{
+		{"a.example", "http://a.example"},
+		{"b.example", "https://b.example"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.hostname, func(t *testing.T) {
+			apps := listApps(t, config.Config{DefaultEnable: true}, newRouteWithoutSectionName(tt.hostname), gateway.DeepCopy())
+			if len(apps) != 1 {
+				t.Fatalf("apps = %+v, want one app", apps)
+			}
+
+			if got := apps[0].URL; got != tt.wantURL {
+				t.Errorf("URL = %q, want %q", got, tt.wantURL)
+			}
+		})
+	}
+}
