@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-06
+
 ### Added
 
 - Apps are also discovered from Gateway API HTTPRoutes (`gateway.networking.k8s.io/v1`), with the same `hajimari.io/*` annotations, filters and `namespaceSelector` as Ingresses. **With `defaultEnable: true`, every HTTPRoute without `hajimari.io/enable: "false"` now appears.** Set `hajimari.io/enable: "false"` on routes that should stay hidden.
