@@ -337,4 +337,7 @@ Remote: `github.com/BlauerFasan/hajimari` (decision I). The human sets up the ru
 - Only show routes of certain Gateways (for example only `envoy-internal`)
 - Ingress and HTTPRoute for the same app: detect duplicate entries
 - Update the Kubernetes libraries, afterwards possibly a typed Gateway API client instead of the dynamic one
+- `handlers/apps.go` (found 2026-12-06, from reading the code, not yet proven by a test): `copy` of the cached groups is shallow, so `append` to `kubeApps[i].Apps` can write into the backing array of the cache. Two concurrent `GET /apps` would race there. First a test that fails with `go test -race`
+- `handlers/apps.go` (found 2026-12-06, not yet proven by a test): the merge of the custom apps removes entries from `customApps` while ranging over it, custom groups can be skipped or handled twice
+- `handlers/apps.go` (found 2026-12-06, not yet proven by a test): after an error from the custom apps the handler renders the error and then still the list (missing `return`)
 - `watch` instead of polling every 60 s
