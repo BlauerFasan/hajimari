@@ -16,3 +16,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Without a readable Kubernetes configuration Hajimari no longer crashes at startup: it serves the start page, the bookmarks and the custom apps, and logs why the Kubernetes apps are missing.
 - If a stored start page cannot be merged with the configuration (for example because of a value JSON cannot represent, such as `.inf`), `/startpage/<id>` answers 500 with an error that names the start page, and the error is logged. Before, the error was swallowed.
 - Errors while writing an API response or closing a frontend file are logged instead of silently ignored.
+- The replica status of an app no longer depends on the app before it. Before, once an Ingress without endpoints was listed, all following apps showed 0 of 0 replicas, even when they were ready.

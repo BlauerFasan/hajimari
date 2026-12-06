@@ -34,8 +34,10 @@ func NewReplicaStatusGetter(kubeClient kubernetes.Interface) *ReplicaStatusGette
 	}
 }
 
-// Gets replicaStatuses of the services in namespace using the DiscoveryV1 api
+// Gets replicaStatuses of the services in namespace using the DiscoveryV1 api.
+// Returns a new status for each call, so the result does not depend on earlier calls.
 func (rsg *ReplicaStatusGetter) GetEndpointStatuses(namespace string, serviceNames ...string) *ReplicaStatusGetter {
+	status := &ReplicaStatusGetter{kubeClient: rsg.kubeClient}
 	var labelOptions metav1.ListOptions
 
 	// Set LabelOptions to get labels for the service names
@@ -49,7 +51,7 @@ func (rsg *ReplicaStatusGetter) GetEndpointStatuses(namespace string, serviceNam
 
 	if err != nil {
 		logger.Error("Error Getting EndpointSlices: ", err)
-		rsg.err = err
+		status.err = err
 	}
 
 	if len(epslices.Items) > 1 {
@@ -76,13 +78,13 @@ func (rsg *ReplicaStatusGetter) GetEndpointStatuses(namespace string, serviceNam
 	}
 
 	if replicas == 0 {
-		rsg.err = fmt.Errorf("no endpoints found for %s/%v", namespace, serviceNames)
+		status.err = fmt.Errorf("no endpoints found for %s/%v", namespace, serviceNames)
 	} else {
-		rsg.replicas = replicas
-		rsg.availableReplicas = availableReplicas
+		status.replicas = replicas
+		status.availableReplicas = availableReplicas
 	}
 
-	return rsg
+	return status
 }
 
 // Gets the current value of replicas
