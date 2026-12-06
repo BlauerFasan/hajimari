@@ -28,10 +28,10 @@ Sources: `AGENTS.md` ("Goal", "Status", "Core domain rules"), ADR 0002, ADR 0003
 | 7 | HTTPRoutes as apps | Goal, decisions C, D, E, G, H | done, run against the cluster moved to 11 |
 | 8 | Chart: RBAC for HTTPRoutes and Gateways | Goal, ADR 0003 | done, run against the cluster moved to 11 |
 | 9 | CI for pull requests | ADR 0001 | done |
-| 10 | Own namespace (module, image, chart) | ADR 0002, decision F | waits for 13, decision I made |
+| 10 | Own namespace (module, image, chart) | ADR 0002, decision F | open, decision I made |
 | 11 | Deployment in `home-ops` | Decision F | 👤 after 10, change in the repo `home-ops` |
 | 12 | Security updates of dependencies | Decisions J, N | done |
-| 13 | Dependency updates without migration | Review of the open PRs in the original, decision O | open, before 10 |
+| 13 | Dependency updates without migration | Review of the open PRs in the original, decision O | done |
 
 **Order:** 1 and 2 first, so every further step can be checked with `make check`. 4 captures today's behavior, 5 fixes individual bugs in a targeted way (test first each time), 6 restructures without behavior change, 7 adds HTTPRoutes. 9 and 10 can run in parallel (remote since 2026-12-05, decision I). 12 and 13 before 10, so the published image no longer contains the known vulnerabilities. 11 last.
 
@@ -273,8 +273,6 @@ Remote: `github.com/BlauerFasan/hajimari` (decision I). The human sets up the ru
 
 ## Block 10: Own namespace
 
-**Blocked:** waits for block 13 (order in the overview: 12 and 13 before 10). Until block 13 is done, "go" moves on to block 13.
-
 **Decisions:**
 
 - **I** (2026-12-05): the repo is `github.com/BlauerFasan/hajimari` (former fork), module path `github.com/BlauerFasan/hajimari`, image `ghcr.io/blauerfasan/hajimari` (GHCR requires lowercase). `main` has been reset to `b07024d`. On GitHub the repo has been detached from the fork network of the original (no longer a fork). The earlier state in the fork (Renovate updates, move to SvelteKit 2, Vite 5, TypeScript 6, Node 25, new Actions, up to `a9bcc0c`) is not adopted and stays on the branch `archiv/fork-2026-04` as a template for later updates.
@@ -370,7 +368,7 @@ Images (`Dockerfile`):
 - [x] Runtime image `alpine` 3.17 → 3.25 (3.17 is end of life, #129) and build stage `node` 16 → 24: `docker build` succeeds, the container starts with `MEMORY=true` and a mounted `config.yaml`, `curl /apps` and `/startpage/` answer 200, the process runs as user `hajimari`. Done: `alpine:3.25` (3.25.0) and `node:24.13-alpine` (v24.13.1). `docker build` exit code 0 (the two known style warnings of the `Dockerfile`), container with `MEMORY=true` and `config.yaml` mounted read-only at `/config`: `/apps`, `/startpage/`, `/` 200, `tini` and `hajimari` run as `uid=100(hajimari)`
 - [x] `github.com/go-chi/chi/v5` v5.3.0 → v5.4.0 (CVE-2026-114437, found by the image scan on 2026-12-06, not by `govulncheck`: `middleware.ClientIPFromXFF` trusts a proxy address in `X-Forwarded-For` without checking `r.RemoteAddr`. Hajimari does not use it, but the trusted-proxy variant under "Later" would). v5.4.0 needs Go 1.24. `make check` green, the tests of the request log and of CORS unchanged. Done: `make check` green, the handler tests unchanged, the container answers `/`, `/apps`, `/bookmarks`, `/startpage/`, a sample ID and `POST /startpage/` as before
 - [x] The built runtime image is scanned for known vulnerabilities in the OS packages and the binary (scanner with a fixed version, run through `docker`, command and version in the `Makefile` or documented in `AGENTS.md`). Acceptance as for the audits below: no finding with a fix that block 13 can apply, every remaining finding documented. Done: `make image-scan` (Trivy v0.76.2 pinned by digest, the image as `docker save` tar without the docker socket, first every finding, then exit code 1 for findings with a fix). Result on 2026-12-06: Alpine 3.25.0 0, `usr/local/bin/hajimari` 0, after the update of `chi` to v5.4.0 (before: CVE-2026-114437). No remaining finding to document
-- [ ] Changelog entry for the updates. `AGENTS.md` ("Stack", "Status") names the new versions and the remaining findings of `govulncheck`, `npm audit` and the image scan, each with the reason it is deferred
+- [x] Changelog entry for the updates. `AGENTS.md` ("Stack", "Status") names the new versions and the remaining findings of `govulncheck`, `npm audit` and the image scan, each with the reason it is deferred
 
 ## Later (not yet for "go")
 
