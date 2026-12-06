@@ -24,7 +24,7 @@ Sources: `AGENTS.md` ("Goal", "Status", "Core domain rules"), ADR 0002, ADR 0003
 | 3 | Helm chart buildable and publishable again | AGENTS.md "Status" | done |
 | 4 | Characterization tests backend | ADR 0002 | done |
 | 5 | Fix bugs before the extension | ADR 0003, review 2026-12-05 | done |
-| 6 | Filters, replica status and groups independent of Ingress (Tidy First) | Preparation for 7 | open |
+| 6 | Filters, replica status and groups independent of Ingress (Tidy First) | Preparation for 7 | done |
 | 7 | HTTPRoutes as apps | Goal, decisions C, D, E, G, H | open |
 | 8 | Chart: RBAC for HTTPRoutes and Gateways | Goal, ADR 0003 | open |
 | 9 | CI for pull requests | ADR 0001 | open |
@@ -189,7 +189,7 @@ Failure of a source (`internal/services/app.go`, fakes for all sources, necessar
 - [x] The 9 `staticcheck` findings from decision J are fixed (comparison to `true` in `replicastatusgetter.go:72`, `ObjectMeta.` selectors in `wrappers/app.go:29` and `wrappers/ingress.go:37`, `:42`, the capitalized error string and the selector in `replicastatusgetter.go` already went away with the replica status refactoring, `nil` check before `len` in `wrappers/ingress.go:111`, `:126`, `:139`). Afterwards `golangci-lint` without baseline reports no finding, and the baseline in the `Makefile` is removed
 - [x] Sorting an app into its group is one shared function instead of a copy each in `ingressapps` and `crdapps` (rule of two). Test: two apps of the same group and one of another give two groups in the order of their first appearance
 - [x] Two Ingresses, the first without endpoints, the second with two ready endpoints: the second shows total 2 and available 2 (today 0/0, because the replica status keeps the error of the previous app). Exception to the scope of the block: a commit `fix:` of its own with a changelog entry, found during the replica status refactoring
-- [ ] An endpoint without `conditions.ready` (`nil`, allowed by the API, means "unknown, interpret as ready"): counts as ready, without a crash (today `nil pointer dereference` in `replicastatusgetter.go`). Exception to the scope of the block: a commit `fix:` of its own with a changelog entry
+- [x] An endpoint without `conditions.ready` (`nil`, allowed by the API, means "unknown, interpret as ready"): counts as ready, without a crash (today `nil pointer dereference` in `replicastatusgetter.go`). Exception to the scope of the block: a commit `fix:` of its own with a changelog entry
 
 ## Block 7: HTTPRoutes as apps
 

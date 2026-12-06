@@ -50,3 +50,21 @@ func TestGetEndpointStatuses_ServiceWithoutEndpointSlice(t *testing.T) {
 		t.Errorf("available replicas = %d, want 0", got)
 	}
 }
+
+// plan.md block 6: the API allows an endpoint without conditions.ready (nil),
+// which means "unknown, interpret as ready". Before, this crashed with a nil
+// pointer dereference.
+func TestGetEndpointStatuses_EndpointWithoutReadyCondition_CountsAsReady(t *testing.T) {
+	slice := newEndpointSlice("default", "web", false)
+	slice.Endpoints = append(slice.Endpoints, discoveryv1.Endpoint{})
+	client := fake.NewSimpleClientset(slice)
+
+	status := NewReplicaStatusGetter(client).GetEndpointStatuses("default", "web")
+
+	if got := status.GetReplicas(); got != 2 {
+		t.Errorf("replicas = %d, want 2", got)
+	}
+	if got := status.GetAvailableReplicas(); got != 1 {
+		t.Errorf("available replicas = %d, want 1", got)
+	}
+}
