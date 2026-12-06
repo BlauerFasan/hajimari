@@ -767,3 +767,45 @@ func TestStatus_BackendRef(t *testing.T) {
 		}
 	})
 }
+
+// Only backendRefs to a Service in the namespace of the route count for the status.
+// Without such a backendRef there is no status, and the EndpointSlices are not even
+// listed, so the replica status logs no error for an empty list of services.
+func TestStatus_OnlyServicesInTheRouteNamespaceCount(t *testing.T) {
+	tests := []struct {
+		name        string
+		backendRefs []any
+	}{
+		{"backendRef into another namespace", []any{map[string]any{"name": "vaultwarden", "namespace": "other"}}},
+		{"backendRef to something other than a Service", []any{map[string]any{"name": "vaultwarden", "group": "multicluster.x-k8s.io", "kind": "ServiceImport"}}},
+		{"route without backendRefs, only a redirect", nil},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			route := newSampleRoute("vaultwarden", nil)
+			rule := map[string]any{}
+			if tt.backendRefs != nil {
+				rule["backendRefs"] = tt.backendRefs
+			}
+			_ = unstructured.SetNestedSlice(route.Object, []any{rule}, "spec", "rules")
+			// The service vaultwarden has ready endpoints in the namespace of the route.
+			kubeClient := fake.NewSimpleClientset(newEndpointSlice("vaultwarden", true, true))
+			logger, _ := logtest.NewNullLogger()
+
+			apps := listAppsFromClient(t, kubeClient, newFakeClient(t, route), config.Config{DefaultEnable: true}, logger)
+			if len(apps) != 1 {
+				t.Fatalf("apps = %+v, want one app", apps)
+			}
+
+			if got := apps[0].Replicas; got != (models.ReplicaInfo{}) {
+				t.Errorf("replicas = %+v, want no status (zero value)", got)
+			}
+			for _, action := range kubeClient.Actions() {
+				if action.GetResource().Resource == "endpointslices" {
+					t.Errorf("EndpointSlices listed (%s), want no lookup without a counting backendRef", action.GetVerb())
+				}
+			}
+		})
+	}
+}

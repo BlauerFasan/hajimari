@@ -62,9 +62,10 @@ func (al *List) Populate(namespaces ...string) *List {
 			Info:        wrapper.GetInfo(),
 			TargetBlank: wrapper.GetTargetBlank(),
 		}
-		if wrapper.GetStatusCheckEnabled() {
+		// Without a counting backendRef there is nothing to look up (for example a redirect)
+		if serviceNames := backendServiceNames(route); wrapper.GetStatusCheckEnabled() && len(serviceNames) > 0 {
 			replicaStatus := util.NewReplicaStatusGetter(al.kubeClient).
-				GetEndpointStatuses(route.GetNamespace(), backendServiceNames(route)...)
+				GetEndpointStatuses(route.GetNamespace(), serviceNames...)
 			if replicaStatus.GetReplicas() != 0 {
 				app.Replicas = models.ReplicaInfo{
 					Total:     replicaStatus.GetReplicas(),
@@ -251,7 +252,10 @@ func hostnameMatches(listenerHostname, hostname string) bool {
 	return listenerHostname == hostname
 }
 
-// backendServiceNames returns the names of the backendRefs of all rules of the route.
+// backendServiceNames returns the names of the backendRefs of all rules of the route
+// that point to a Service in the namespace of the route. Other backendRefs do not
+// count for the status. Defaults as in the Gateway API: group "" (core), kind
+// Service, namespace of the route.
 func backendServiceNames(route unstructured.Unstructured) []string {
 	serviceNames := []string{}
 	rules, _, _ := unstructured.NestedSlice(route.Object, "spec", "rules")
@@ -260,6 +264,15 @@ func backendServiceNames(route unstructured.Unstructured) []string {
 		backendRefs, _, _ := unstructured.NestedSlice(rule, "backendRefs")
 		for _, b := range backendRefs {
 			backendRef, _ := b.(map[string]any)
+			group, _, _ := unstructured.NestedString(backendRef, "group")
+			kind, found, _ := unstructured.NestedString(backendRef, "kind")
+			if !found {
+				kind = "Service"
+			}
+			namespace, _, _ := unstructured.NestedString(backendRef, "namespace")
+			if group != "" || kind != "Service" || (namespace != "" && namespace != route.GetNamespace()) {
+				continue
+			}
 			if name, _, _ := unstructured.NestedString(backendRef, "name"); name != "" {
 				serviceNames = append(serviceNames, name)
 			}
