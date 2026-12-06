@@ -1,6 +1,7 @@
 package httprouteapps
 
 import (
+	"errors"
 	"strings"
 	"testing"
 
@@ -9,10 +10,12 @@ import (
 	"github.com/toboshii/hajimari/internal/annotations"
 	"github.com/toboshii/hajimari/internal/config"
 	"github.com/toboshii/hajimari/internal/models"
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	dynamicfake "k8s.io/client-go/dynamic/fake"
+	k8stesting "k8s.io/client-go/testing"
 )
 
 const testNamespace = "default"
@@ -531,5 +534,47 @@ func TestURL_WithoutSectionName_ListenerWithoutHostname(t *testing.T) {
 
 	if got, want := apps[0].URL, "http://d.example"; got != want {
 		t.Errorf("URL = %q, want %q", got, want)
+	}
+}
+
+// Decision C: if the Gateway is missing or cannot be read, the URL has https://
+// and a warning names the namespace and name of the Gateway.
+func TestURL_GatewayMissingOrNotReadable_HTTPSWithWarning(t *testing.T) {
+	tests := []struct {
+		name string
+		// failGet makes reading the Gateway fail at the fake client.
+		failGet bool
+	}{
+		{name: "Gateway missing"},
+		{name: "Gateway not readable", failGet: true},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			objects := []runtime.Object{newSampleRoute("vaultwarden", nil)}
+			if tt.failGet {
+				// The Gateway exists with an HTTP listener, so http:// would show that it was read.
+				objects = append(objects, newGateway("network", "envoy-external", listener{name: "https", protocol: "HTTP"}))
+			}
+			client := newFakeClient(t, objects...)
+			if tt.failGet {
+				client.PrependReactor("get", "gateways", func(k8stesting.Action) (bool, runtime.Object, error) {
+					return true, nil, apierrors.NewForbidden(schema.GroupResource{Group: "gateway.networking.k8s.io", Resource: "gateways"}, "envoy-external", errors.New("no RBAC"))
+				})
+			}
+			logger, hook := logtest.NewNullLogger()
+
+			apps := listAppsFromClient(t, client, config.Config{DefaultEnable: true}, logger)
+			if len(apps) != 1 {
+				t.Fatalf("apps = %+v, want one app", apps)
+			}
+
+			if got, want := apps[0].URL, "https://angou.example"; got != want {
+				t.Errorf("URL = %q, want %q", got, want)
+			}
+			if want := []string{"default/vaultwarden", "network/envoy-external"}; !hasWarningWithAll(hook, want) {
+				t.Errorf("warnings = %q, want one with %q", warningMessages(hook), want)
+			}
+		})
 	}
 }

@@ -104,6 +104,8 @@ func (al *List) scheme(route unstructured.Unstructured, hostname string) string 
 	gateway, err := al.dynClient.Resource(httproutes.GatewayResource).Namespace(namespace).
 		Get(context.Background(), name, metav1.GetOptions{})
 	if err != nil {
+		al.logger.Warnf("HTTPRoute %s/%s: cannot read Gateway %s/%s, using https://: %v",
+			route.GetNamespace(), route.GetName(), namespace, name, err)
 		return "https://"
 	}
 	listeners, _, _ := unstructured.NestedSlice(gateway.Object, "spec", "listeners")
