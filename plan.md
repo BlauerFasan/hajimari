@@ -25,7 +25,7 @@ Sources: `AGENTS.md` ("Goal", "Status", "Core domain rules"), ADR 0002, ADR 0003
 | 4 | Characterization tests backend | ADR 0002 | done |
 | 5 | Fix bugs before the extension | ADR 0003, review 2026-12-05 | done |
 | 6 | Filters, replica status and groups independent of Ingress (Tidy First) | Preparation for 7 | done |
-| 7 | HTTPRoutes as apps | Goal, decisions C, D, E, G, H | in progress |
+| 7 | HTTPRoutes as apps | Goal, decisions C, D, E, G, H | done, run against the cluster moved to 8 |
 | 8 | Chart: RBAC for HTTPRoutes and Gateways | Goal, ADR 0003 | open |
 | 9 | CI for pull requests | ADR 0001 | open |
 | 10 | Own namespace (module, image, chart) | ADR 0002, decision F | open, decision I made |
@@ -241,7 +241,6 @@ Display and status:
 - [x] `GET /apps` with an Ingress and an HTTPRoute in different groups: both apps in their groups
 - [x] Ingress, HTTPRoute and `Application` with the same group `home`: exactly one group `home` with all three apps, order Ingress, HTTPRoute, `Application` (decision G)
 - [x] Counter-check: groups `home` and `Home` stay separate (case matters, as today)
-- [ ] Run against a real cluster with Envoy Gateway (locally with `KUBECONFIG`, read-only): the annotated routes from `home-ops` appear with the correct URL, show the output of `curl localhost:3000/apps`
 
 ## Block 8: Chart: RBAC for HTTPRoutes and Gateways
 
@@ -255,6 +254,7 @@ Display and status:
 - [ ] Counter-check: no verb other than `get` and `list` in the ClusterRole
 - [ ] Chart version bumped, `appVersion` matches the image, `README.md` generated from `README.md.gotmpl`
 - [ ] `make chart-check` green
+- [ ] Run against a real cluster with Envoy Gateway (locally with `KUBECONFIG`, read-only): the annotated routes from `home-ops` appear with the correct URL, show the output of `curl localhost:3000/apps` (moved from block 7 on 2026-12-06)
 
 ## Block 9: CI for pull requests
 
