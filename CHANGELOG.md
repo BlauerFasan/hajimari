@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- Helm chart 2.2.1 uses the image `ghcr.io/blauerfasan/hajimari:v0.4.0` by default, the first release under the new address.
+
 ## [0.4.0] - 2026-12-06
 
 ### Added
