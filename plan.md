@@ -229,7 +229,7 @@ URL (decision C):
 - [x] Without `sectionName`, listener with wildcard `*.example` and protocol `HTTPS`: a route with `c.example` gets `https://c.example`
 - [x] Without `sectionName`, a listener without hostname and protocol `HTTP`: a route with `d.example` gets `http://d.example` (decision H, a listener without hostname matches every host)
 - [x] Gateway missing or not readable: URL with `https://`, warning in the log with namespace and name of the Gateway
-- [ ] `hajimari.io/url` set: exactly this URL, an invalid value gives an empty URL (as for Ingress)
+- [x] `hajimari.io/url` set: exactly this URL, an invalid value gives an empty URL (as for Ingress)
 - [ ] Without `hostnames`: the hostname of the listener, if set and without wildcard. Otherwise and for wildcard hostnames (`*.example`): URL empty
 
 Display and status:

@@ -578,3 +578,29 @@ func TestURL_GatewayMissingOrNotReadable_HTTPSWithWarning(t *testing.T) {
 		})
 	}
 }
+
+// hajimari.io/url as for Ingresses: exactly this URL, an invalid value gives an empty URL.
+func TestURL_URLAnnotation(t *testing.T) {
+	tests := []struct {
+		name, annotation, wantURL string
+	}{
+		{"valid URL", "https://x.example/path", "https://x.example/path"},
+		{"invalid value", "not a url", ""},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			apps := listApps(t, config.Config{DefaultEnable: true},
+				newSampleRoute("vaultwarden", map[string]string{annotations.HajimariURLAnnotation: tt.annotation}),
+				newGateway("network", "envoy-external", listener{name: "https", protocol: "HTTPS"}),
+			)
+			if len(apps) != 1 {
+				t.Fatalf("apps = %+v, want one app", apps)
+			}
+
+			if got := apps[0].URL; got != tt.wantURL {
+				t.Errorf("URL = %q, want %q", got, tt.wantURL)
+			}
+		})
+	}
+}

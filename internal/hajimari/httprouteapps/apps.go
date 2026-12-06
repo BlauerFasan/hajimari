@@ -7,10 +7,12 @@ import (
 	"strings"
 
 	"github.com/sirupsen/logrus"
+	"github.com/toboshii/hajimari/internal/annotations"
 	"github.com/toboshii/hajimari/internal/config"
 	"github.com/toboshii/hajimari/internal/hajimari/appgroups"
 	"github.com/toboshii/hajimari/internal/hajimari/filters"
 	"github.com/toboshii/hajimari/internal/kube/lists/httproutes"
+	"github.com/toboshii/hajimari/internal/kube/wrappers"
 	"github.com/toboshii/hajimari/internal/models"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
@@ -56,9 +58,12 @@ func (al *List) Populate(namespaces ...string) *List {
 	return al
 }
 
-// routeURL returns the URL of the route from its first hostname, with the
+// routeURL returns hajimari.io/url if set, otherwise the URL of the route from its first hostname, with the
 // scheme of the listener its first parentRef points to (decision C).
 func (al *List) routeURL(route unstructured.Unstructured) string {
+	if urlFromAnnotation := route.GetAnnotations()[annotations.HajimariURLAnnotation]; urlFromAnnotation != "" {
+		return wrappers.URLFromAnnotation(urlFromAnnotation)
+	}
 	hostnames, _, _ := unstructured.NestedStringSlice(route.Object, "spec", "hostnames")
 	if len(hostnames) == 0 {
 		return ""
