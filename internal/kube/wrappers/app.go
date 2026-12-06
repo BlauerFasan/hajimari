@@ -26,7 +26,7 @@ func (aw *AppWrapper) GetName() string {
 
 // GetNamespace func extracts namespace of the app wrapped by the object
 func (aw *AppWrapper) GetNamespace() string {
-	return aw.app.ObjectMeta.Namespace
+	return aw.app.Namespace
 }
 
 // GetGroup func extracts group name from the app

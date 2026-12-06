@@ -5,6 +5,7 @@ import (
 
 	"github.com/toboshii/hajimari/internal/annotations"
 	"github.com/toboshii/hajimari/internal/config"
+	"github.com/toboshii/hajimari/internal/hajimari/appgroups"
 	"github.com/toboshii/hajimari/internal/kube/lists/ingresses"
 	"github.com/toboshii/hajimari/internal/kube/util"
 	"github.com/toboshii/hajimari/internal/kube/wrappers"
@@ -68,51 +69,43 @@ func (al *List) Get() ([]models.AppGroup, error) {
 func convertIngressesToHajimariApps(ingresses []v1.Ingress, rsg util.ReplicaStatusGetter) (appGroups []models.AppGroup) {
 	for _, ingress := range ingresses {
 		logger.Debugf("Found ingress with Name '%v' in Namespace '%v'", ingress.Name, ingress.Namespace)
-		replicaStatus := rsg.GetEndpointStatuses(ingress)
+		replicaStatus := rsg.GetEndpointStatuses(ingress.Namespace, serviceNames(ingress)...)
 
 		wrapper := wrappers.NewIngressWrapper(&ingress)
 
-		groupMap := make(map[string]int, len(appGroups))
-		for i, v := range appGroups {
-			groupMap[v.Group] = i
+		app := models.App{
+			Name:        wrapper.GetName(),
+			Icon:        wrapper.GetAnnotationValue(annotations.HajimariIconAnnotation),
+			URL:         wrapper.GetURL(),
+			Info:        wrapper.GetInfo(),
+			TargetBlank: wrapper.GetTargetBlank(),
 		}
-
-		if _, ok := groupMap[wrapper.GetGroup()]; !ok {
-			appGroups = append(appGroups, models.AppGroup{
-				Group: wrapper.GetGroup(),
-			})
-		}
-
-		appMap := make(map[string]int, len(appGroups))
-		for i, v := range appGroups {
-			appMap[v.Group] = i
-		}
-
-		if i, ok := appMap[wrapper.GetGroup()]; ok {
-			if wrapper.GetStatusCheckEnabled() && (replicaStatus.GetReplicas() != 0) {
-				appGroups[i].Apps = append(appGroups[i].Apps, models.App{
-					Name:        wrapper.GetName(),
-					Icon:        wrapper.GetAnnotationValue(annotations.HajimariIconAnnotation),
-					URL:         wrapper.GetURL(),
-					Info:        wrapper.GetInfo(),
-					TargetBlank: wrapper.GetTargetBlank(),
-					Replicas: models.ReplicaInfo{
-						Total:     replicaStatus.GetReplicas(),
-						Available: replicaStatus.GetAvailableReplicas(),
-						PctReady:  math.Round(replicaStatus.GetRatio() * 100),
-					},
-				})
-			} else {
-				appGroups[i].Apps = append(appGroups[i].Apps, models.App{
-					Name:        wrapper.GetName(),
-					Icon:        wrapper.GetAnnotationValue(annotations.HajimariIconAnnotation),
-					URL:         wrapper.GetURL(),
-					TargetBlank: wrapper.GetTargetBlank(),
-					Info:        wrapper.GetInfo(),
-				})
+		if wrapper.GetStatusCheckEnabled() && (replicaStatus.GetReplicas() != 0) {
+			app.Replicas = models.ReplicaInfo{
+				Total:     replicaStatus.GetReplicas(),
+				Available: replicaStatus.GetAvailableReplicas(),
+				PctReady:  math.Round(replicaStatus.GetRatio() * 100),
 			}
 		}
-
+		appGroups = appgroups.Add(appGroups, wrapper.GetGroup(), app)
 	}
 	return
+}
+
+// serviceNames returns the names of the services the Ingress routes to
+func serviceNames(ingress v1.Ingress) []string {
+	serviceNames := []string{}
+
+	if ingress.Spec.DefaultBackend != nil {
+		serviceNames = append(serviceNames, ingress.Spec.DefaultBackend.Service.Name)
+	}
+	if len(ingress.Spec.Rules) > 0 {
+		for _, rule := range ingress.Spec.Rules {
+			for _, path := range rule.HTTP.Paths {
+				serviceNames = append(serviceNames, path.Backend.Service.Name)
+			}
+		}
+	}
+
+	return serviceNames
 }

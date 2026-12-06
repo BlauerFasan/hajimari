@@ -38,7 +38,7 @@ Always apply, for every tool. Reasons and details: `agent-docs/workflow.md`.
 - **Bugs fixed in block 5** (`CHANGELOG.md`, `Unreleased`): a failing source no longer hides the others in `/apps`, the ready share is no longer rounded to 0 or 100 %, the app cache is read under a read lock, invalid `startpageID`s get 404 before the store, the server starts without a Kubernetes configuration, merge errors of a start page give 500, render errors are logged.
 - **Still open** (`plan.md`, "Later"): with `instanceName` set, `Application`s are not filtered by `hajimari.io/instance` (decision pending). If several namespaces fail, only the last error per source is logged.
 - **Known findings** (not caused by us, do not fix them on the side, they have their own blocks in `plan.md`):
-  - `golangci-lint` had 30 findings on `8569789` (21 `errcheck`, fixed in block 5, 9 `staticcheck`, block 6). The 9 `staticcheck` findings remain. `make check` only reports new ones (`--new-from-rev`, decision J), but all of them, without the default limit of 3 findings with the same message.
+  - `golangci-lint` had 30 findings on `8569789` (21 `errcheck`, fixed in block 5, 9 `staticcheck`, fixed in block 6). Since block 6 `make check` runs it without a baseline and without issue limits: every finding fails.
   - `govulncheck` reports 12 reachable vulnerabilities in `golang.org/x/net`, `golang.org/x/text` and `github.com/go-chi/chi/v5` (block 12). Until then `make check` shows them without failing (`Error 1 (ignored)`).
 - **CI does not check pull requests**, except for chart changes. `ci.yaml` only builds an image after a push to `main`.
 - **HTTPRoutes are not read yet.** Only Ingresses and the CRD `Application` (`plan.md`, blocks 6 to 8).
@@ -61,7 +61,9 @@ Always apply, for every tool. Reasons and details: `agent-docs/workflow.md`.
 | `internal/handlers/` | HTTP: `/apps`, `/bookmarks`, `/startpage` (CRUD), everything else serves the frontend (`notfound.go`) |
 | `internal/services/` | `AppService` (cache of the Kubernetes apps, refreshed every 60 s, package variables), `StartpageService` (merges configuration and user start page) |
 | `internal/stores/` | `StartpageStore`: `file.go` (`/data`), `memory.go` (sample data) |
-| `internal/hajimari/ingressapps/` | Apps from Ingresses, filtered by `hajimari.io/enable` and `hajimari.io/instance` |
+| `internal/hajimari/ingressapps/` | Apps from Ingresses, filtered with `filters` |
+| `internal/hajimari/appgroups/` | Sorts apps into their groups (order of first appearance), shared by all sources |
+| `internal/hajimari/filters/` | Filters `hajimari.io/enable` and `hajimari.io/instance` on the annotations of any source |
 | `internal/hajimari/crdapps/` | Apps from the custom resource `Application` |
 | `internal/hajimari/customapps/` | Apps from `customApps` in the configuration |
 | `internal/kube/` | Client (in cluster or `KUBECONFIG`), lists, wrappers (Ingress and Application → App), namespace selection, replica status |

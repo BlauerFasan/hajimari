@@ -108,3 +108,26 @@ func TestReplicaStatus_StatusCheckDisabled_AppWithoutStatus(t *testing.T) {
 		t.Errorf("replicas = %+v, want no status (zero value)", got)
 	}
 }
+
+// plan.md block 6: the status of an app must not depend on the app before it.
+// Up to block 6 the error "no endpoints" of the first Ingress stayed in the
+// shared replica status and the second app showed 0/0.
+func TestReplicaStatus_FirstIngressWithoutEndpoints_DoesNotAffectSecond(t *testing.T) {
+	first := newIngressForService("aaa", nil)
+	first.Name = "aaa"
+	second := newIngressForService("bbb", nil)
+	second.Name = "bbb"
+
+	apps := listApps(t, config.Config{DefaultEnable: true},
+		first,
+		second,
+		newEndpointSlice("bbb", true, true),
+	)
+	if len(apps) != 2 || apps[1].Name != "bbb" {
+		t.Fatalf("apps = %+v, want aaa and bbb", apps)
+	}
+
+	if got := apps[1].Replicas; got.Total != 2 || got.Available != 2 {
+		t.Errorf("replicas of bbb total/available = %d/%d, want 2/2", got.Total, got.Available)
+	}
+}

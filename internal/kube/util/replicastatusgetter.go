@@ -6,7 +6,6 @@ import (
 
 	// v1 "k8s.io/api/apps/v1"
 	"github.com/toboshii/hajimari/internal/log"
-	networkingV1 "k8s.io/api/networking/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/labels"
 	"k8s.io/apimachinery/pkg/selection"
@@ -35,13 +34,13 @@ func NewReplicaStatusGetter(kubeClient kubernetes.Interface) *ReplicaStatusGette
 	}
 }
 
-// Gets replicaStatuses using the DiscoveryV1 api
-func (rsg *ReplicaStatusGetter) GetEndpointStatuses(ingress networkingV1.Ingress) *ReplicaStatusGetter {
-	namespace := ingress.ObjectMeta.GetNamespace()
-	serviceNames := getServiceNames(ingress)
+// Gets replicaStatuses of the services in namespace using the DiscoveryV1 api.
+// Returns a new status for each call, so the result does not depend on earlier calls.
+func (rsg *ReplicaStatusGetter) GetEndpointStatuses(namespace string, serviceNames ...string) *ReplicaStatusGetter {
+	status := &ReplicaStatusGetter{kubeClient: rsg.kubeClient}
 	var labelOptions metav1.ListOptions
 
-	// Set LabelOptions to get labels for service names that the ingress references
+	// Set LabelOptions to get labels for the service names
 	labelRequirements, err := labels.NewRequirement(serviceNameLabelKey, selection.In, serviceNames)
 	if err != nil {
 		logger.Error("Error setting labelSelector Requirements", err)
@@ -52,17 +51,17 @@ func (rsg *ReplicaStatusGetter) GetEndpointStatuses(ingress networkingV1.Ingress
 
 	if err != nil {
 		logger.Error("Error Getting EndpointSlices: ", err)
-		rsg.err = err
+		status.err = err
 	}
 
 	if len(epslices.Items) > 1 {
 		// This scenario can happen if the metrics endpointslices are included in the ingress
-		logger.Debug(ingress.Name, " Multiple EndpointSlices found. Will try using all of them.")
+		logger.Debug(namespace, "/", serviceNames, " Multiple EndpointSlices found. Will try using all of them.")
 	}
 
 	if len(epslices.Items) == 0 {
 		// This is indication that labels are mismatched somewhere
-		logger.Debug(ingress.Name, " No EndpointSlice Found")
+		logger.Debug(namespace, "/", serviceNames, " No EndpointSlice Found")
 	}
 
 	replicas := 0
@@ -72,20 +71,21 @@ func (rsg *ReplicaStatusGetter) GetEndpointStatuses(ingress networkingV1.Ingress
 		logger.Debug("Checking EndpointSlice: ", epslice.Name)
 		replicas = replicas + len(epslice.Endpoints)
 		for _, ep := range epslice.Endpoints {
-			if *ep.Conditions.Ready == true {
+			// Without a ready condition the state is unknown, the API says to interpret it as ready
+			if ep.Conditions.Ready == nil || *ep.Conditions.Ready {
 				availableReplicas = availableReplicas + 1
 			}
 		}
 	}
 
 	if replicas == 0 {
-		rsg.err = fmt.Errorf("No endpoints found for %s", ingress.Name)
+		status.err = fmt.Errorf("no endpoints found for %s/%v", namespace, serviceNames)
 	} else {
-		rsg.replicas = replicas
-		rsg.availableReplicas = availableReplicas
+		status.replicas = replicas
+		status.availableReplicas = availableReplicas
 	}
 
-	return rsg
+	return status
 }
 
 // Gets the current value of replicas
@@ -114,22 +114,4 @@ func (rsg *ReplicaStatusGetter) GetRatio() float64 {
 		return 0
 	}
 	return float64(rsg.availableReplicas) / float64(rsg.replicas)
-}
-
-// Gets Service Names that the Ingress is actually meant for
-func getServiceNames(ingress networkingV1.Ingress) []string {
-	serviceNames := []string{}
-
-	if ingress.Spec.DefaultBackend != nil {
-		serviceNames = append(serviceNames, ingress.Spec.DefaultBackend.Service.Name)
-	}
-	if len(ingress.Spec.Rules) > 0 {
-		for _, rule := range ingress.Spec.Rules {
-			for _, path := range rule.HTTP.Paths {
-				serviceNames = append(serviceNames, path.Backend.Service.Name)
-			}
-		}
-	}
-
-	return serviceNames
 }

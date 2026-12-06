@@ -4,6 +4,7 @@ import (
 	"github.com/mitchellh/mapstructure"
 	"github.com/toboshii/hajimari/internal/annotations"
 	"github.com/toboshii/hajimari/internal/config"
+	"github.com/toboshii/hajimari/internal/hajimari/appgroups"
 	"github.com/toboshii/hajimari/internal/kube/lists/crdapps"
 	"github.com/toboshii/hajimari/internal/kube/types/v1alpha1"
 	"github.com/toboshii/hajimari/internal/kube/wrappers"
@@ -79,32 +80,13 @@ func appsToHajimariApps(apps []unstructured.Unstructured) (appGroups []models.Ap
 
 		wrapper := wrappers.NewAppWrapper(&appObj)
 
-		groupMap := make(map[string]int, len(appGroups))
-		for i, v := range appGroups {
-			groupMap[v.Group] = i
-		}
-
-		if _, ok := groupMap[wrapper.GetGroup()]; !ok {
-			appGroups = append(appGroups, models.AppGroup{
-				Group: wrapper.GetGroup(),
-			})
-		}
-
-		appMap := make(map[string]int, len(appGroups))
-		for i, v := range appGroups {
-			appMap[v.Group] = i
-		}
-
-		if i, ok := appMap[wrapper.GetGroup()]; ok {
-			appGroups[i].Apps = append(appGroups[i].Apps, models.App{
-				Name:        wrapper.GetName(),
-				Icon:        wrapper.GetAnnotationValue(annotations.HajimariIconAnnotation),
-				URL:         wrapper.GetURL(),
-				TargetBlank: wrapper.GetTargetBlank(),
-				Info:        wrapper.GetInfo(),
-			})
-		}
-
+		appGroups = appgroups.Add(appGroups, wrapper.GetGroup(), models.App{
+			Name:        wrapper.GetName(),
+			Icon:        wrapper.GetAnnotationValue(annotations.HajimariIconAnnotation),
+			URL:         wrapper.GetURL(),
+			TargetBlank: wrapper.GetTargetBlank(),
+			Info:        wrapper.GetInfo(),
+		})
 	}
 	return
 }
