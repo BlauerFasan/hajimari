@@ -8,6 +8,7 @@ import (
 	"github.com/toboshii/hajimari/internal/hajimari/filters"
 	"github.com/toboshii/hajimari/internal/kube/lists/httproutes"
 	"github.com/toboshii/hajimari/internal/models"
+	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/client-go/dynamic"
 )
 
@@ -41,10 +42,21 @@ func (al *List) Populate(namespaces ...string) *List {
 		}
 		al.items = appgroups.Add(al.items, route.GetNamespace(), models.App{
 			Name: route.GetName(),
+			URL:  routeURL(route),
 		})
 	}
 
 	return al
+}
+
+// routeURL returns the URL of the route from its first hostname.
+// https:// is the default of decision C, the listener of the Gateway decides from the next test on.
+func routeURL(route unstructured.Unstructured) string {
+	hostnames, _, _ := unstructured.NestedStringSlice(route.Object, "spec", "hostnames")
+	if len(hostnames) == 0 {
+		return ""
+	}
+	return "https://" + hostnames[0]
 }
 
 // Get returns the apps currently present in List

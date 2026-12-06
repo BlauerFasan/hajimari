@@ -61,11 +61,46 @@ func newSampleRoute(name string, routeAnnotations map[string]string) *unstructur
 	}}
 }
 
+var gatewayResource = schema.GroupVersionResource{
+	Group:    "gateway.networking.k8s.io",
+	Version:  "v1",
+	Resource: "gateways",
+}
+
+// listener is a listener of a Gateway: name, protocol and hostname (empty for none).
+type listener struct {
+	name, protocol, hostname string
+}
+
+// newGateway returns the Gateway name in namespace with the given listeners.
+func newGateway(namespace, name string, listeners ...listener) *unstructured.Unstructured {
+	var values []any
+	for _, l := range listeners {
+		value := map[string]any{"name": l.name, "protocol": l.protocol, "port": int64(443)}
+		if l.hostname != "" {
+			value["hostname"] = l.hostname
+		}
+		values = append(values, value)
+	}
+	return &unstructured.Unstructured{Object: map[string]any{
+		"apiVersion": "gateway.networking.k8s.io/v1",
+		"kind":       "Gateway",
+		"metadata":   map[string]any{"name": name, "namespace": namespace},
+		"spec": map[string]any{
+			"gatewayClassName": "envoy",
+			"listeners":        values,
+		},
+	}}
+}
+
 // listApps lists the apps from the given objects through the public interface of the package.
 func listApps(t *testing.T, appConfig config.Config, objects ...runtime.Object) []models.App {
 	t.Helper()
 	client := dynamicfake.NewSimpleDynamicClientWithCustomListKinds(runtime.NewScheme(),
-		map[schema.GroupVersionResource]string{httpRouteResource: "HTTPRouteList"},
+		map[schema.GroupVersionResource]string{
+			httpRouteResource: "HTTPRouteList",
+			gatewayResource:   "GatewayList",
+		},
 		objects...,
 	)
 	groups, err := NewList(client, appConfig).Populate(testNamespace).Get()
@@ -145,5 +180,20 @@ func TestInstanceName_FiltersByInstanceAnnotation(t *testing.T) {
 				t.Errorf("apps = %v, want shown = %v", names, tt.wantShown)
 			}
 		})
+	}
+}
+
+// plan.md block 7, decision C: the scheme comes from the listener the parentRef points to.
+func TestURL_SampleRoute_ListenerHTTPS(t *testing.T) {
+	apps := listApps(t, config.Config{DefaultEnable: true},
+		newSampleRoute("vaultwarden", nil),
+		newGateway("network", "envoy-external", listener{name: "https", protocol: "HTTPS"}),
+	)
+	if len(apps) != 1 {
+		t.Fatalf("apps = %+v, want one app", apps)
+	}
+
+	if got, want := apps[0].URL, "https://angou.example"; got != want {
+		t.Errorf("URL = %q, want %q", got, want)
 	}
 }
