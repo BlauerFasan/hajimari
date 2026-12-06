@@ -296,3 +296,31 @@ func TestListApps_HTTPRoutesForbidden_LoggedAndOtherSourcesAppear(t *testing.T) 
 		t.Errorf("error log = %q, want an entry with %q", errorLogs, wantLog)
 	}
 }
+
+// plan.md block 7: an Ingress and an HTTPRoute in different groups both appear,
+// each in its group.
+func TestListApps_IngressAndHTTPRouteInDifferentGroups(t *testing.T) {
+	route := newHTTPRoute("route-app", "default")
+	annotationsOfRoute := route.GetAnnotations()
+	annotationsOfRoute[annotations.HajimariGroupAnnotation] = "routes"
+	route.SetAnnotations(annotationsOfRoute)
+	logger, _ := logtest.NewNullLogger()
+	server := newAppServer(t, logger, "", newKubeClientWithIngress(), newDynamicClientWithApplication(route))
+
+	var groups []models.AppGroup
+	if resp := do(t, http.MethodGet, server.URL+"/", "", &groups); resp.StatusCode != http.StatusOK {
+		t.Fatalf("GET /apps status = %d, want %d", resp.StatusCode, http.StatusOK)
+	}
+
+	appsByGroup := map[string][]string{}
+	for _, group := range groups {
+		for _, app := range group.Apps {
+			appsByGroup[group.Group] = append(appsByGroup[group.Group], app.Name)
+		}
+	}
+	for group, want := range map[string][]string{"default": {"ingress-app"}, "routes": {"route-app"}} {
+		if got := appsByGroup[group]; !reflect.DeepEqual(got, want) {
+			t.Errorf("group %q = %q, want %q (all groups: %v)", group, got, want, appsByGroup)
+		}
+	}
+}

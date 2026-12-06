@@ -238,7 +238,7 @@ Display and status:
 - [x] Name from `hajimari.io/appName`, otherwise the name of the route. Group from `hajimari.io/group`, otherwise the namespace. Icon, info and `targetBlank` from the annotations as for Ingress
 - [x] Status: `backendRef` `vaultwarden` with two endpoints, one ready: total 2, available 1. With `hajimari.io/statusCheckEnabled: "false"`: without status
 - [x] `backendRef` into another namespace or to something other than a service: does not count for the status, the app still appears. A route without a counting `backendRef` (for example only a redirect): no status and no error in the log
-- [ ] `GET /apps` with an Ingress and an HTTPRoute in different groups: both apps in their groups
+- [x] `GET /apps` with an Ingress and an HTTPRoute in different groups: both apps in their groups
 - [ ] Ingress, HTTPRoute and `Application` with the same group `home`: exactly one group `home` with all three apps, order Ingress, HTTPRoute, `Application` (decision G)
 - [ ] Counter-check: groups `home` and `Home` stay separate (case matters, as today)
 - [ ] Run against a real cluster with Envoy Gateway (locally with `KUBECONFIG`, read-only): the annotated routes from `home-ops` appear with the correct URL, show the output of `curl localhost:3000/apps`
