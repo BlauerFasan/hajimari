@@ -7,9 +7,11 @@ on:
     paths:
       - "charts/hajimari/**"
 
-# chart-releaser creates the GitHub release and pushes the index to gh-pages
+# chart-releaser creates the GitHub release, pushes the index to gh-pages
+# and pushes the chart to the OCI registry on GHCR
 permissions:
   contents: write
+  packages: write
 
 jobs:
   release:
@@ -32,6 +34,10 @@ jobs:
 
       - name: Run chart-releaser
         uses: helm/chart-releaser-action@92c6b97fa9f664492a2592e0d1d80bc6bf378957 # v1.9.0
+        with:
+          oci_registry_url: oci://ghcr.io/blauerfasan/charts
+          oci_username: ${{ github.actor }}
+          oci_password: ${{ secrets.GITHUB_TOKEN }}
         env:
           CR_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
           CR_RELEASE_NAME_TEMPLATE: "hajimari-helm-chart-{{ .Version }}"

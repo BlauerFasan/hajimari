@@ -299,12 +299,17 @@ Remote: `github.com/BlauerFasan/hajimari` (decision I). The human sets up the ru
 
 👤 **Blocked:** after block 10. The change lives in the repo `home-ops` and goes through a branch and pull request of its own there.
 
+**Decisions:**
+
+- **Q** (2026-12-06, decided by the human): `home-ops` gets the chart as OCI artifact through an `OCIRepository`, like the other apps there. The chart repo on `gh-pages` is not reachable (GitHub Pages is off, `https://blauerfasan.github.io/hajimari/index.yaml` gives 404). `release-chart.yaml` additionally pushes the chart to `oci://ghcr.io/blauerfasan/charts` (`oci_registry_url` of `chart-releaser-action` v1.9.0), GitHub release and `index.yaml` stay.
+
 **Goal:** Hajimari runs in the cluster again and shows the annotated HTTPRoutes.
 
 **Scope:** only Hajimari itself and the annotations. Do not restructure other apps.
 
 ### Tests
 
+- [ ] In the repo `hajimari` (decision Q): `release-chart.yaml` pushes the chart to `oci://ghcr.io/blauerfasan/charts` with `permissions: packages: write`, chart version bumped so that the workflow runs. After the merge `helm show chart oci://ghcr.io/blauerfasan/charts/hajimari --version <version>` works without login
 - [ ] `home-ops/archive/hajimari/` is back under `kubernetes/apps/`, with our own chart and our own image (block 10), values taken from the archived HelmRelease
 - [ ] Rendered from the values of the HelmRelease in `home-ops` (`helm template` with these values), the Deployment references exactly the published image with HTTPRoute support, as tag or digest (target state, does not yet prove what is running)
 - [ ] Rollout awaited (`kubectl rollout status deploy/hajimari` successful). Only the **ready pods of the current ReplicaSet** of the Deployment are checked (selector of the Deployment plus `pod-template-hash` of the newest ReplicaSet), and in them only the **container `hajimari`**, not all pods and containers in the namespace
