@@ -10,11 +10,16 @@ import (
 	"github.com/toboshii/hajimari/internal/annotations"
 	"github.com/toboshii/hajimari/internal/config"
 	"github.com/toboshii/hajimari/internal/models"
+	"github.com/toboshii/hajimari/internal/util/pointer"
+	discoveryv1 "k8s.io/api/discovery/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	dynamicfake "k8s.io/client-go/dynamic/fake"
+	"k8s.io/client-go/kubernetes"
+	"k8s.io/client-go/kubernetes/fake"
 	k8stesting "k8s.io/client-go/testing"
 )
 
@@ -109,7 +114,15 @@ func listApps(t *testing.T, appConfig config.Config, objects ...runtime.Object) 
 // listAppsWithLogger is listApps with the logger the list writes to.
 func listAppsWithLogger(t *testing.T, appConfig config.Config, logger *logrus.Logger, objects ...runtime.Object) []models.App {
 	t.Helper()
-	return listAppsFromClient(t, newFakeClient(t, objects...), appConfig, logger)
+	var kubeObjects, dynamicObjects []runtime.Object
+	for _, object := range objects {
+		if _, ok := object.(*discoveryv1.EndpointSlice); ok {
+			kubeObjects = append(kubeObjects, object)
+		} else {
+			dynamicObjects = append(dynamicObjects, object)
+		}
+	}
+	return listAppsFromClient(t, fake.NewSimpleClientset(kubeObjects...), newFakeClient(t, dynamicObjects...), appConfig, logger)
 }
 
 // newFakeClient returns a dynamic fake client with the given HTTPRoutes and Gateways.
@@ -143,9 +156,9 @@ func newFakeClient(t *testing.T, objects ...runtime.Object) *dynamicfake.FakeDyn
 
 // listAppsFromClient lists the apps through the public interface of the package and
 // returns them across all groups.
-func listAppsFromClient(t *testing.T, client *dynamicfake.FakeDynamicClient, appConfig config.Config, logger *logrus.Logger) []models.App {
+func listAppsFromClient(t *testing.T, kubeClient kubernetes.Interface, client *dynamicfake.FakeDynamicClient, appConfig config.Config, logger *logrus.Logger) []models.App {
 	t.Helper()
-	groups, err := NewList(client, appConfig, logger).Populate(testNamespace).Get()
+	groups, err := NewList(kubeClient, client, appConfig, logger).Populate(testNamespace).Get()
 	if err != nil {
 		t.Fatalf("list apps: %v", err)
 	}
@@ -564,7 +577,7 @@ func TestURL_GatewayMissingOrNotReadable_HTTPSWithWarning(t *testing.T) {
 			}
 			logger, hook := logtest.NewNullLogger()
 
-			apps := listAppsFromClient(t, client, config.Config{DefaultEnable: true}, logger)
+			apps := listAppsFromClient(t, fake.NewSimpleClientset(), client, config.Config{DefaultEnable: true}, logger)
 			if len(apps) != 1 {
 				t.Fatalf("apps = %+v, want one app", apps)
 			}
@@ -700,7 +713,7 @@ func TestDisplay_FromAnnotations(t *testing.T) {
 func listGroups(t *testing.T, appConfig config.Config, objects ...runtime.Object) []string {
 	t.Helper()
 	logger, _ := logtest.NewNullLogger()
-	groups, err := NewList(newFakeClient(t, objects...), appConfig, logger).Populate(testNamespace).Get()
+	groups, err := NewList(fake.NewSimpleClientset(), newFakeClient(t, objects...), appConfig, logger).Populate(testNamespace).Get()
 	if err != nil {
 		t.Fatalf("list apps: %v", err)
 	}
@@ -709,4 +722,48 @@ func listGroups(t *testing.T, appConfig config.Config, objects ...runtime.Object
 		names = append(names, group.Group)
 	}
 	return names
+}
+
+// newEndpointSlice returns an EndpointSlice of the service in testNamespace with one endpoint per entry in ready.
+func newEndpointSlice(service string, ready ...bool) *discoveryv1.EndpointSlice {
+	slice := &discoveryv1.EndpointSlice{
+		ObjectMeta: metav1.ObjectMeta{
+			Name:      service + "-abc",
+			Namespace: testNamespace,
+			Labels:    map[string]string{discoveryv1.LabelServiceName: service},
+		},
+	}
+	for _, r := range ready {
+		slice.Endpoints = append(slice.Endpoints, discoveryv1.Endpoint{Conditions: discoveryv1.EndpointConditions{Ready: pointer.Of(r)}})
+	}
+	return slice
+}
+
+// Status from the endpoints of the backendRef, as for Ingresses.
+func TestStatus_BackendRef(t *testing.T) {
+	t.Run("two endpoints, one ready", func(t *testing.T) {
+		apps := listApps(t, config.Config{DefaultEnable: true},
+			newSampleRoute("vaultwarden", nil),
+			newEndpointSlice("vaultwarden", true, false),
+		)
+		if len(apps) != 1 {
+			t.Fatalf("apps = %+v, want one app", apps)
+		}
+		if got := apps[0].Replicas; got.Total != 2 || got.Available != 1 || got.PctReady != 50 {
+			t.Errorf("replicas = %+v, want total 2, available 1, pctReady 50", got)
+		}
+	})
+
+	t.Run("statusCheckEnabled false", func(t *testing.T) {
+		apps := listApps(t, config.Config{DefaultEnable: true},
+			newSampleRoute("vaultwarden", map[string]string{annotations.HajimariStatusCheckEnabledAnnotation: "false"}),
+			newEndpointSlice("vaultwarden", true, false),
+		)
+		if len(apps) != 1 {
+			t.Fatalf("apps = %+v, want one app", apps)
+		}
+		if got := apps[0].Replicas; got != (models.ReplicaInfo{}) {
+			t.Errorf("replicas = %+v, want no status (zero value)", got)
+		}
+	})
 }

@@ -4,6 +4,7 @@ package httprouteapps
 
 import (
 	"context"
+	"math"
 	"strings"
 
 	"github.com/sirupsen/logrus"
@@ -12,28 +13,32 @@ import (
 	"github.com/toboshii/hajimari/internal/hajimari/appgroups"
 	"github.com/toboshii/hajimari/internal/hajimari/filters"
 	"github.com/toboshii/hajimari/internal/kube/lists/httproutes"
+	"github.com/toboshii/hajimari/internal/kube/util"
 	"github.com/toboshii/hajimari/internal/kube/wrappers"
 	"github.com/toboshii/hajimari/internal/models"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/client-go/dynamic"
+	"k8s.io/client-go/kubernetes"
 )
 
 // List is used for listing hajimari apps from HTTPRoutes
 type List struct {
-	appConfig config.Config
-	logger    *logrus.Logger
-	err       error // Used for forwarding errors
-	items     []models.AppGroup
-	dynClient dynamic.Interface
+	appConfig  config.Config
+	logger     *logrus.Logger
+	kubeClient kubernetes.Interface
+	err        error // Used for forwarding errors
+	items      []models.AppGroup
+	dynClient  dynamic.Interface
 }
 
 // NewList creates a new instance of the apps lister
-func NewList(dynClient dynamic.Interface, appConfig config.Config, logger *logrus.Logger) *List {
+func NewList(kubeClient kubernetes.Interface, dynClient dynamic.Interface, appConfig config.Config, logger *logrus.Logger) *List {
 	return &List{
-		appConfig: appConfig,
-		logger:    logger,
-		dynClient: dynClient,
+		appConfig:  appConfig,
+		logger:     logger,
+		kubeClient: kubeClient,
+		dynClient:  dynClient,
 	}
 }
 
@@ -50,13 +55,25 @@ func (al *List) Populate(namespaces ...string) *List {
 			continue
 		}
 		wrapper := wrappers.NewResourceWrapper(&route)
-		al.items = appgroups.Add(al.items, wrapper.GetGroup(), models.App{
+		app := models.App{
 			Name:        wrapper.GetName(),
 			Icon:        wrapper.GetAnnotationValue(annotations.HajimariIconAnnotation),
 			URL:         al.routeURL(route),
 			Info:        wrapper.GetInfo(),
 			TargetBlank: wrapper.GetTargetBlank(),
-		})
+		}
+		if wrapper.GetStatusCheckEnabled() {
+			replicaStatus := util.NewReplicaStatusGetter(al.kubeClient).
+				GetEndpointStatuses(route.GetNamespace(), backendServiceNames(route)...)
+			if replicaStatus.GetReplicas() != 0 {
+				app.Replicas = models.ReplicaInfo{
+					Total:     replicaStatus.GetReplicas(),
+					Available: replicaStatus.GetAvailableReplicas(),
+					PctReady:  math.Round(replicaStatus.GetRatio() * 100),
+				}
+			}
+		}
+		al.items = appgroups.Add(al.items, wrapper.GetGroup(), app)
 	}
 
 	return al
@@ -232,4 +249,21 @@ func hostnameMatches(listenerHostname, hostname string) bool {
 		return strings.HasSuffix(hostname, listenerHostname[1:])
 	}
 	return listenerHostname == hostname
+}
+
+// backendServiceNames returns the names of the backendRefs of all rules of the route.
+func backendServiceNames(route unstructured.Unstructured) []string {
+	serviceNames := []string{}
+	rules, _, _ := unstructured.NestedSlice(route.Object, "spec", "rules")
+	for _, r := range rules {
+		rule, _ := r.(map[string]any)
+		backendRefs, _, _ := unstructured.NestedSlice(rule, "backendRefs")
+		for _, b := range backendRefs {
+			backendRef, _ := b.(map[string]any)
+			if name, _, _ := unstructured.NestedString(backendRef, "name"); name != "" {
+				serviceNames = append(serviceNames, name)
+			}
+		}
+	}
+	return serviceNames
 }
