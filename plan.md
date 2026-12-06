@@ -27,7 +27,7 @@ Sources: `AGENTS.md` ("Goal", "Status", "Core domain rules"), ADR 0002, ADR 0003
 | 6 | Filters, replica status and groups independent of Ingress (Tidy First) | Preparation for 7 | done |
 | 7 | HTTPRoutes as apps | Goal, decisions C, D, E, G, H | done, run against the cluster moved to 11 |
 | 8 | Chart: RBAC for HTTPRoutes and Gateways | Goal, ADR 0003 | done, run against the cluster moved to 11 |
-| 9 | CI for pull requests | ADR 0001 | open |
+| 9 | CI for pull requests | ADR 0001 | done |
 | 10 | Own namespace (module, image, chart) | ADR 0002, decision F | open, decision I made |
 | 11 | Deployment in `home-ops` | Decision F | 👤 after 10, change in the repo `home-ops` |
 | 12 | Security updates of dependencies | Decision J | open, before 10 |
@@ -268,7 +268,7 @@ Remote: `github.com/BlauerFasan/hajimari` (decision I). The human sets up the ru
 - [x] A workflow for pull requests runs `make check`. A PR with a formatting error turns red, a clean PR green (`check.yaml`. Green on #10, red on the throwaway PR #12 with `gofmt` on `cmd/hajimari/main.go`)
 - [x] On changes in `charts/hajimari/**`, `make chart-check` runs additionally (`check-chart.yaml`. Ran and green on #10, did not start on #12 without a chart change)
 - [x] Actions with a fixed version or commit SHA, minimal `permissions:` (`contents: read`). Applies to the two new PR workflows (`check.yaml`, `check-chart.yaml`), the old workflows stay as they are until block 10
-- [ ] Ruleset on `main`: pull request and green check required, no force push
+- [x] Ruleset on `main`: pull request and green check required, no force push (ruleset `main`, checked 2026-12-06 with `gh api`: active, no bypass actors, rules `deletion`, `non_fast_forward`, `pull_request`, required check `check` from GitHub Actions)
 
 ## Block 10: Own namespace
 
