@@ -145,7 +145,9 @@
 <section id="search">
     <form on:submit|preventDefault={handleSubmit}>
         <!-- svelte-ignore a11y-autofocus -->
-        <Icon {icon}/>
+        {#if icon}
+            <Icon {icon}/>
+        {/if}
         <input
             bind:value={query}
             type="text"
