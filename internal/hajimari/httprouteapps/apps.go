@@ -6,6 +6,7 @@ import (
 	"context"
 	"strings"
 
+	"github.com/sirupsen/logrus"
 	"github.com/toboshii/hajimari/internal/config"
 	"github.com/toboshii/hajimari/internal/hajimari/appgroups"
 	"github.com/toboshii/hajimari/internal/hajimari/filters"
@@ -19,15 +20,17 @@ import (
 // List is used for listing hajimari apps from HTTPRoutes
 type List struct {
 	appConfig config.Config
+	logger    *logrus.Logger
 	err       error // Used for forwarding errors
 	items     []models.AppGroup
 	dynClient dynamic.Interface
 }
 
 // NewList creates a new instance of the apps lister
-func NewList(dynClient dynamic.Interface, appConfig config.Config) *List {
+func NewList(dynClient dynamic.Interface, appConfig config.Config, logger *logrus.Logger) *List {
 	return &List{
 		appConfig: appConfig,
+		logger:    logger,
 		dynClient: dynClient,
 	}
 }

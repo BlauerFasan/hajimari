@@ -112,7 +112,7 @@ func getKubeApps(logger *logrus.Logger, getKubeClient KubeClientFunc, getDynamic
 
 	// Collect HTTPRoute apps
 
-	httpRouteApps, err := httprouteapps.NewList(dynClient, *appConfig).Populate(namespaces...).Get()
+	httpRouteApps, err := httprouteapps.NewList(dynClient, *appConfig, logger).Populate(namespaces...).Get()
 	if err != nil {
 		logger.Errorf("Could not read all HTTPRoute apps, the other sources are still shown: %v", err)
 	}

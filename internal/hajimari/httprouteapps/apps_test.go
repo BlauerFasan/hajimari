@@ -4,6 +4,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/sirupsen/logrus"
+	logtest "github.com/sirupsen/logrus/hooks/test"
 	"github.com/toboshii/hajimari/internal/annotations"
 	"github.com/toboshii/hajimari/internal/config"
 	"github.com/toboshii/hajimari/internal/models"
@@ -97,6 +99,13 @@ func newGateway(namespace, name string, listeners ...listener) *unstructured.Uns
 // listApps lists the apps from the given objects through the public interface of the package.
 func listApps(t *testing.T, appConfig config.Config, objects ...runtime.Object) []models.App {
 	t.Helper()
+	logger, _ := logtest.NewNullLogger()
+	return listAppsWithLogger(t, appConfig, logger, objects...)
+}
+
+// listAppsWithLogger is listApps with the logger the list writes to.
+func listAppsWithLogger(t *testing.T, appConfig config.Config, logger *logrus.Logger, objects ...runtime.Object) []models.App {
+	t.Helper()
 	// The fake client guesses the resource from the kind and turns Gateway into
 	// "gatewaies". Gateways are therefore added under their real resource.
 	var routes, gateways []runtime.Object
@@ -120,7 +129,7 @@ func listApps(t *testing.T, appConfig config.Config, objects ...runtime.Object) 
 			t.Fatalf("add gateway: %v", err)
 		}
 	}
-	groups, err := NewList(client, appConfig).Populate(testNamespace).Get()
+	groups, err := NewList(client, appConfig, logger).Populate(testNamespace).Get()
 	if err != nil {
 		t.Fatalf("list apps: %v", err)
 	}
