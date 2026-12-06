@@ -267,7 +267,7 @@ Remote: `github.com/BlauerFasan/hajimari` (decision I). The human sets up the ru
 
 - [ ] A workflow for pull requests runs `make check`. A PR with a formatting error turns red, a clean PR green
 - [ ] On changes in `charts/hajimari/**`, `make chart-check` runs additionally
-- [ ] Actions with a fixed version or commit SHA, minimal `permissions:` (`contents: read`)
+- [x] Actions with a fixed version or commit SHA, minimal `permissions:` (`contents: read`). Applies to the two new PR workflows (`check.yaml`, `check-chart.yaml`), the old workflows stay as they are until block 10
 - [ ] Ruleset on `main`: pull request and green check required, no force push
 
 ## Block 10: Own namespace
