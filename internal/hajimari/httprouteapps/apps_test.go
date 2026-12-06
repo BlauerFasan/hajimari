@@ -604,3 +604,34 @@ func TestURL_URLAnnotation(t *testing.T) {
 		})
 	}
 }
+
+// Without hostnames in the route the hostname of the listener counts, if it is set
+// and not a wildcard. Otherwise the URL is empty.
+func TestURL_RouteWithoutHostnames_HostnameOfTheListener(t *testing.T) {
+	tests := []struct {
+		name, listenerHostname, wantURL string
+	}{
+		{"listener with hostname", "vault.example", "https://vault.example"},
+		{"listener without hostname", "", ""},
+		{"listener with wildcard hostname", "*.example", ""},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			route := newSampleRoute("vaultwarden", nil)
+			unstructured.RemoveNestedField(route.Object, "spec", "hostnames")
+
+			apps := listApps(t, config.Config{DefaultEnable: true},
+				route,
+				newGateway("network", "envoy-external", listener{name: "https", protocol: "HTTPS", hostname: tt.listenerHostname}),
+			)
+			if len(apps) != 1 {
+				t.Fatalf("apps = %+v, want one app", apps)
+			}
+
+			if got := apps[0].URL; got != tt.wantURL {
+				t.Errorf("URL = %q, want %q", got, tt.wantURL)
+			}
+		})
+	}
+}

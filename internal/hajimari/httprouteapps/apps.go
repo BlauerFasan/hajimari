@@ -66,9 +66,28 @@ func (al *List) routeURL(route unstructured.Unstructured) string {
 	}
 	hostnames, _, _ := unstructured.NestedStringSlice(route.Object, "spec", "hostnames")
 	if len(hostnames) == 0 {
-		return ""
+		return al.urlFromListener(route)
 	}
 	return al.scheme(route, hostnames[0]) + hostnames[0] + firstPath(route)
+}
+
+// urlFromListener returns the URL of a route without hostnames from the listener
+// named by its sectionName: its scheme and hostname, if the hostname is set and not
+// a wildcard. Otherwise the URL is empty.
+func (al *List) urlFromListener(route unstructured.Unstructured) string {
+	gateway, ok := al.gatewayOf(route)
+	if !ok || gateway.sectionName == "" {
+		return ""
+	}
+	listener, ok := al.sectionListener(route, gateway)
+	if !ok {
+		return ""
+	}
+	hostname, _, _ := unstructured.NestedString(listener, "hostname")
+	if hostname == "" || strings.HasPrefix(hostname, "*") {
+		return ""
+	}
+	return listenerScheme(listener) + hostname + firstPath(route)
 }
 
 // firstPath returns the path of the first match of the first rule without a
@@ -109,6 +128,11 @@ func (al *List) scheme(route unstructured.Unstructured, hostname string) string 
 	if !ok {
 		return "https://"
 	}
+	return listenerScheme(listener)
+}
+
+// listenerScheme returns http:// for a listener with the protocol HTTP, otherwise https://.
+func listenerScheme(listener map[string]any) string {
 	if protocol, _, _ := unstructured.NestedString(listener, "protocol"); protocol == "HTTP" {
 		return "http://"
 	}
