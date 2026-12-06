@@ -93,9 +93,41 @@ func firstPath(route unstructured.Unstructured) string {
 // without sectionName the listeners for hostname (decision H): https:// if one of
 // them is HTTPS, otherwise http://. If nothing can be found: https://.
 func (al *List) scheme(route unstructured.Unstructured, hostname string) string {
+	gateway, ok := al.gatewayOf(route)
+	if !ok {
+		return "https://"
+	}
+	if gateway.sectionName == "" {
+		scheme, found := schemeForHostname(gateway.listeners, hostname)
+		if !found {
+			al.logger.Warnf("HTTPRoute %s/%s: Gateway %s has no listener for hostname %q, using https://",
+				route.GetNamespace(), route.GetName(), gateway.ref, hostname)
+		}
+		return scheme
+	}
+	listener, ok := al.sectionListener(route, gateway)
+	if !ok {
+		return "https://"
+	}
+	if protocol, _, _ := unstructured.NestedString(listener, "protocol"); protocol == "HTTP" {
+		return "http://"
+	}
+	return "https://"
+}
+
+// parentGateway is the Gateway of the first parentRef of a route, as far as the URL needs it.
+type parentGateway struct {
+	ref         string // namespace/name, for log messages
+	sectionName string // empty if the parentRef has none
+	listeners   []any
+}
+
+// gatewayOf reads the Gateway of the first parentRef of the route. ok is false if the
+// route has no parentRef or the Gateway cannot be read, the latter with a warning.
+func (al *List) gatewayOf(route unstructured.Unstructured) (gateway parentGateway, ok bool) {
 	parentRefs, _, _ := unstructured.NestedSlice(route.Object, "spec", "parentRefs")
 	if len(parentRefs) == 0 {
-		return "https://"
+		return parentGateway{}, false
 	}
 	parentRef, _ := parentRefs[0].(map[string]any)
 	name, _, _ := unstructured.NestedString(parentRef, "name")
@@ -106,36 +138,29 @@ func (al *List) scheme(route unstructured.Unstructured, hostname string) string 
 	}
 	sectionName, _, _ := unstructured.NestedString(parentRef, "sectionName")
 
-	gateway, err := al.dynClient.Resource(httproutes.GatewayResource).Namespace(namespace).
+	object, err := al.dynClient.Resource(httproutes.GatewayResource).Namespace(namespace).
 		Get(context.Background(), name, metav1.GetOptions{})
 	if err != nil {
 		al.logger.Warnf("HTTPRoute %s/%s: cannot read Gateway %s/%s, using https://: %v",
 			route.GetNamespace(), route.GetName(), namespace, name, err)
-		return "https://"
+		return parentGateway{}, false
 	}
-	listeners, _, _ := unstructured.NestedSlice(gateway.Object, "spec", "listeners")
-	if sectionName == "" {
-		scheme, found := schemeForHostname(listeners, hostname)
-		if !found {
-			al.logger.Warnf("HTTPRoute %s/%s: Gateway %s/%s has no listener for hostname %q, using https://",
-				route.GetNamespace(), route.GetName(), namespace, name, hostname)
-		}
-		return scheme
-	}
-	for _, l := range listeners {
+	listeners, _, _ := unstructured.NestedSlice(object.Object, "spec", "listeners")
+	return parentGateway{ref: namespace + "/" + name, sectionName: sectionName, listeners: listeners}, true
+}
+
+// sectionListener returns the listener named by the sectionName of the parentRef.
+// ok is false with a warning if the Gateway has no such listener.
+func (al *List) sectionListener(route unstructured.Unstructured, gateway parentGateway) (listener map[string]any, ok bool) {
+	for _, l := range gateway.listeners {
 		listener, _ := l.(map[string]any)
-		listenerName, _, _ := unstructured.NestedString(listener, "name")
-		protocol, _, _ := unstructured.NestedString(listener, "protocol")
-		if listenerName == sectionName {
-			if protocol == "HTTP" {
-				return "http://"
-			}
-			return "https://"
+		if name, _, _ := unstructured.NestedString(listener, "name"); name == gateway.sectionName {
+			return listener, true
 		}
 	}
-	al.logger.Warnf("HTTPRoute %s/%s: Gateway %s/%s has no listener %q, using https://",
-		route.GetNamespace(), route.GetName(), namespace, name, sectionName)
-	return "https://"
+	al.logger.Warnf("HTTPRoute %s/%s: Gateway %s has no listener %q, using https://",
+		route.GetNamespace(), route.GetName(), gateway.ref, gateway.sectionName)
+	return nil, false
 }
 
 // schemeForHostname returns https:// if one of the listeners for hostname is HTTPS,
