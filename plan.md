@@ -210,7 +210,7 @@ Discovery:
 
 - [x] `defaultEnable: false`, sample route with `hajimari.io/enable: "true"`: appears as an app
 - [x] Same filter rules as for Ingress: `defaultEnable: true` without annotation appears, `hajimari.io/enable: "false"` does not appear, `instanceName` with `hajimari.io/instance` as in block 4
-- [ ] Route in a namespace outside `namespaceSelector`: does not appear
+- [x] Route in a namespace outside `namespaceSelector`: does not appear
 - [ ] The HTTPRoute CRD is missing in the cluster (the list returns "not found"): Ingress apps and `Application` apps appear unchanged, no error in the log (decision D)
 - [ ] Counter-check: another error when reading the HTTPRoutes (for example "forbidden") is logged with the namespace, Ingress and `Application` apps still appear
 - [ ] Each of the three sources (Ingress, HTTPRoute, `Application`) fails individually at the fake client, with and without `instanceName`: `/apps` shows the apps of the other two, no crash

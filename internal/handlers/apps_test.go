@@ -34,6 +34,8 @@ const testInstance = "a"
 
 var applicationResource = schema.GroupVersionResource{Group: "hajimari.io", Version: "v1alpha1", Resource: "applications"}
 
+var httpRouteResource = schema.GroupVersionResource{Group: "gateway.networking.k8s.io", Version: "v1", Resource: "httproutes"}
+
 // newAppServer serves only the app resource, with one custom app in the configuration
 // and the given instanceName (empty for none).
 // The app service reads the cluster through the given fake clients once when it is
@@ -68,7 +70,9 @@ func newKubeClientWithIngress() *fake.Clientset {
 	})
 }
 
-func newDynamicClientWithApplication() *dynamicfake.FakeDynamicClient {
+// newDynamicClientWithApplication returns a dynamic client with the Application crd-app,
+// the HTTPRoute resource registered and the given additional objects.
+func newDynamicClientWithApplication(objects ...runtime.Object) *dynamicfake.FakeDynamicClient {
 	application := &unstructured.Unstructured{Object: map[string]any{
 		"apiVersion": "hajimari.io/v1alpha1",
 		"kind":       "Application",
@@ -80,9 +84,26 @@ func newDynamicClientWithApplication() *dynamicfake.FakeDynamicClient {
 		"spec": map[string]any{"name": "crd-app", "url": "https://crd.example"},
 	}}
 	return dynamicfake.NewSimpleDynamicClientWithCustomListKinds(runtime.NewScheme(),
-		map[schema.GroupVersionResource]string{applicationResource: "ApplicationList"},
-		application,
+		map[schema.GroupVersionResource]string{
+			applicationResource: "ApplicationList",
+			httpRouteResource:   "HTTPRouteList",
+		},
+		append([]runtime.Object{application}, objects...)...,
 	)
+}
+
+// newHTTPRoute returns an HTTPRoute named name in namespace, with testInstance as hajimari.io/instance.
+func newHTTPRoute(name, namespace string) *unstructured.Unstructured {
+	return &unstructured.Unstructured{Object: map[string]any{
+		"apiVersion": "gateway.networking.k8s.io/v1",
+		"kind":       "HTTPRoute",
+		"metadata": map[string]any{
+			"name":        name,
+			"namespace":   namespace,
+			"annotations": map[string]any{annotations.HajimariInstanceAnnotation: testInstance},
+		},
+		"spec": map[string]any{"hostnames": []any{name + ".example"}},
+	}}
 }
 
 // listAppNames calls GET on path and returns the sorted names of all apps.
@@ -200,4 +221,21 @@ func containsEntryWithAll(messages, parts []string) bool {
 		}
 	}
 	return false
+}
+
+// plan.md block 7: HTTPRoutes are read only in the namespaces of namespaceSelector,
+// as Ingresses (newAppServer selects "default").
+func TestListApps_HTTPRouteOutsideNamespaceSelector_IsNotShown(t *testing.T) {
+	logger, _ := logtest.NewNullLogger()
+	dynClient := newDynamicClientWithApplication(
+		newHTTPRoute("route-default", "default"),
+		newHTTPRoute("route-other", "other"),
+	)
+
+	got := listAppNames(t, newAppServer(t, logger, "", newKubeClientWithIngress(), dynClient), "/")
+
+	want := []string{"crd-app", "custom-app", "ingress-app", "route-default"}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("apps = %q, want %q", got, want)
+	}
 }

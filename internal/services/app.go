@@ -8,6 +8,7 @@ import (
 	"github.com/sirupsen/logrus"
 	"github.com/toboshii/hajimari/internal/config"
 	"github.com/toboshii/hajimari/internal/hajimari/crdapps"
+	"github.com/toboshii/hajimari/internal/hajimari/httprouteapps"
 	"github.com/toboshii/hajimari/internal/hajimari/ingressapps"
 	"github.com/toboshii/hajimari/internal/kube/util"
 	"github.com/toboshii/hajimari/internal/log"
@@ -109,8 +110,16 @@ func getKubeApps(logger *logrus.Logger, getKubeClient KubeClientFunc, getDynamic
 		logger.Errorf("Could not read all Application apps, the other sources are still shown: %v", err)
 	}
 
+	// Collect HTTPRoute apps
+
+	httpRouteApps, err := httprouteapps.NewList(dynClient, *appConfig).Populate(namespaces...).Get()
+	if err != nil {
+		logger.Errorf("Could not read all HTTPRoute apps, the other sources are still shown: %v", err)
+	}
+
 	// Merge together
 
+	ingressApps = append(ingressApps, httpRouteApps...)
 	ingressApps = append(ingressApps, crdApps...)
 
 	return ingressApps

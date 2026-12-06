@@ -41,7 +41,7 @@ Always apply, for every tool. Reasons and details: `agent-docs/workflow.md`.
   - `golangci-lint` had 30 findings on `8569789` (21 `errcheck`, fixed in block 5, 9 `staticcheck`, fixed in block 6). Since block 6 `make check` runs it without a baseline and without issue limits: every finding fails.
   - `govulncheck` reports 12 reachable vulnerabilities in `golang.org/x/net`, `golang.org/x/text` and `github.com/go-chi/chi/v5` (block 12). Until then `make check` shows them without failing (`Error 1 (ignored)`).
 - **CI does not check pull requests**, except for chart changes. `ci.yaml` only builds an image after a push to `main`.
-- **HTTPRoutes are not read yet.** Only Ingresses and the CRD `Application` (`plan.md`, blocks 6 to 8).
+- **HTTPRoutes are read, but not complete yet** (`plan.md`, block 7): they appear in `/apps` with name and filters, URL, group annotation, icon and status are still missing. A missing HTTPRoute CRD is still logged as an error (decision D, next line in block 7). The chart has no RBAC for them yet (block 8).
 - **Module path, image and chart** still point to `toboshii` (`go.mod`, `ghcr.io/toboshii/hajimari`, `Chart.yaml`). The switch to `github.com/BlauerFasan/hajimari` and `ghcr.io/blauerfasan/hajimari` is a block of its own in `plan.md` (block 10).
 
 ## Stack
@@ -65,7 +65,7 @@ Always apply, for every tool. Reasons and details: `agent-docs/workflow.md`.
 | `internal/hajimari/appgroups/` | Sorts apps into their groups (order of first appearance), shared by all sources |
 | `internal/hajimari/filters/` | Filters `hajimari.io/enable` and `hajimari.io/instance` on the annotations of any source |
 | `internal/hajimari/crdapps/` | Apps from the custom resource `Application` |
-| `internal/hajimari/httprouteapps/` | Apps from Gateway API HTTPRoutes (block 7, not yet part of `/apps`) |
+| `internal/hajimari/httprouteapps/` | Apps from Gateway API HTTPRoutes (block 7, in progress) |
 | `internal/hajimari/customapps/` | Apps from `customApps` in the configuration |
 | `internal/kube/` | Client (in cluster or `KUBECONFIG`), lists (Ingress, `Application`, HTTPRoute), wrappers (Ingress and Application → App), namespace selection, replica status |
 | `internal/annotations/` | The `hajimari.io/*` annotations |
