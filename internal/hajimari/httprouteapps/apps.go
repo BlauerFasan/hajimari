@@ -36,6 +36,9 @@ func (al *List) Populate(namespaces ...string) *List {
 		if !filters.ByEnableAnnotation(route.GetAnnotations(), al.appConfig) {
 			continue
 		}
+		if len(al.appConfig.InstanceName) != 0 && !filters.ByInstanceAnnotation(route.GetAnnotations(), al.appConfig) {
+			continue
+		}
 		al.items = appgroups.Add(al.items, route.GetNamespace(), models.App{
 			Name: route.GetName(),
 		})

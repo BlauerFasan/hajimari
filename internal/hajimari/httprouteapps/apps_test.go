@@ -100,3 +100,50 @@ func TestDefaultEnableFalse_RouteWithEnableAnnotationTrue_IsShown(t *testing.T) 
 		t.Errorf("apps = %v, want [vaultwarden]", names)
 	}
 }
+
+func TestDefaultEnableTrue_RouteWithoutEnableAnnotation_IsShown(t *testing.T) {
+	names := appNames(listApps(t, config.Config{DefaultEnable: true}, newSampleRoute("vaultwarden", nil)))
+
+	if len(names) != 1 || names[0] != "vaultwarden" {
+		t.Errorf("apps = %v, want [vaultwarden]", names)
+	}
+}
+
+func TestDefaultEnableTrue_EnableAnnotationFalse_IsNotShown(t *testing.T) {
+	names := appNames(listApps(t, config.Config{DefaultEnable: true}, newSampleRoute("vaultwarden", map[string]string{
+		annotations.HajimariEnableAnnotation: "false",
+	})))
+
+	if len(names) != 0 {
+		t.Errorf("apps = %v, want none", names)
+	}
+}
+
+// Same cases as TestInstanceName_FiltersByInstanceAnnotation for Ingresses (block 4).
+func TestInstanceName_FiltersByInstanceAnnotation(t *testing.T) {
+	tests := []struct {
+		name        string
+		annotations map[string]string
+		wantShown   bool
+	}{
+		{"instance listed among others", map[string]string{annotations.HajimariInstanceAnnotation: "a,b"}, true},
+		{"only another instance", map[string]string{annotations.HajimariInstanceAnnotation: "b"}, false},
+		{"without instance annotation", nil, false},
+		// Counter-check: the whole entry must match, a substring is not enough.
+		{"instance only as substring", map[string]string{annotations.HajimariInstanceAnnotation: "ab"}, false},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			// DefaultEnable true, so that only the instance filter decides.
+			appConfig := config.Config{DefaultEnable: true, InstanceName: "a"}
+
+			names := appNames(listApps(t, appConfig, newSampleRoute("vaultwarden", tt.annotations)))
+
+			shown := len(names) == 1 && names[0] == "vaultwarden"
+			if shown != tt.wantShown || len(names) > 1 {
+				t.Errorf("apps = %v, want shown = %v", names, tt.wantShown)
+			}
+		})
+	}
+}
