@@ -109,9 +109,16 @@ func (al *List) scheme(route unstructured.Unstructured) string {
 		listener, _ := l.(map[string]any)
 		listenerName, _, _ := unstructured.NestedString(listener, "name")
 		protocol, _, _ := unstructured.NestedString(listener, "protocol")
-		if listenerName == sectionName && protocol == "HTTP" {
-			return "http://"
+		if listenerName == sectionName {
+			if protocol == "HTTP" {
+				return "http://"
+			}
+			return "https://"
 		}
+	}
+	if sectionName != "" {
+		al.logger.Warnf("HTTPRoute %s/%s: Gateway %s/%s has no listener %q, using https://",
+			route.GetNamespace(), route.GetName(), namespace, name, sectionName)
 	}
 	return "https://"
 }

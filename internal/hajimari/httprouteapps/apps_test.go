@@ -306,3 +306,44 @@ func TestURL_ParentRefWithoutNamespace_GatewayInNamespaceOfRoute(t *testing.T) {
 		t.Errorf("URL = %q, want %q", got, want)
 	}
 }
+
+// warningMessages returns the messages of all entries at level warning.
+func warningMessages(hook *logtest.Hook) []string {
+	var messages []string
+	for _, entry := range hook.AllEntries() {
+		if entry.Level == logrus.WarnLevel {
+			messages = append(messages, entry.Message)
+		}
+	}
+	return messages
+}
+
+// Decision C: a sectionName the Gateway does not have gives https:// with a warning.
+func TestURL_SectionNameNotInGateway_HTTPSWithWarning(t *testing.T) {
+	logger, hook := logtest.NewNullLogger()
+
+	apps := listAppsWithLogger(t, config.Config{DefaultEnable: true}, logger,
+		// The sample route points to sectionName https, the Gateway only has http.
+		newSampleRoute("vaultwarden", nil),
+		newGateway("network", "envoy-external", listener{name: "http", protocol: "HTTP"}),
+	)
+	if len(apps) != 1 {
+		t.Fatalf("apps = %+v, want one app", apps)
+	}
+
+	if got, want := apps[0].URL, "https://angou.example"; got != want {
+		t.Errorf("URL = %q, want %q", got, want)
+	}
+	want := []string{"vaultwarden", "network/envoy-external", `"https"`}
+	found := false
+	for _, message := range warningMessages(hook) {
+		all := true
+		for _, part := range want {
+			all = all && strings.Contains(message, part)
+		}
+		found = found || all
+	}
+	if !found {
+		t.Errorf("warnings = %q, want one with %q", warningMessages(hook), want)
+	}
+}
