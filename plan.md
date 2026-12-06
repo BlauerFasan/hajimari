@@ -250,7 +250,7 @@ Display and status:
 
 ### Tests
 
-- [ ] `helm template`: the ClusterRole additionally contains `apiGroups: ["gateway.networking.k8s.io"]`, `resources: ["httproutes", "gateways"]`, `verbs: ["get", "list"]`. All other rules unchanged
+- [x] `helm template`: the ClusterRole additionally contains `apiGroups: ["gateway.networking.k8s.io"]`, `resources: ["httproutes", "gateways"]`, `verbs: ["get", "list"]`. All other rules unchanged
 - [ ] Counter-check: no verb other than `get` and `list` in the ClusterRole
 - [ ] Chart version bumped, `appVersion` matches the image, `README.md` generated from `README.md.gotmpl`
 - [ ] `make chart-check` green
