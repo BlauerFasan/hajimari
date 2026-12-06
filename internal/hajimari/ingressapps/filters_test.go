@@ -3,8 +3,8 @@ package ingressapps
 import (
 	"testing"
 
-	"github.com/toboshii/hajimari/internal/annotations"
-	"github.com/toboshii/hajimari/internal/config"
+	"github.com/BlauerFasan/hajimari/internal/annotations"
+	"github.com/BlauerFasan/hajimari/internal/config"
 	networkingv1 "k8s.io/api/networking/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"

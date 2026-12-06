@@ -5,7 +5,7 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/toboshii/hajimari/internal/log"
+	"github.com/BlauerFasan/hajimari/internal/log"
 )
 
 // plan.md block 13: characterizes the output of the logger, so the update of

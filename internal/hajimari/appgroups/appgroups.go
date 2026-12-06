@@ -1,7 +1,7 @@
 // Package appgroups sorts apps into their groups, shared by all sources of apps.
 package appgroups
 
-import "github.com/toboshii/hajimari/internal/models"
+import "github.com/BlauerFasan/hajimari/internal/models"
 
 // Add appends app to the group named group and returns the groups. A group
 // that does not exist yet is appended at the end, so the groups keep the order

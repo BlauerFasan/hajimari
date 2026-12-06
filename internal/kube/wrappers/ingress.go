@@ -3,7 +3,7 @@ package wrappers
 import (
 	"strings"
 
-	"github.com/toboshii/hajimari/internal/annotations"
+	"github.com/BlauerFasan/hajimari/internal/annotations"
 	v1 "k8s.io/api/networking/v1"
 )
 

@@ -3,14 +3,14 @@ package ingressapps
 import (
 	"math"
 
-	"github.com/toboshii/hajimari/internal/annotations"
-	"github.com/toboshii/hajimari/internal/config"
-	"github.com/toboshii/hajimari/internal/hajimari/appgroups"
-	"github.com/toboshii/hajimari/internal/kube/lists/ingresses"
-	"github.com/toboshii/hajimari/internal/kube/util"
-	"github.com/toboshii/hajimari/internal/kube/wrappers"
-	"github.com/toboshii/hajimari/internal/log"
-	"github.com/toboshii/hajimari/internal/models"
+	"github.com/BlauerFasan/hajimari/internal/annotations"
+	"github.com/BlauerFasan/hajimari/internal/config"
+	"github.com/BlauerFasan/hajimari/internal/hajimari/appgroups"
+	"github.com/BlauerFasan/hajimari/internal/kube/lists/ingresses"
+	"github.com/BlauerFasan/hajimari/internal/kube/util"
+	"github.com/BlauerFasan/hajimari/internal/kube/wrappers"
+	"github.com/BlauerFasan/hajimari/internal/log"
+	"github.com/BlauerFasan/hajimari/internal/models"
 	v1 "k8s.io/api/networking/v1"
 	"k8s.io/client-go/kubernetes"
 )

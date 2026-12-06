@@ -6,11 +6,11 @@ import (
 	"net/http"
 	"regexp"
 
+	"github.com/BlauerFasan/hajimari/internal/config"
+	"github.com/BlauerFasan/hajimari/internal/models"
+	"github.com/BlauerFasan/hajimari/internal/services"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/render"
-	"github.com/toboshii/hajimari/internal/config"
-	"github.com/toboshii/hajimari/internal/models"
-	"github.com/toboshii/hajimari/internal/services"
 )
 
 type contextKey int

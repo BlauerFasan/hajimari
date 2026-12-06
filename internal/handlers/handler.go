@@ -4,15 +4,15 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/BlauerFasan/hajimari/internal/kube"
+	"github.com/BlauerFasan/hajimari/internal/log"
+	"github.com/BlauerFasan/hajimari/internal/services"
+	"github.com/BlauerFasan/hajimari/internal/stores"
 	loggerMiddleware "github.com/chi-middleware/logrus-logger"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/go-chi/cors"
 	"github.com/spf13/viper"
-	"github.com/toboshii/hajimari/internal/kube"
-	"github.com/toboshii/hajimari/internal/log"
-	"github.com/toboshii/hajimari/internal/services"
-	"github.com/toboshii/hajimari/internal/stores"
 )
 
 var (

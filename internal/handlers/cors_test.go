@@ -7,8 +7,8 @@ import (
 	"reflect"
 	"testing"
 
+	"github.com/BlauerFasan/hajimari/internal/handlers"
 	"github.com/spf13/viper"
-	"github.com/toboshii/hajimari/internal/handlers"
 )
 
 // plan.md block 13: characterizes the CORS headers of the configuration in

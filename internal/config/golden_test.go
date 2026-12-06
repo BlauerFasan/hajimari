@@ -7,8 +7,8 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/BlauerFasan/hajimari/internal/config"
 	"github.com/spf13/viper"
-	"github.com/toboshii/hajimari/internal/config"
 )
 
 var update = flag.Bool("update", false, "rewrite the golden files in testdata/")

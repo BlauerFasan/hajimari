@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/toboshii/hajimari/internal/config"
+	"github.com/BlauerFasan/hajimari/internal/config"
 	v1 "k8s.io/api/networking/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/client-go/kubernetes"

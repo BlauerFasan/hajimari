@@ -7,10 +7,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/toboshii/hajimari/internal/handlers"
-	"github.com/toboshii/hajimari/internal/log"
-	"github.com/toboshii/hajimari/internal/models"
-	"github.com/toboshii/hajimari/internal/services"
+	"github.com/BlauerFasan/hajimari/internal/handlers"
+	"github.com/BlauerFasan/hajimari/internal/log"
+	"github.com/BlauerFasan/hajimari/internal/models"
+	"github.com/BlauerFasan/hajimari/internal/services"
 )
 
 // countingStore is a start page store that knows a fixed set of IDs and counts every call.

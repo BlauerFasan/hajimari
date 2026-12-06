@@ -7,8 +7,8 @@ import (
 	"reflect"
 	"testing"
 
+	"github.com/BlauerFasan/hajimari/internal/handlers"
 	"github.com/spf13/viper"
-	"github.com/toboshii/hajimari/internal/handlers"
 )
 
 // plan.md block 5: without a readable Kubernetes configuration the server still

@@ -4,8 +4,8 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/toboshii/hajimari/internal/models"
-	"github.com/toboshii/hajimari/internal/stores"
+	"github.com/BlauerFasan/hajimari/internal/models"
+	"github.com/BlauerFasan/hajimari/internal/stores"
 )
 
 // plan.md block 13: new start pages get IDs in the format the handlers accept

@@ -3,7 +3,7 @@ package wrappers
 import (
 	"net/url"
 
-	"github.com/toboshii/hajimari/internal/log"
+	"github.com/BlauerFasan/hajimari/internal/log"
 )
 
 var (

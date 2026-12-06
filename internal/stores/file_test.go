@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/toboshii/hajimari/internal/stores"
+	"github.com/BlauerFasan/hajimari/internal/stores"
 )
 
 // testdata/startpage.yaml was written by the file store of today's code.

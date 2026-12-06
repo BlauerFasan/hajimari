@@ -3,8 +3,8 @@ package customapps
 import (
 	"strings"
 
-	"github.com/toboshii/hajimari/internal/config"
-	"github.com/toboshii/hajimari/internal/models"
+	"github.com/BlauerFasan/hajimari/internal/config"
+	"github.com/BlauerFasan/hajimari/internal/models"
 )
 
 // List struct is used for listing hajimari apps

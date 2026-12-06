@@ -6,7 +6,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/toboshii/hajimari/internal/handlers"
+	"github.com/BlauerFasan/hajimari/internal/handlers"
 )
 
 // The frontend relies on an empty list instead of null, like for the start page bookmarks.
