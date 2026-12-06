@@ -106,6 +106,12 @@ func listApps(t *testing.T, appConfig config.Config, objects ...runtime.Object) 
 // listAppsWithLogger is listApps with the logger the list writes to.
 func listAppsWithLogger(t *testing.T, appConfig config.Config, logger *logrus.Logger, objects ...runtime.Object) []models.App {
 	t.Helper()
+	return listAppsFromClient(t, newFakeClient(t, objects...), appConfig, logger)
+}
+
+// newFakeClient returns a dynamic fake client with the given HTTPRoutes and Gateways.
+func newFakeClient(t *testing.T, objects ...runtime.Object) *dynamicfake.FakeDynamicClient {
+	t.Helper()
 	// The fake client guesses the resource from the kind and turns Gateway into
 	// "gatewaies". Gateways are therefore added under their real resource.
 	var routes, gateways []runtime.Object
@@ -129,6 +135,13 @@ func listAppsWithLogger(t *testing.T, appConfig config.Config, logger *logrus.Lo
 			t.Fatalf("add gateway: %v", err)
 		}
 	}
+	return client
+}
+
+// listAppsFromClient lists the apps through the public interface of the package and
+// returns them across all groups.
+func listAppsFromClient(t *testing.T, client *dynamicfake.FakeDynamicClient, appConfig config.Config, logger *logrus.Logger) []models.App {
+	t.Helper()
 	groups, err := NewList(client, appConfig, logger).Populate(testNamespace).Get()
 	if err != nil {
 		t.Fatalf("list apps: %v", err)
