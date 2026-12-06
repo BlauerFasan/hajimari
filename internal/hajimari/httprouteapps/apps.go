@@ -140,7 +140,7 @@ func schemeForHostname(listeners []any, hostname string) (scheme string, found b
 		listener, _ := l.(map[string]any)
 		listenerHostname, _, _ := unstructured.NestedString(listener, "hostname")
 		protocol, _, _ := unstructured.NestedString(listener, "protocol")
-		if listenerHostname != hostname {
+		if !hostnameMatches(listenerHostname, hostname) {
 			continue
 		}
 		if protocol == "HTTPS" {
@@ -157,4 +157,15 @@ func schemeForHostname(listeners []any, hostname string) (scheme string, found b
 // Get returns the apps currently present in List
 func (al *List) Get() ([]models.AppGroup, error) {
 	return al.items, al.err
+}
+
+// hostnameMatches reports whether a listener with listenerHostname accepts hostname:
+// the same name, or a wildcard *.example for any name with at least one more label
+// in front (c.example, not example), as in the Gateway API.
+func hostnameMatches(listenerHostname, hostname string) bool {
+	if strings.HasPrefix(listenerHostname, "*") {
+		// ".example": the dot requires at least one more label in front
+		return strings.HasSuffix(hostname, listenerHostname[1:])
+	}
+	return listenerHostname == hostname
 }

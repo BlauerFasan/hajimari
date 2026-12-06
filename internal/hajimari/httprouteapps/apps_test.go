@@ -458,3 +458,50 @@ func TestURL_WithoutSectionName_TwoHostnames_ListenerOfTheFirst(t *testing.T) {
 		t.Errorf("URL = %q, want %q", got, want)
 	}
 }
+
+// Decision H: a wildcard listener *.example matches c.example. https:// alone would
+// also be the default for no matching listener, so the test also checks that there
+// is no warning, that is, the listener did match.
+func TestURL_WithoutSectionName_WildcardListener(t *testing.T) {
+	logger, hook := logtest.NewNullLogger()
+
+	apps := listAppsWithLogger(t, config.Config{DefaultEnable: true}, logger,
+		newRouteWithoutSectionName("c.example"),
+		newGateway("network", "envoy-mixed",
+			listener{name: "wildcard", protocol: "HTTPS", hostname: "*.example"},
+		),
+	)
+	if len(apps) != 1 {
+		t.Fatalf("apps = %+v, want one app", apps)
+	}
+
+	if got, want := apps[0].URL, "https://c.example"; got != want {
+		t.Errorf("URL = %q, want %q", got, want)
+	}
+	if warnings := warningMessages(hook); len(warnings) != 0 {
+		t.Errorf("warnings = %q, want none", warnings)
+	}
+}
+
+// Counter-check: *.example needs at least one more label, it does not match example
+// itself. No listener matches, so https:// with a warning (decision H).
+func TestURL_WithoutSectionName_WildcardListener_NotForTheDomainItself(t *testing.T) {
+	logger, hook := logtest.NewNullLogger()
+
+	apps := listAppsWithLogger(t, config.Config{DefaultEnable: true}, logger,
+		newRouteWithoutSectionName("example"),
+		newGateway("network", "envoy-mixed",
+			listener{name: "wildcard", protocol: "HTTP", hostname: "*.example"},
+		),
+	)
+	if len(apps) != 1 {
+		t.Fatalf("apps = %+v, want one app", apps)
+	}
+
+	if got, want := apps[0].URL, "https://example"; got != want {
+		t.Errorf("URL = %q, want %q", got, want)
+	}
+	if want := []string{"default/web", `"example"`}; !hasWarningWithAll(hook, want) {
+		t.Errorf("warnings = %q, want one with %q", warningMessages(hook), want)
+	}
+}
