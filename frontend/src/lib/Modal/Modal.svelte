@@ -65,6 +65,8 @@
 
 <svelte:window on:keydown={handleKeydown} />
 
+<!-- The keyboard way to close is Escape (svelte:window above) and the close link. -->
+<!-- svelte-ignore a11y-click-events-have-key-events -->
 <div class="modal-background" on:click={close} use:portal={"body"} hidden />
 
 <div
