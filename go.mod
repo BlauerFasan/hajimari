@@ -5,7 +5,7 @@ go 1.26.0
 require (
 	github.com/chi-middleware/logrus-logger v0.3.0
 	github.com/fsnotify/fsnotify v1.10.1
-	github.com/go-chi/chi/v5 v5.3.0
+	github.com/go-chi/chi/v5 v5.4.0
 	github.com/go-chi/cors v1.2.2
 	github.com/go-chi/render v1.0.3
 	github.com/matoous/go-nanoid/v2 v2.1.0
