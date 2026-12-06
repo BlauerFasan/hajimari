@@ -324,3 +324,46 @@ func TestListApps_IngressAndHTTPRouteInDifferentGroups(t *testing.T) {
 		}
 	}
 }
+
+// plan.md block 7, decision G: groups with the same name from different sources
+// are merged into one group, order Ingress, HTTPRoute, Application.
+func TestListApps_SameGroupFromThreeSources_OneGroup(t *testing.T) {
+	kubeClient := fake.NewSimpleClientset(&networkingv1.Ingress{
+		ObjectMeta: metav1.ObjectMeta{
+			Name:        "ingress-app",
+			Namespace:   "default",
+			Annotations: map[string]string{annotations.HajimariGroupAnnotation: "home"},
+		},
+	})
+	route := newHTTPRoute("route-app", "default")
+	route.SetAnnotations(map[string]string{annotations.HajimariGroupAnnotation: "home"})
+	application := &unstructured.Unstructured{Object: map[string]any{
+		"apiVersion": "hajimari.io/v1alpha1",
+		"kind":       "Application",
+		"metadata":   map[string]any{"name": "crd-home", "namespace": "default"},
+		"spec":       map[string]any{"name": "crd-home", "group": "home", "url": "https://crd.example"},
+	}}
+	logger, _ := logtest.NewNullLogger()
+	server := newAppServer(t, logger, "", kubeClient, newDynamicClientWithApplication(route, application))
+
+	var groups []models.AppGroup
+	if resp := do(t, http.MethodGet, server.URL+"/", "", &groups); resp.StatusCode != http.StatusOK {
+		t.Fatalf("GET /apps status = %d, want %d", resp.StatusCode, http.StatusOK)
+	}
+
+	var homeGroups [][]string
+	for _, group := range groups {
+		if group.Group != "home" {
+			continue
+		}
+		var names []string
+		for _, app := range group.Apps {
+			names = append(names, app.Name)
+		}
+		homeGroups = append(homeGroups, names)
+	}
+	want := [][]string{{"ingress-app", "route-app", "crd-home"}}
+	if !reflect.DeepEqual(homeGroups, want) {
+		t.Errorf("groups home = %q, want %q", homeGroups, want)
+	}
+}
