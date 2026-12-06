@@ -41,7 +41,7 @@ Always apply, for every tool. Reasons and details: `agent-docs/workflow.md`.
   - `golangci-lint` had 30 findings on `8569789` (21 `errcheck`, fixed in block 5, 9 `staticcheck`, fixed in block 6). Since block 6 `make check` runs it without a baseline and without issue limits: every finding fails.
   - `govulncheck` reports 12 reachable vulnerabilities in `golang.org/x/net`, `golang.org/x/text` and `github.com/go-chi/chi/v5` (block 12). Until then `make check` shows them without failing (`Error 1 (ignored)`).
 - **CI does not check pull requests**, except for chart changes. `ci.yaml` only builds an image after a push to `main`.
-- **HTTPRoutes are read, but not complete yet** (`plan.md`, block 7): they appear in `/apps` with name and filters, URL, group annotation, icon and status are still missing. A missing HTTPRoute CRD is skipped without an error (decision D). The chart has no RBAC for them yet (block 8).
+- **HTTPRoutes are read** (`plan.md`, block 7, `internal/hajimari/httprouteapps`): filters, URL, name, group, icon, info, `targetBlank` and status as for Ingresses. Still open in block 7: the run against a real cluster. The chart has no RBAC for `httproutes` and `gateways` yet (block 8), until then the list is logged as forbidden and every route with a Gateway logs a warning. Groups with the same name from Ingress, HTTPRoute and `Application` are merged (decision G).
 - **Module path, image and chart** still point to `toboshii` (`go.mod`, `ghcr.io/toboshii/hajimari`, `Chart.yaml`). The switch to `github.com/BlauerFasan/hajimari` and `ghcr.io/blauerfasan/hajimari` is a block of its own in `plan.md` (block 10).
 
 ## Stack
@@ -65,7 +65,7 @@ Always apply, for every tool. Reasons and details: `agent-docs/workflow.md`.
 | `internal/hajimari/appgroups/` | Sorts apps into their groups (order of first appearance), shared by all sources |
 | `internal/hajimari/filters/` | Filters `hajimari.io/enable` and `hajimari.io/instance` on the annotations of any source |
 | `internal/hajimari/crdapps/` | Apps from the custom resource `Application` |
-| `internal/hajimari/httprouteapps/` | Apps from Gateway API HTTPRoutes (block 7, in progress) |
+| `internal/hajimari/httprouteapps/` | Apps from Gateway API HTTPRoutes, URL from the listener of the Gateway (decisions C, H) |
 | `internal/hajimari/customapps/` | Apps from `customApps` in the configuration |
 | `internal/kube/` | Client (in cluster or `KUBECONFIG`), lists (Ingress, `Application`, HTTPRoute), wrappers (`ResourceWrapper` for name, group and annotations of any resource, Ingress and Application → App), namespace selection, replica status |
 | `internal/annotations/` | The `hajimari.io/*` annotations |
@@ -87,7 +87,7 @@ Always apply, for every tool. Reasons and details: `agent-docs/workflow.md`.
 - **The API is the interface to the frontend.** Do not rename fields in `internal/models` without updating the frontend in the same change. Saved start pages in `/data` must stay readable after an update.
 - **Which Ingresses appear:** with `defaultEnable: true` all of them, except `hajimari.io/enable: "false"`. With `defaultEnable: false` only those with `hajimari.io/enable: "true"`. If `instanceName` is set, additionally only those whose `hajimari.io/instance` (comma-separated) contains the name.
 - **URL of an app:** `hajimari.io/url`, otherwise the first TLS host with `https://`, otherwise the first rule host with `http://`, each with the first path without a trailing `/`.
-- **HTTPRoutes (planned, `plan.md` block 7):** the same filters and annotations as for Ingresses. URL from `hajimari.io/url`, otherwise the scheme from the Gateway's listener (`parentRefs[0].sectionName`, protocol `HTTPS` → `https://`, without `sectionName` per decision H), the first entry in `hostnames` and the first path. A missing HTTPRoute CRD in the cluster is not an error. Read through the dynamic client, not through the module `sigs.k8s.io/gateway-api`.
+- **HTTPRoutes (`plan.md` block 7):** the same filters and annotations as for Ingresses. URL from `hajimari.io/url`, otherwise the scheme from the Gateway's listener (`parentRefs[0].sectionName`, protocol `HTTPS` → `https://`, without `sectionName` the listeners for the hostname of the URL per decision H), the first entry in `hostnames` (without `hostnames` the hostname of the section listener, if set and not a wildcard) and the first path. Gateway not readable or no listener found: `https://` with a warning. Only `backendRefs` to a Service in the route's namespace count for the status. A missing HTTPRoute CRD in the cluster is not an error. Read through the dynamic client, not through the module `sigs.k8s.io/gateway-api`.
 - **An error in one source must not suppress the others:** if reading HTTPRoutes, `Application`s or Ingresses fails, the apps of the other sources still appear.
 - **Hajimari only reads the cluster.** No writing Kubernetes access, RBAC in the chart stays at `get` and `list` (from block 8 also on `httproutes` and `gateways`).
 
