@@ -69,7 +69,7 @@ func (rsg *ReplicaStatusGetter) GetEndpointStatuses(namespace string, serviceNam
 		logger.Debug("Checking EndpointSlice: ", epslice.Name)
 		replicas = replicas + len(epslice.Endpoints)
 		for _, ep := range epslice.Endpoints {
-			if *ep.Conditions.Ready == true {
+			if *ep.Conditions.Ready {
 				availableReplicas = availableReplicas + 1
 			}
 		}
