@@ -64,5 +64,6 @@ chart-check: ## Check the Helm chart (needs helm)
 	helm dependency update charts/hajimari
 	helm lint charts/hajimari
 	helm template hajimari charts/hajimari -f charts/hajimari/ci/ct-values.yaml > /dev/null
+	CHART_TEST=1 go test ./charts/...
 	@echo "helm-docs --dry-run: compare with charts/hajimari/README.md"
 	@go run github.com/norwoodj/helm-docs/cmd/helm-docs@$(HELM_DOCS_VERSION) --chart-search-root charts --dry-run 2>/dev/null | diff -u charts/hajimari/README.md - || { echo "charts/hajimari/README.md is out of date, regenerate it: go run github.com/norwoodj/helm-docs/cmd/helm-docs@$(HELM_DOCS_VERSION) --chart-search-root charts"; exit 1; }

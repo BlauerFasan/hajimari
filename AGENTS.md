@@ -40,8 +40,8 @@ Always apply, for every tool. Reasons and details: `agent-docs/workflow.md`.
 - **Known findings** (not caused by us, do not fix them on the side, they have their own blocks in `plan.md`):
   - `golangci-lint` had 30 findings on `8569789` (21 `errcheck`, fixed in block 5, 9 `staticcheck`, fixed in block 6). Since block 6 `make check` runs it without a baseline and without issue limits: every finding fails.
   - `govulncheck` reports 12 reachable vulnerabilities in `golang.org/x/net`, `golang.org/x/text` and `github.com/go-chi/chi/v5` (block 12). Until then `make check` shows them without failing (`Error 1 (ignored)`).
-- **CI does not check pull requests**, except for chart changes. `ci.yaml` only builds an image after a push to `main`.
-- **HTTPRoutes are read** (`plan.md`, block 7, `internal/hajimari/httprouteapps`): filters, URL, name, group, icon, info, `targetBlank` and status as for Ingresses. The run against a real cluster follows in block 8. The chart has no RBAC for `httproutes` and `gateways` yet (block 8), until then the list is logged as forbidden and every route with a Gateway logs a warning. Groups with the same name from Ingress, HTTPRoute and `Application` are merged (decision G).
+- **CI checks pull requests** (block 9): `check.yaml` runs `make check` on every pull request, `check-chart.yaml` runs `make chart-check` on chart changes. `ci.yaml` builds an image after a push to `main`.
+- **HTTPRoutes are read** (`plan.md`, block 7, `internal/hajimari/httprouteapps`): filters, URL, name, group, icon, info, `targetBlank` and status as for Ingresses. The chart gives read access to `httproutes` and `gateways` since block 8 (chart 2.1.0). The run against a real cluster follows in block 11 together with the deployment, not locally (decision of 2026-12-06). With an older chart or RBAC the list is logged as forbidden and every route with a Gateway logs a warning. Groups with the same name from Ingress, HTTPRoute and `Application` are merged (decision G).
 - **Module path, image and chart** still point to `toboshii` (`go.mod`, `ghcr.io/toboshii/hajimari`, `Chart.yaml`). The switch to `github.com/BlauerFasan/hajimari` and `ghcr.io/blauerfasan/hajimari` is a block of its own in `plan.md` (block 10).
 
 ## Stack
@@ -74,7 +74,7 @@ Always apply, for every tool. Reasons and details: `agent-docs/workflow.md`.
 | `charts/hajimari/` | Helm chart: CRD, RBAC, ConfigMap, sample app. `README.md` is generated from `README.md.gotmpl` |
 | `config.yaml.example` | Sample configuration |
 | `CHANGELOG.md` | Changes for users, "Keep a Changelog", entries under `Unreleased`. Every `fix:` and every user-visible change adds a line (decision K) |
-| `.github/workflows/` | `ci.yaml` (image after push to `main`), `release.yaml` (image on release), `lint-test-chart.yaml` and `release-chart.yaml` (chart) |
+| `.github/workflows/` | `check.yaml` (`make check` on pull requests), `check-chart.yaml` (`make chart-check` on chart changes), `ci.yaml` (image after push to `main`), `release.yaml` (image on release), `lint-test-chart.yaml` and `release-chart.yaml` (chart) |
 | `plan.md` | Test list of the current stage for the "go" loop |
 | `docs/plan/` | Completed plans |
 | `docs/adr/` | Architecture decisions: why something is solved this way |
