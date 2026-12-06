@@ -20,6 +20,13 @@ var Resource = schema.GroupVersionResource{
 	Resource: "httproutes",
 }
 
+// GatewayResource is the Gateway resource of the Gateway API, read to find the scheme of a route.
+var GatewayResource = schema.GroupVersionResource{
+	Group:    "gateway.networking.k8s.io",
+	Version:  "v1",
+	Resource: "gateways",
+}
+
 // List lists HTTPRoutes
 type List struct {
 	err       error // Used for forwarding errors

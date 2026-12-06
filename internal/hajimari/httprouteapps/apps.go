@@ -3,11 +3,14 @@
 package httprouteapps
 
 import (
+	"context"
+
 	"github.com/toboshii/hajimari/internal/config"
 	"github.com/toboshii/hajimari/internal/hajimari/appgroups"
 	"github.com/toboshii/hajimari/internal/hajimari/filters"
 	"github.com/toboshii/hajimari/internal/kube/lists/httproutes"
 	"github.com/toboshii/hajimari/internal/models"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/client-go/dynamic"
 )
@@ -42,21 +45,50 @@ func (al *List) Populate(namespaces ...string) *List {
 		}
 		al.items = appgroups.Add(al.items, route.GetNamespace(), models.App{
 			Name: route.GetName(),
-			URL:  routeURL(route),
+			URL:  al.routeURL(route),
 		})
 	}
 
 	return al
 }
 
-// routeURL returns the URL of the route from its first hostname.
-// https:// is the default of decision C, the listener of the Gateway decides from the next test on.
-func routeURL(route unstructured.Unstructured) string {
+// routeURL returns the URL of the route from its first hostname, with the
+// scheme of the listener its first parentRef points to (decision C).
+func (al *List) routeURL(route unstructured.Unstructured) string {
 	hostnames, _, _ := unstructured.NestedStringSlice(route.Object, "spec", "hostnames")
 	if len(hostnames) == 0 {
 		return ""
 	}
-	return "https://" + hostnames[0]
+	return al.scheme(route) + hostnames[0]
+}
+
+// scheme returns http:// if the listener of the first parentRef has the protocol HTTP,
+// otherwise https:// (decision C).
+func (al *List) scheme(route unstructured.Unstructured) string {
+	parentRefs, _, _ := unstructured.NestedSlice(route.Object, "spec", "parentRefs")
+	if len(parentRefs) == 0 {
+		return "https://"
+	}
+	parentRef, _ := parentRefs[0].(map[string]any)
+	name, _, _ := unstructured.NestedString(parentRef, "name")
+	namespace, _, _ := unstructured.NestedString(parentRef, "namespace")
+	sectionName, _, _ := unstructured.NestedString(parentRef, "sectionName")
+
+	gateway, err := al.dynClient.Resource(httproutes.GatewayResource).Namespace(namespace).
+		Get(context.Background(), name, metav1.GetOptions{})
+	if err != nil {
+		return "https://"
+	}
+	listeners, _, _ := unstructured.NestedSlice(gateway.Object, "spec", "listeners")
+	for _, l := range listeners {
+		listener, _ := l.(map[string]any)
+		listenerName, _, _ := unstructured.NestedString(listener, "name")
+		protocol, _, _ := unstructured.NestedString(listener, "protocol")
+		if listenerName == sectionName && protocol == "HTTP" {
+			return "http://"
+		}
+	}
+	return "https://"
 }
 
 // Get returns the apps currently present in List

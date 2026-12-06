@@ -28,7 +28,7 @@ Common causes of bugs in this project, for the skill `issue-plan`:
 - **HTTPRoute missing or URL wrong:** HTTPRoute CRD not installed, route in a namespace outside `namespaceSelector`, RBAC without `httproutes` or `gateways`, `sectionName` points to a listener that does not exist, wildcard hostname without `hajimari.io/url`.
 - **Unknown annotation:** `hajimari.io/description` does not exist, `hajimari.io/info` is meant. Typos in annotations are silently ignored.
 - **URL wrong:** order `hajimari.io/url` → TLS host → rule host, only the first rule and the first path count (`internal/kube/wrappers/ingress.go`).
-- **Apps of one source missing:** listing that source failed (RBAC, CRD missing, API server). The other sources still appear. The log names source, namespace and cause (`Could not read all Ingress apps …`, `Could not read all Application apps …`). If several namespaces fail, only the last error per source is logged.
+- **Apps of one source missing:** listing that source failed (RBAC, CRD missing, API server). The other sources still appear. The log names source, namespace and cause (`Could not read all Ingress apps …`, `Could not read all HTTPRoute apps …`, `Could not read all Application apps …`). If several namespaces fail, only the last error per source is logged.
 - **All Kubernetes apps missing, custom apps there:** no readable Kubernetes configuration (not in a cluster, `KUBECONFIG` missing or unreadable, log `Kubernetes apps are not shown: …`), or the namespace selection failed (log `An error occurred while populating namespaces`).
 - **`Application` appears despite `instanceName`:** `Application`s are not filtered by `hajimari.io/instance` (`plan.md`, "Later").
 - **Start page 404 although the file exists:** the ID is not 21 characters from `A-Za-z0-9_-`, `isValidStartpageID` rejects it before the store (`internal/handlers/startpage.go`).
@@ -37,6 +37,7 @@ Common causes of bugs in this project, for the skill `issue-plan`:
 - **Error swallowed:** many errors are only logged and not returned, for example render errors of a response that was already started (`renderResponse`).
 - **Configuration:** viper reads keys case-insensitively. A typo in `config.yaml` silently falls back to the default.
 - **Frontend and API out of sync:** field names in `internal/models` (JSON tags) and in the Svelte components diverge.
+- **Gateway missing in a test with the dynamic fake client:** the fake guesses the resource from the kind and turns `Gateway` into `gatewaies`. Objects passed to `NewSimpleDynamicClientWithCustomListKinds` are therefore not found under `gateways`. Add Gateways with `client.Tracker().Create(gatewayResource, …)` (see `listApps` in `internal/hajimari/httprouteapps/apps_test.go`).
 - **Embed:** `go build` or `go vet` fail with `pattern all:build: no matching files found` when the frontend is not built.
 - **Chart:** the bjw-s library `common` is old (0.2.2) and comes from `https://bjw-s-labs.github.io/helm-charts` (the old `bjw-s.github.io` address returns 404). `helm dependency build` fails with "no repository definition" once a local `Chart.lock` exists, `make chart-check` therefore uses `helm dependency update`.
 

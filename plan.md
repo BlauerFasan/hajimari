@@ -218,7 +218,7 @@ Discovery:
 URL (decision C):
 
 - [x] Sample route, listener `https` with protocol `HTTPS`: URL `https://angou.example`
-- [ ] Listener with protocol `HTTP`: the URL starts with `http://`
+- [x] Listener with protocol `HTTP`: the URL starts with `http://`
 - [ ] First path `PathPrefix /app/`: URL `https://angou.example/app`. Rule without `matches`: URL without path
 - [ ] `parentRef` without `namespace`: Gateway in the namespace of the route
 - [ ] `parentRef` with a `sectionName` that does not exist in the Gateway: `https://` with a warning (decision C)

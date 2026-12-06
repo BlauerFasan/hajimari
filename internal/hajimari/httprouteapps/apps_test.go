@@ -1,6 +1,7 @@
 package httprouteapps
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/toboshii/hajimari/internal/annotations"
@@ -96,13 +97,29 @@ func newGateway(namespace, name string, listeners ...listener) *unstructured.Uns
 // listApps lists the apps from the given objects through the public interface of the package.
 func listApps(t *testing.T, appConfig config.Config, objects ...runtime.Object) []models.App {
 	t.Helper()
+	// The fake client guesses the resource from the kind and turns Gateway into
+	// "gatewaies". Gateways are therefore added under their real resource.
+	var routes, gateways []runtime.Object
+	for _, object := range objects {
+		if object.GetObjectKind().GroupVersionKind().Kind == "Gateway" {
+			gateways = append(gateways, object)
+		} else {
+			routes = append(routes, object)
+		}
+	}
 	client := dynamicfake.NewSimpleDynamicClientWithCustomListKinds(runtime.NewScheme(),
 		map[schema.GroupVersionResource]string{
 			httpRouteResource: "HTTPRouteList",
 			gatewayResource:   "GatewayList",
 		},
-		objects...,
+		routes...,
 	)
+	for _, gateway := range gateways {
+		namespace := gateway.(*unstructured.Unstructured).GetNamespace()
+		if err := client.Tracker().Create(gatewayResource, gateway, namespace); err != nil {
+			t.Fatalf("add gateway: %v", err)
+		}
+	}
 	groups, err := NewList(client, appConfig).Populate(testNamespace).Get()
 	if err != nil {
 		t.Fatalf("list apps: %v", err)
@@ -195,5 +212,19 @@ func TestURL_SampleRoute_ListenerHTTPS(t *testing.T) {
 
 	if got, want := apps[0].URL, "https://angou.example"; got != want {
 		t.Errorf("URL = %q, want %q", got, want)
+	}
+}
+
+func TestURL_ListenerHTTP(t *testing.T) {
+	apps := listApps(t, config.Config{DefaultEnable: true},
+		newSampleRoute("vaultwarden", nil),
+		newGateway("network", "envoy-external", listener{name: "https", protocol: "HTTP"}),
+	)
+	if len(apps) != 1 {
+		t.Fatalf("apps = %+v, want one app", apps)
+	}
+
+	if got := apps[0].URL; !strings.HasPrefix(got, "http://") {
+		t.Errorf("URL = %q, want it to start with http://", got)
 	}
 }
