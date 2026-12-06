@@ -228,3 +228,46 @@ func TestURL_ListenerHTTP(t *testing.T) {
 		t.Errorf("URL = %q, want it to start with http://", got)
 	}
 }
+
+func TestURL_PathOfTheFirstRule(t *testing.T) {
+	tests := []struct {
+		name string
+		// rules replaces spec.rules of the sample route.
+		rules   []any
+		wantURL string
+	}{
+		{
+			name: "first path PathPrefix /app/, trailing slash removed",
+			rules: []any{map[string]any{
+				"matches": []any{map[string]any{"path": map[string]any{"type": "PathPrefix", "value": "/app/"}}},
+			}},
+			wantURL: "https://angou.example/app",
+		},
+		{
+			name:    "rule without matches",
+			rules:   []any{map[string]any{"backendRefs": []any{map[string]any{"name": "vaultwarden"}}}},
+			wantURL: "https://angou.example",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			route := newSampleRoute("vaultwarden", nil)
+			if err := unstructured.SetNestedSlice(route.Object, tt.rules, "spec", "rules"); err != nil {
+				t.Fatalf("set rules: %v", err)
+			}
+
+			apps := listApps(t, config.Config{DefaultEnable: true},
+				route,
+				newGateway("network", "envoy-external", listener{name: "https", protocol: "HTTPS"}),
+			)
+			if len(apps) != 1 {
+				t.Fatalf("apps = %+v, want one app", apps)
+			}
+
+			if got := apps[0].URL; got != tt.wantURL {
+				t.Errorf("URL = %q, want %q", got, tt.wantURL)
+			}
+		})
+	}
+}

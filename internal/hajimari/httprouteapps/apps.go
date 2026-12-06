@@ -4,6 +4,7 @@ package httprouteapps
 
 import (
 	"context"
+	"strings"
 
 	"github.com/toboshii/hajimari/internal/config"
 	"github.com/toboshii/hajimari/internal/hajimari/appgroups"
@@ -59,7 +60,24 @@ func (al *List) routeURL(route unstructured.Unstructured) string {
 	if len(hostnames) == 0 {
 		return ""
 	}
-	return al.scheme(route) + hostnames[0]
+	return al.scheme(route) + hostnames[0] + firstPath(route)
+}
+
+// firstPath returns the path of the first match of the first rule without a
+// trailing slash, as for Ingresses. Empty if the rule has no matches.
+func firstPath(route unstructured.Unstructured) string {
+	rules, _, _ := unstructured.NestedSlice(route.Object, "spec", "rules")
+	if len(rules) == 0 {
+		return ""
+	}
+	rule, _ := rules[0].(map[string]any)
+	matches, _, _ := unstructured.NestedSlice(rule, "matches")
+	if len(matches) == 0 {
+		return ""
+	}
+	match, _ := matches[0].(map[string]any)
+	path, _, _ := unstructured.NestedString(match, "path", "value")
+	return strings.TrimRight(path, "/")
 }
 
 // scheme returns http:// if the listener of the first parentRef has the protocol HTTP,

@@ -219,7 +219,7 @@ URL (decision C):
 
 - [x] Sample route, listener `https` with protocol `HTTPS`: URL `https://angou.example`
 - [x] Listener with protocol `HTTP`: the URL starts with `http://`
-- [ ] First path `PathPrefix /app/`: URL `https://angou.example/app`. Rule without `matches`: URL without path
+- [x] First path `PathPrefix /app/`: URL `https://angou.example/app`. Rule without `matches`: URL without path
 - [ ] `parentRef` without `namespace`: Gateway in the namespace of the route
 - [ ] `parentRef` with a `sectionName` that does not exist in the Gateway: `https://` with a warning (decision C)
 - [ ] Mixed Gateway without `sectionName` in the `parentRef`: listener `HTTP` for `a.example`, listener `HTTPS` for `b.example`. Route with hostname `a.example`: `http://a.example`. Route with hostname `b.example`: `https://b.example` (decision H)
