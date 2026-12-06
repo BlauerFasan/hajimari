@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- The image is published as `ghcr.io/blauerfasan/hajimari` instead of `ghcr.io/toboshii/hajimari`. Helm chart 2.2.0 uses the new image by default and points to `github.com/BlauerFasan/hajimari`. If you set `image.repository` yourself, change it to the new address.
 - The image is built with Go 1.26 instead of 1.20, needed for the dependency updates below.
 - The runtime image is based on Alpine 3.25 instead of 3.17 (end of life), the frontend is built with Node 24 instead of 16.
 - JSON responses of the API send `Content-Type: application/json` instead of `application/json; charset=utf-8` (`github.com/go-chi/render` v1.0.3). JSON is always UTF-8, the frontend does not read the header.
