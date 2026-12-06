@@ -30,7 +30,7 @@ Sources: `AGENTS.md` ("Goal", "Status", "Core domain rules"), ADR 0002, ADR 0003
 | 9 | CI for pull requests | ADR 0001 | done |
 | 10 | Own namespace (module, image, chart) | ADR 0002, decision F | open, decision I made |
 | 11 | Deployment in `home-ops` | Decision F | 👤 after 10, change in the repo `home-ops` |
-| 12 | Security updates of dependencies | Decision J | open, before 10 |
+| 12 | Security updates of dependencies | Decisions J, N | done |
 
 **Order:** 1 and 2 first, so every further step can be checked with `make check`. 4 captures today's behavior, 5 fixes individual bugs in a targeted way (test first each time), 6 restructures without behavior change, 7 adds HTTPRoutes. 9 and 10 can run in parallel (remote since 2026-12-05, decision I). 12 before 10, so the published image no longer contains the known vulnerabilities. 11 last.
 
@@ -313,13 +313,19 @@ Remote: `github.com/BlauerFasan/hajimari` (decision I). The human sets up the ru
 
 **Scope:** only the modules with reachable vulnerabilities, each raised to the lowest version that fixes them. No other updates. If a module cannot be raised without updating client-go or the Go version, stop and ask: decision E excludes a client-go update in this stage, the human decides.
 
+**Decision:**
+
+- **N** (2026-12-06): the fixed versions need a newer Go than `go 1.19` (`chi` v5.3.0: 1.23, `golang.org/x/text` v0.39.0: 1.25.0, `golang.org/x/net` v0.60.0: 1.26.0, from their `go.mod` on `proxy.golang.org`). Block 12 raises `go.mod` to `go 1.26.0` and the build image in the `Dockerfile` to Go 1.26, in a commit of its own before the module updates. client-go stays at 0.25.2 (decision E).
+
 ### Tests
 
-- [ ] `github.com/go-chi/chi/v5` raised from v5.0.8 to at least v5.3.0 (GO-2026-5777, `X-Forwarded-For` spoofing in `middleware.RealIP`, used in `internal/handlers/handler.go:26`, and GO-2026-5775). `make check` green, the tests from block 4 unchanged
-- [ ] `golang.org/x/net` raised to at least v0.60.0 and `golang.org/x/text` to at least v0.39.0 (10 vulnerabilities, reached through client-go). `make check` green
-- [ ] `govulncheck` reports no reachable vulnerability. The leading `-` before `govulncheck` in the `Makefile` is removed, so `make check` fails on any finding
-- [ ] Counter-check: run against the old `go.mod` and `go.sum` (`git stash` of the updates), `make check` exits with an error code
-- [ ] Changelog entry for the updates. `AGENTS.md` ("Status", "Definition of Done") no longer names the vulnerabilities
+- [x] `go.mod` with `go 1.26.0`, `Dockerfile` builds with Go 1.26 (decision N). `make check` green, the image builds (`docker build`), no other module changes
+- [x] Request log without spoofable client IP (decided by the human on 2026-12-06): `chi` v5.3.0 does not fix `middleware.RealIP`, it only deprecates it (`SA1019` in `golangci-lint`), and `RealIP` still copies `X-Forwarded-For`, `X-Real-IP` and `True-Client-IP` into `r.RemoteAddr` unchecked. Only the request log reads `r.RemoteAddr`. `RealIP` is removed, a request with one of these headers logs the address of the direct peer. Commit `fix:` of its own with a changelog entry, before the update of `chi`
+- [x] `github.com/go-chi/chi/v5` raised from v5.0.8 to at least v5.3.0 (GO-2026-5777, `X-Forwarded-For` spoofing in `middleware.RealIP`, used in `internal/handlers/handler.go:26`, and GO-2026-5775). `make check` green, the tests from block 4 unchanged
+- [x] `golang.org/x/net` raised to at least v0.60.0 and `golang.org/x/text` to at least v0.39.0 (10 vulnerabilities, reached through client-go). `make check` green. Result: `x/net` v0.60.0, `x/text` v0.42.0, `x/sys` v0.48.0, `x/term` v0.46.0, the lowest versions `x/net` v0.60.0 allows (it requires `x/text` v0.42.0). client-go stays at 0.25.2
+- [x] `govulncheck` reports no reachable vulnerability. The leading `-` before `govulncheck` in the `Makefile` is removed, so `make check` fails on any finding
+- [x] Counter-check: run against the old `go.mod` and `go.sum` (`git stash` of the updates), `make check` exits with an error code (done with `go.mod` and `go.sum` of `7d80816`, before the module updates: `Your code is affected by 10 vulnerabilities from 2 modules.`, `make: *** [Makefile:59: check] Error 1`, exit code 2)
+- [x] Changelog entry for the updates. `AGENTS.md` ("Status", "Definition of Done") no longer names the vulnerabilities
 
 ## Later (not yet for "go")
 
@@ -341,3 +347,4 @@ Remote: `github.com/BlauerFasan/hajimari` (decision I). The human sets up the ru
 - `handlers/apps.go` (found 2026-12-06, not yet proven by a test): the merge of the custom apps removes entries from `customApps` while ranging over it, custom groups can be skipped or handled twice
 - `handlers/apps.go` (found 2026-12-06, not yet proven by a test): after an error from the custom apps the handler renders the error and then still the list (missing `return`)
 - `watch` instead of polling every 60 s
+- Real client IP in the request log behind a proxy (found 2026-12-06 in block 12): chi's `ClientIPFromXFFTrustedProxies` with a new setting for the proxy address ranges (default: none, so behavior as after block 12), the request log reads the IP from `GetClientIP` instead of `r.RemoteAddr`. New key: default in `SetDefaults`, `config.yaml.example`, chart
