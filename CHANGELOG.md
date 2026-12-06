@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Client headers (`X-Forwarded-For`, `X-Real-IP`, `True-Client-IP`) no longer change the remote IP in the request log. Before, any client could write an arbitrary IP into the log with such a header (GO-2026-5777). Behind a proxy such as Envoy the log now shows the address of the proxy instead of the browser, the proxy's own access log has the client IP.
 - An error while reading one source of apps no longer hides the others: if listing the Ingresses or the `Application`s fails, `/apps` still shows the apps of the other source and the custom apps. Before, a failing Ingress list removed all Kubernetes apps, and a failing `Application` list crashed Hajimari. The error is logged with the source and the namespace.
 - With `instanceName` set, an error while listing Ingresses or `Application`s is no longer lost: the instance filter no longer overwrites it, so it appears in the log.
 - The share of ready replicas (`replicas.pctReady`) is no longer rounded to 0 or 100 %: 2 of 3 ready endpoints now show 67 % instead of 100 %.
