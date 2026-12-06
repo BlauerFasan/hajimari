@@ -62,3 +62,13 @@ func TestClusterRoleReadsGatewayAPI(t *testing.T) {
 		t.Fatalf("ClusterRole rules:\n got %+v\nwant %+v", got, want)
 	}
 }
+
+func TestClusterRoleOnlyGetAndList(t *testing.T) {
+	for _, r := range clusterRoleRules(t) {
+		for _, v := range r.Verbs {
+			if v != "get" && v != "list" {
+				t.Errorf("verb %q on %v/%v, only get and list are allowed", v, r.APIGroups, r.Resources)
+			}
+		}
+	}
+}
