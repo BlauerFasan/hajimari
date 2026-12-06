@@ -62,6 +62,7 @@ Always apply, for every tool. Reasons and details: `agent-docs/workflow.md`.
 | `internal/services/` | `AppService` (cache of the Kubernetes apps, refreshed every 60 s, package variables), `StartpageService` (merges configuration and user start page) |
 | `internal/stores/` | `StartpageStore`: `file.go` (`/data`), `memory.go` (sample data) |
 | `internal/hajimari/ingressapps/` | Apps from Ingresses, filtered with `filters` |
+| `internal/hajimari/appgroups/` | Sorts apps into their groups (order of first appearance), shared by all sources |
 | `internal/hajimari/filters/` | Filters `hajimari.io/enable` and `hajimari.io/instance` on the annotations of any source |
 | `internal/hajimari/crdapps/` | Apps from the custom resource `Application` |
 | `internal/hajimari/customapps/` | Apps from `customApps` in the configuration |
