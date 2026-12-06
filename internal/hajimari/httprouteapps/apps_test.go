@@ -635,3 +635,22 @@ func TestURL_RouteWithoutHostnames_HostnameOfTheListener(t *testing.T) {
 		})
 	}
 }
+
+// Decided 2026-12-06: without hostnames and without sectionName no listener is
+// guessed, the URL stays empty, even with a single listener that has a hostname.
+func TestURL_RouteWithoutHostnamesAndSectionName_Empty(t *testing.T) {
+	route := newRouteWithoutSectionName()
+	unstructured.RemoveNestedField(route.Object, "spec", "hostnames")
+
+	apps := listApps(t, config.Config{DefaultEnable: true},
+		route,
+		newGateway("network", "envoy-mixed", listener{name: "https", protocol: "HTTPS", hostname: "vault.example"}),
+	)
+	if len(apps) != 1 {
+		t.Fatalf("apps = %+v, want one app", apps)
+	}
+
+	if got := apps[0].URL; got != "" {
+		t.Errorf("URL = %q, want empty", got)
+	}
+}

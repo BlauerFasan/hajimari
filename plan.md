@@ -231,7 +231,7 @@ URL (decision C):
 - [x] Gateway missing or not readable: URL with `https://`, warning in the log with namespace and name of the Gateway
 - [x] `hajimari.io/url` set: exactly this URL, an invalid value gives an empty URL (as for Ingress)
 - [x] Without `hostnames`: the hostname of the listener, if set and without wildcard. Otherwise and for wildcard hostnames (`*.example`): URL empty
-- [ ] Without `hostnames` and without `sectionName` in the `parentRef`: URL empty, no listener is guessed (decided 2026-12-06, `hajimari.io/url` sets the URL for such routes)
+- [x] Without `hostnames` and without `sectionName` in the `parentRef`: URL empty, no listener is guessed (decided 2026-12-06, `hajimari.io/url` sets the URL for such routes)
 
 Display and status:
 
