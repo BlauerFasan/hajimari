@@ -11,8 +11,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Apps are also discovered from Gateway API HTTPRoutes (`gateway.networking.k8s.io/v1`), with the same `hajimari.io/*` annotations, filters and `namespaceSelector` as Ingresses. **With `defaultEnable: true`, every HTTPRoute without `hajimari.io/enable: "false"` now appears.** Set `hajimari.io/enable: "false"` on routes that should stay hidden.
 - Helm chart 2.1.0: the ClusterRole allows `get` and `list` on `httproutes` and `gateways` (`gateway.networking.k8s.io`), so Hajimari can read the routes and the listeners of their Gateways. Nothing else changes in the RBAC.
 
+### Changed
+
+- The image is built with Go 1.26 instead of 1.20, needed for the dependency updates below.
+
 ### Fixed
 
+- Dependencies with known vulnerabilities are updated: `github.com/go-chi/chi/v5` v5.3.0 (GO-2026-5777, GO-2026-5775), `golang.org/x/net` v0.60.0 and `golang.org/x/text` v0.42.0. `govulncheck` reports no reachable vulnerability anymore.
 - Client headers (`X-Forwarded-For`, `X-Real-IP`, `True-Client-IP`) no longer change the remote IP in the request log. Before, any client could write an arbitrary IP into the log with such a header (GO-2026-5777). Behind a proxy such as Envoy the log now shows the address of the proxy instead of the browser, the proxy's own access log has the client IP.
 - An error while reading one source of apps no longer hides the others: if listing the Ingresses or the `Application`s fails, `/apps` still shows the apps of the other source and the custom apps. Before, a failing Ingress list removed all Kubernetes apps, and a failing `Application` list crashed Hajimari. The error is logged with the source and the namespace.
 - With `instanceName` set, an error while listing Ingresses or `Application`s is no longer lost: the instance filter no longer overwrites it, so it appears in the log.

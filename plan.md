@@ -30,7 +30,7 @@ Sources: `AGENTS.md` ("Goal", "Status", "Core domain rules"), ADR 0002, ADR 0003
 | 9 | CI for pull requests | ADR 0001 | done |
 | 10 | Own namespace (module, image, chart) | ADR 0002, decision F | open, decision I made |
 | 11 | Deployment in `home-ops` | Decision F | 👤 after 10, change in the repo `home-ops` |
-| 12 | Security updates of dependencies | Decision J | open, before 10 |
+| 12 | Security updates of dependencies | Decisions J, N | done |
 
 **Order:** 1 and 2 first, so every further step can be checked with `make check`. 4 captures today's behavior, 5 fixes individual bugs in a targeted way (test first each time), 6 restructures without behavior change, 7 adds HTTPRoutes. 9 and 10 can run in parallel (remote since 2026-12-05, decision I). 12 before 10, so the published image no longer contains the known vulnerabilities. 11 last.
 
@@ -325,7 +325,7 @@ Remote: `github.com/BlauerFasan/hajimari` (decision I). The human sets up the ru
 - [x] `golang.org/x/net` raised to at least v0.60.0 and `golang.org/x/text` to at least v0.39.0 (10 vulnerabilities, reached through client-go). `make check` green. Result: `x/net` v0.60.0, `x/text` v0.42.0, `x/sys` v0.48.0, `x/term` v0.46.0, the lowest versions `x/net` v0.60.0 allows (it requires `x/text` v0.42.0). client-go stays at 0.25.2
 - [x] `govulncheck` reports no reachable vulnerability. The leading `-` before `govulncheck` in the `Makefile` is removed, so `make check` fails on any finding
 - [x] Counter-check: run against the old `go.mod` and `go.sum` (`git stash` of the updates), `make check` exits with an error code (done with `go.mod` and `go.sum` of `7d80816`, before the module updates: `Your code is affected by 10 vulnerabilities from 2 modules.`, `make: *** [Makefile:59: check] Error 1`, exit code 2)
-- [ ] Changelog entry for the updates. `AGENTS.md` ("Status", "Definition of Done") no longer names the vulnerabilities
+- [x] Changelog entry for the updates. `AGENTS.md` ("Status", "Definition of Done") no longer names the vulnerabilities
 
 ## Later (not yet for "go")
 
