@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - Helm chart 2.2.1 uses the image `ghcr.io/blauerfasan/hajimari:v0.4.0` by default, the first release under the new address.
+- From Helm chart 2.2.2 the chart is also published as OCI artifact: `oci://ghcr.io/blauerfasan/charts/hajimari`.
 
 ## [0.4.0] - 2026-12-06
 
