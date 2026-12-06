@@ -1,0 +1,289 @@
+{
+  "namespaceSelector": {
+    "Any": false,
+    "MatchNames": [
+      "default",
+      "downloads",
+      "media"
+    ],
+    "LabelSelector": null
+  },
+  "defaultEnable": true,
+  "instanceName": "",
+  "title": "Hajimari",
+  "name": "You",
+  "lightTheme": "gazette",
+  "darkTheme": "horizon",
+  "customThemes": [
+    {
+      "name": "danger",
+      "backgroundColor": "#0c0e0c",
+      "primaryColor": "#eaebea",
+      "accentColor": "#d8323c"
+    }
+  ],
+  "showSearch": true,
+  "showGreeting": true,
+  "showApps": true,
+  "showAppGroups": false,
+  "showAppUrls": true,
+  "showAppInfo": false,
+  "showAppStatus": true,
+  "defaultAppIcon": "mdi:application",
+  "showBookmarks": true,
+  "showGlobalBookmarks": false,
+  "showBookmarkGroups": true,
+  "alwaysTargetBlank": false,
+  "defaultSearchProvider": "Google",
+  "searchProviders": [
+    {
+      "name": "Google",
+      "token": "g",
+      "icon": "simple-icons:google",
+      "searchUrl": "https://www.google.com/search?q={query}",
+      "url": "https://www.google.com"
+    },
+    {
+      "name": "DuckDuckGo",
+      "token": "d",
+      "icon": "simple-icons:duckduckgo",
+      "searchUrl": "https://duckduckgo.com/?q={query}",
+      "url": "https://duckduckgo.com"
+    },
+    {
+      "name": "IMDB",
+      "token": "i",
+      "icon": "simple-icons:imdb",
+      "searchUrl": "https://www.imdb.com/find?q={query}",
+      "url": "https://www.imdb.com"
+    },
+    {
+      "name": "Reddit",
+      "token": "r",
+      "icon": "simple-icons:reddit",
+      "searchUrl": "https://www.reddit.com/search?q={query}",
+      "url": "https://www.reddit.com"
+    },
+    {
+      "name": "YouTube",
+      "token": "y",
+      "icon": "simple-icons:youtube",
+      "searchUrl": "https://www.youtube.com/results?search_query={query}",
+      "url": "https://www.youtube.com"
+    },
+    {
+      "name": "Spotify",
+      "token": "s",
+      "icon": "simple-icons:spotify",
+      "searchUrl": "hhttps://open.spotify.com/search/{query}",
+      "url": "https://open.spotify.com"
+    }
+  ],
+  "customApps": [
+    {
+      "group": "Media",
+      "apps": [
+        {
+          "name": "Test",
+          "icon": "mdi:test-tube",
+          "url": "https://example.com",
+          "info": "This is a test app",
+          "targetBlank": false,
+          "replicas": {
+            "total": 0,
+            "available": 0,
+            "pctReady": 0
+          }
+        }
+      ]
+    }
+  ],
+  "globalBookmarks": [
+    {
+      "group": "Communicate",
+      "bookmarks": [
+        {
+          "name": "Discord",
+          "icon": "",
+          "url": "https://discord.com",
+          "targetBlank": false
+        },
+        {
+          "name": "Gmail",
+          "icon": "",
+          "url": "http://gmail.com",
+          "targetBlank": false
+        },
+        {
+          "name": "Slack",
+          "icon": "",
+          "url": "https://slack.com/signin",
+          "targetBlank": false
+        }
+      ]
+    },
+    {
+      "group": "Cloud",
+      "bookmarks": [
+        {
+          "name": "Box",
+          "icon": "",
+          "url": "https://box.com",
+          "targetBlank": false
+        },
+        {
+          "name": "Dropbox",
+          "icon": "",
+          "url": "https://dropbox.com",
+          "targetBlank": false
+        },
+        {
+          "name": "Drive",
+          "icon": "",
+          "url": "https://drive.google.com",
+          "targetBlank": false
+        }
+      ]
+    },
+    {
+      "group": "Design",
+      "bookmarks": [
+        {
+          "name": "Awwwards",
+          "icon": "",
+          "url": "https://awwwards.com",
+          "targetBlank": false
+        },
+        {
+          "name": "Dribbble",
+          "icon": "",
+          "url": "https://dribbble.com",
+          "targetBlank": false
+        },
+        {
+          "name": "Muz.li",
+          "icon": "",
+          "url": "https://medium.muz.li/",
+          "targetBlank": false
+        }
+      ]
+    },
+    {
+      "group": "Dev",
+      "bookmarks": [
+        {
+          "name": "Codepen",
+          "icon": "",
+          "url": "https://codepen.io/",
+          "targetBlank": false
+        },
+        {
+          "name": "Devdocs",
+          "icon": "",
+          "url": "https://devdocs.io",
+          "targetBlank": false
+        },
+        {
+          "name": "Devhints",
+          "icon": "",
+          "url": "https://devhints.io",
+          "targetBlank": false
+        }
+      ]
+    },
+    {
+      "group": "Lifestyle",
+      "bookmarks": [
+        {
+          "name": "Design Milk",
+          "icon": "",
+          "url": "https://design-milk.com/category/interior-design/",
+          "targetBlank": false
+        },
+        {
+          "name": "Dwell",
+          "icon": "",
+          "url": "https://www.dwell.com/",
+          "targetBlank": false
+        },
+        {
+          "name": "Freshome",
+          "icon": "",
+          "url": "https://www.mymove.com/freshome/",
+          "targetBlank": false
+        }
+      ]
+    },
+    {
+      "group": "Media",
+      "bookmarks": [
+        {
+          "name": "Spotify",
+          "icon": "",
+          "url": "http://browse.spotify.com",
+          "targetBlank": false
+        },
+        {
+          "name": "Trakt",
+          "icon": "",
+          "url": "http://trakt.tv",
+          "targetBlank": false
+        },
+        {
+          "name": "YouTube",
+          "icon": "",
+          "url": "https://youtube.com/feed/subscriptions",
+          "targetBlank": false
+        }
+      ]
+    },
+    {
+      "group": "Reading",
+      "bookmarks": [
+        {
+          "name": "Instapaper",
+          "icon": "",
+          "url": "https://www.instapaper.com/u",
+          "targetBlank": false
+        },
+        {
+          "name": "Medium",
+          "icon": "",
+          "url": "http://medium.com",
+          "targetBlank": false
+        },
+        {
+          "name": "Reddit",
+          "icon": "",
+          "url": "http://reddit.com",
+          "targetBlank": false
+        }
+      ]
+    },
+    {
+      "group": "Tech",
+      "bookmarks": [
+        {
+          "name": "TheNextWeb",
+          "icon": "",
+          "url": "https://thenextweb.com/",
+          "targetBlank": false
+        },
+        {
+          "name": "The Verge",
+          "icon": "",
+          "url": "https://theverge.com/",
+          "targetBlank": false
+        },
+        {
+          "name": "MIT Technology Review",
+          "icon": "",
+          "url": "https://www.technologyreview.com/",
+          "targetBlank": false
+        }
+      ]
+    }
+  ],
+  "modules": null,
+  "Experimental": null
+}

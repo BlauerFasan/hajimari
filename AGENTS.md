@@ -39,7 +39,18 @@ Always apply, for every tool. Reasons and details: `agent-docs/workflow.md`.
 - **Still open** (`plan.md`, "Later"): with `instanceName` set, `Application`s are not filtered by `hajimari.io/instance` (decision pending). If several namespaces fail, only the last error per source is logged.
 - **Known findings** (not caused by us, do not fix them on the side, they have their own blocks in `plan.md`):
   - `golangci-lint` had 30 findings on `8569789` (21 `errcheck`, fixed in block 5, 9 `staticcheck`, fixed in block 6). Since block 6 `make check` runs it without a baseline and without issue limits: every finding fails.
-  - `govulncheck` reported 12 reachable vulnerabilities in `golang.org/x/net`, `golang.org/x/text` and `github.com/go-chi/chi/v5`, fixed in block 12 (Go 1.26, `chi` v5.3.0 without `middleware.RealIP`, `x/net` v0.60.0, `x/text` v0.42.0). Since block 12 every reachable vulnerability fails `make check`.
+  - `govulncheck` reported 12 reachable vulnerabilities in `golang.org/x/net`, `golang.org/x/text` and `github.com/go-chi/chi/v5`, fixed in block 12 (Go 1.26, `chi` v5.3.0 without `middleware.RealIP`, `x/net` v0.60.0, `x/text` v0.42.0). Since block 12 every reachable vulnerability fails `make check`. Since block 13 `govulncheck -show verbose` lists no finding on module level either (`logrus` v1.9.3, `x/net` v0.62.0, `oauth2` v0.27.0, `protobuf` v1.33.0, `chi` v5.4.0).
+  - `npm audit` (block 13, 2026-12-06) lists 17 packages that are only fixed by the frontend migration (stage of its own under "Later" in `plan.md`, decision O). Every new finding is classified, not only compared against this table:
+
+    | Package (version) | Advisories | Where | Deferred because |
+    | --- | --- | --- | --- |
+    | `svelte` 3.59.2 | 7 moderate: GHSA-rcqx-6q8c-2c42 (DOM clobbering), GHSA-8266-84wp-wv5c (mXSS), 5 for SSR | runtime in the browser (GHSA-rcqx), SSR only at build time with `adapter-static` | fixed in Svelte 4.2.19 or 5.x |
+    | `@sveltejs/kit` 1.0.0-next.507, `devalue` 3.1.3, `cookie` 0.5.0 | 10 in `devalue` (high), 1 in `cookie` (low) | client runtime of SvelteKit, the serialized data only comes from the build, no user data; `cookie` only on the server side of SvelteKit, unused with `adapter-static` | fixed only in SvelteKit 2 or later |
+    | `vite` 3.1.7, `rollup` 2.78.1, `esbuild` 0.15.18 | 22, 2 and 1 | build and dev server only, not in the image | come with SvelteKit 2 or later |
+    | `undici` 5.29.0, `@fastify/busboy` 2.1.1 | 16 and 2 | build tooling of SvelteKit only | come with SvelteKit 2 or later |
+    | `svelte-preprocess` 4.10.7, `glob` 7.2.3, `rimraf` 2.7.1, `sander` 0.5.1, `sorcery` 0.10.0 | 1 in `glob`, the others through it | build only | `svelte-preprocess` 6 |
+    | `svelte-check` 2.9.1, `svelte-hmr` 0.15.3, `@sveltejs/vite-plugin-svelte` 1.4.0 | none of their own, listed through `svelte` and `svelte-preprocess` | dev tooling only | come with the migration |
+  - `make image-scan` (block 13): no finding in the runtime image (Alpine 3.25.0 and the Go binary) on 2026-12-06.
 - **CI checks pull requests** (block 9): `check.yaml` runs `make check` on every pull request, `check-chart.yaml` runs `make chart-check` on chart changes. The ruleset `main` on GitHub requires a pull request and a green `check` (not `check-chart`, it is path-filtered and would block other pull requests), and blocks force pushes and deletion. `ci.yaml` builds an image after a push to `main`. The chart check `lint-test-chart.yaml` and the label workflows `meta-labeler.yml` and `meta-label-size.yaml` from the original were removed: they failed on every pull request (Python 3.7 no longer available, missing GitHub App secret `BOT_APP_ID`). The scheduled workflows `meta-sync-labels.yaml`, `schedule-link-checker.yaml` and `schedule-renovate.yaml` needed the same secret and were removed too.
 - **HTTPRoutes are read** (`plan.md`, block 7, `internal/hajimari/httprouteapps`): filters, URL, name, group, icon, info, `targetBlank` and status as for Ingresses. The chart gives read access to `httproutes` and `gateways` since block 8 (chart 2.1.0). The run against a real cluster follows in block 11 together with the deployment, not locally (decision of 2026-12-06). With an older chart or RBAC the list is logged as forbidden and every route with a Gateway logs a warning. Groups with the same name from Ingress, HTTPRoute and `Application` are merged (decision G).
 - **Module path, image and chart** still point to `toboshii` (`go.mod`, `ghcr.io/toboshii/hajimari`, `Chart.yaml`). The switch to `github.com/BlauerFasan/hajimari` and `ghcr.io/blauerfasan/hajimari` is a block of its own in `plan.md` (block 10).
@@ -47,9 +58,9 @@ Always apply, for every tool. Reasons and details: `agent-docs/workflow.md`.
 ## Stack
 
 - **Backend:** Go (`go.mod`: 1.26.0, the image builds with 1.26, decision N in `plan.md`), chi (router), viper (configuration with hot reload), logrus (logging), client-go (Kubernetes, typed and dynamic for the CRD)
-- **Frontend:** SvelteKit (pre-release `1.0.0-next`), Svelte 3, TypeScript strict, Vite, `adapter-static`. The build in `frontend/build/` is embedded into the binary with `go:embed`
+- **Frontend:** SvelteKit (pre-release `1.0.0-next`), Svelte 3 (3.59.2), TypeScript strict, Vite, `adapter-static`. The build in `frontend/build/` is embedded into the binary with `go:embed`
 - **Storage:** user start pages as YAML files in `/data/<id>.yaml`, in memory with `MEMORY=true` (development)
-- **Operations:** one container (Alpine, `tini`, user `hajimari`), port 3000, Helm chart in `charts/hajimari` based on the bjw-s library `common`. Reads Ingresses, Namespaces, EndpointSlices and `applications.hajimari.io` in the cluster, only `get` and `list`
+- **Operations:** one container (Alpine 3.25, `tini`, user `hajimari`, the frontend is built with Node 24 in the build stage), port 3000, Helm chart in `charts/hajimari` based on the bjw-s library `common`. Reads Ingresses, Namespaces, EndpointSlices and `applications.hajimari.io` in the cluster, only `get` and `list`
 - **Dependencies:** Renovate as GitHub App (`.github/renovate.json5`, presets in `.github/renovate/`), no Renovate workflow
 
 ## Repo map
@@ -141,11 +152,14 @@ Prerequisites: `make deps` and a C compiler (`gcc`, for the race detector throug
 ```bash
 make check                                # expected: exit code 0
 make chart-check                          # only for chart changes, needs helm, expected: exit code 0
+make image-scan                           # for changes of the Dockerfile or the dependencies, needs docker, expected: exit code 0
 ```
 
 `make check` builds the frontend (needed for `go:embed`) and runs `gofmt -l -s`, `go vet`, `go test -race -cover` (with `CGO_ENABLED=1`), `svelte-check`, `golangci-lint` and `govulncheck`, the last two with fixed versions from the `Makefile`. It stops at the first failing step. Expected today: `0 issues.` from `golangci-lint` and `Your code is affected by 0 vulnerabilities.` from `govulncheck`.
 
 `make chart-check` loads the library `common` (`helm dependency update`, `Chart.lock` is not versioned), runs `helm lint` and `helm template` with `ci/ct-values.yaml`, and fails if `charts/hajimari/README.md` differs from what `helm-docs` (fixed version in the `Makefile`) generates.
+
+`make image-scan` builds the image, exports it with `docker save` and scans the tar with Trivy (pinned by digest in the `Makefile`, without access to the docker socket): first every finding, then exit code 1 for every finding that has a fix.
 
 Report with the actual output, not with "should be green". A new finding is never "known". As soon as a block in `plan.md` fixes a known finding, update it here and under "Status".
 

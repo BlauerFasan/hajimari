@@ -4,6 +4,10 @@
 GOLANGCI_LINT_VERSION := v2.15.0
 GOVULNCHECK_VERSION := v1.10.0
 HELM_DOCS_VERSION := v1.15.1
+# Image scanner for `make image-scan` (plan.md, block 13), run through docker. Pinned by digest: the Trivy
+# ecosystem had a supply chain incident in March 2026 (GHSA-69fq-xp46-6x23). It gets no access to the docker socket.
+TRIVY_IMAGE := docker.io/aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb
+IMAGE ?= hajimari:scan
 
 .PHONY: help
 # From: http://disq.us/p/16327nq
@@ -57,6 +61,15 @@ check: ## Run all local checks (needs `make deps`)
 	npm run check --prefix frontend/
 	go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(GOLANGCI_LINT_VERSION) run --max-same-issues=0 --max-issues-per-linter=0 ./...
 	go run golang.org/x/vuln/cmd/govulncheck@$(GOVULNCHECK_VERSION) ./...
+
+.PHONY: image-scan
+image-scan: ## Build the image and scan it for known vulnerabilities (needs docker)
+	docker build -t $(IMAGE) .
+	mkdir -p tmp
+	docker save $(IMAGE) -o tmp/image.tar
+	@# First every finding, then fail only on findings that have a fix
+	docker run --rm -v "$(CURDIR)/tmp/image.tar:/image.tar:ro" -v hajimari-trivy-cache:/root/.cache/trivy $(TRIVY_IMAGE) image --input /image.tar --scanners vuln --quiet
+	docker run --rm -v "$(CURDIR)/tmp/image.tar:/image.tar:ro" -v hajimari-trivy-cache:/root/.cache/trivy $(TRIVY_IMAGE) image --input /image.tar --scanners vuln --quiet --ignore-unfixed --exit-code 1
 
 .PHONY: chart-check
 chart-check: ## Check the Helm chart (needs helm)
