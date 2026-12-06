@@ -318,6 +318,20 @@ func warningMessages(hook *logtest.Hook) []string {
 	return messages
 }
 
+// hasWarningWithAll reports whether one warning contains all parts.
+func hasWarningWithAll(hook *logtest.Hook, parts []string) bool {
+	for _, message := range warningMessages(hook) {
+		all := true
+		for _, part := range parts {
+			all = all && strings.Contains(message, part)
+		}
+		if all {
+			return true
+		}
+	}
+	return false
+}
+
 // Decision C: a sectionName the Gateway does not have gives https:// with a warning.
 func TestURL_SectionNameNotInGateway_HTTPSWithWarning(t *testing.T) {
 	logger, hook := logtest.NewNullLogger()
@@ -335,15 +349,7 @@ func TestURL_SectionNameNotInGateway_HTTPSWithWarning(t *testing.T) {
 		t.Errorf("URL = %q, want %q", got, want)
 	}
 	want := []string{"vaultwarden", "network/envoy-external", `"https"`}
-	found := false
-	for _, message := range warningMessages(hook) {
-		all := true
-		for _, part := range want {
-			all = all && strings.Contains(message, part)
-		}
-		found = found || all
-	}
-	if !found {
+	if !hasWarningWithAll(hook, want) {
 		t.Errorf("warnings = %q, want one with %q", warningMessages(hook), want)
 	}
 }
@@ -408,5 +414,28 @@ func TestURL_WithoutSectionName_HTTPAndHTTPSForTheSameHost_HTTPS(t *testing.T) {
 
 	if got, want := apps[0].URL, "https://a.example"; got != want {
 		t.Errorf("URL = %q, want %q", got, want)
+	}
+}
+
+// Decision H: without sectionName and without a listener for the hostname: https:// with a warning.
+func TestURL_WithoutSectionName_NoListenerForTheHostname_HTTPSWithWarning(t *testing.T) {
+	logger, hook := logtest.NewNullLogger()
+
+	apps := listAppsWithLogger(t, config.Config{DefaultEnable: true}, logger,
+		newRouteWithoutSectionName("c.example"),
+		newGateway("network", "envoy-mixed",
+			listener{name: "a", protocol: "HTTP", hostname: "a.example"},
+		),
+	)
+	if len(apps) != 1 {
+		t.Fatalf("apps = %+v, want one app", apps)
+	}
+
+	if got, want := apps[0].URL, "https://c.example"; got != want {
+		t.Errorf("URL = %q, want %q", got, want)
+	}
+	want := []string{"default/web", "network/envoy-mixed", `"c.example"`}
+	if !hasWarningWithAll(hook, want) {
+		t.Errorf("warnings = %q, want one with %q", warningMessages(hook), want)
 	}
 }

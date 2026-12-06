@@ -108,7 +108,12 @@ func (al *List) scheme(route unstructured.Unstructured, hostname string) string 
 	}
 	listeners, _, _ := unstructured.NestedSlice(gateway.Object, "spec", "listeners")
 	if sectionName == "" {
-		return schemeForHostname(listeners, hostname)
+		scheme, found := schemeForHostname(listeners, hostname)
+		if !found {
+			al.logger.Warnf("HTTPRoute %s/%s: Gateway %s/%s has no listener for hostname %q, using https://",
+				route.GetNamespace(), route.GetName(), namespace, name, hostname)
+		}
+		return scheme
 	}
 	for _, l := range listeners {
 		listener, _ := l.(map[string]any)
@@ -127,8 +132,9 @@ func (al *List) scheme(route unstructured.Unstructured, hostname string) string 
 }
 
 // schemeForHostname returns https:// if one of the listeners for hostname is HTTPS,
-// http:// if they are all HTTP (decision H).
-func schemeForHostname(listeners []any, hostname string) string {
+// http:// if they are all HTTP (decision H). found is false if no listener is for
+// hostname, the scheme is then https://.
+func schemeForHostname(listeners []any, hostname string) (scheme string, found bool) {
 	matched := false
 	for _, l := range listeners {
 		listener, _ := l.(map[string]any)
@@ -138,14 +144,14 @@ func schemeForHostname(listeners []any, hostname string) string {
 			continue
 		}
 		if protocol == "HTTPS" {
-			return "https://"
+			return "https://", true
 		}
 		matched = true
 	}
 	if matched {
-		return "http://"
+		return "http://", true
 	}
-	return "https://"
+	return "https://", false
 }
 
 // Get returns the apps currently present in List

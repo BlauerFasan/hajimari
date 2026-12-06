@@ -224,7 +224,7 @@ URL (decision C):
 - [x] `parentRef` with a `sectionName` that does not exist in the Gateway: `https://` with a warning (decision C)
 - [x] Mixed Gateway without `sectionName` in the `parentRef`: listener `HTTP` for `a.example`, listener `HTTPS` for `b.example`. Route with hostname `a.example`: `http://a.example`. Route with hostname `b.example`: `https://b.example` (decision H)
 - [x] Without `sectionName`, two matching listeners (`HTTP` and `HTTPS` for the same host, typically ports 80 and 443): `https://` (decision H)
-- [ ] Without `sectionName`, no listener matches the hostname of the route: `https://` with a warning (decision H)
+- [x] Without `sectionName`, no listener matches the hostname of the route: `https://` with a warning (decision H)
 - [ ] A route with `hostnames: [a.example, b.example]`, mixed Gateway without `sectionName` (`HTTP` only for `a.example`, `HTTPS` only for `b.example`): URL `http://a.example`, not `https://a.example` (listener and URL belong to the same host)
 - [ ] Without `sectionName`, listener with wildcard `*.example` and protocol `HTTPS`: a route with `c.example` gets `https://c.example`
 - [ ] Without `sectionName`, a listener without hostname and protocol `HTTP`: a route with `d.example` gets `http://d.example` (decision H, a listener without hostname matches every host)
