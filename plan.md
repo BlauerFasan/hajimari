@@ -277,16 +277,18 @@ Remote: `github.com/BlauerFasan/hajimari` (decision I). The human sets up the ru
 
 - **I** (2026-12-05): the repo is `github.com/BlauerFasan/hajimari` (former fork), module path `github.com/BlauerFasan/hajimari`, image `ghcr.io/blauerfasan/hajimari` (GHCR requires lowercase). `main` has been reset to `b07024d`. On GitHub the repo has been detached from the fork network of the original (no longer a fork). The earlier state in the fork (Renovate updates, move to SvelteKit 2, Vite 5, TypeScript 6, Node 25, new Actions, up to `a9bcc0c`) is not adopted and stays on the branch `archiv/fork-2026-04` as a template for later updates.
 
+- **P** (2026-12-06, decided by the human): the reference to the original is a new line in `README.md`. History documents (`docs/adr/`, `docs/plan/`, `plan.md`, the description of the original in `AGENTS.md`) keep naming `toboshii/hajimari`, ADRs are not rewritten. `LICENSE` contains no `toboshii` and stays as it is. All GitHub links in the app, the README and the chart point to `github.com/BlauerFasan/hajimari`. `maintainers` in `Chart.yaml`: `name: BlauerFasan`, `url: https://github.com/BlauerFasan`, no email address. The `grep` test is the final check of the block, after the tests for the workflows and the chart.
+
 **Goal:** nothing in the repo points to `toboshii` anymore, except the reference to the original (ADR 0002).
 
 **Scope:** the API group `hajimari.io` and the annotations stay (ADR 0002).
 
 ### Tests
 
-- [ ] `go.mod` and all imports with the new module path, `make check` green
-- [ ] `grep -rn toboshii` only finds the reference to the original in `README.md` and `LICENSE`
-- [ ] `ci.yaml` and `release.yaml` push to the new registry, `Dockerfile` has the new `org.opencontainers.image.source`
+- [x] `go.mod` and all imports with the new module path, `make check` green
+- [x] `ci.yaml` and `release.yaml` push to the new registry, `Dockerfile` has the new `org.opencontainers.image.source`
 - [ ] `Chart.yaml` (`home`, `sources`, `icon`, `maintainers`) and `values.yaml` (`image.repository`) point to the new address, chart version bumped
+- [ ] `grep -rn toboshii` only finds the reference to the original (decision P): a new line in `README.md` ("continued from `toboshii/hajimari`", ADR 0002), `docs/adr/`, `docs/plan/`, `plan.md` and the description of the original in `AGENTS.md`. Everything else points to `BlauerFasan`: links in the frontend (`+error.svelte`, `Modal.svelte`), CI badge in `README.md`, sample `Application` in `README.md` and the chart, `.github/CODEOWNERS` (`@BlauerFasan`), the status in `AGENTS.md`
 - [ ] A **published GitHub release** (trigger of `release.yaml`: `release: published`, a tag alone is not enough) builds and publishes the image with HTTPRoute support, the digest of the image index and the digests of the platform manifests (`linux/amd64`, `linux/arm64`) are noted in the release. `image.tag` in `values.yaml` and `appVersion` in `Chart.yaml` name exactly this tag (fixed at `v0.3.1` today)
 - [ ] `helm template` with the defaults: the Deployment references exactly `<new registry>/hajimari:<published tag>`
 - [ ] `ci.yaml` and `release.yaml` run on `ubuntu-latest` (found 2026-12-06: the runner `ubuntu-20.04` no longer exists, the runs of `ci.yaml` after the merges of #10, #11 and #13 stay `queued`, original PR #146). A push to `main` builds the image
@@ -392,4 +394,5 @@ Images (`Dockerfile`):
 - `handlers/apps.go` (found 2026-12-06, not yet proven by a test): the merge of the custom apps removes entries from `customApps` while ranging over it, custom groups can be skipped or handled twice
 - `handlers/apps.go` (found 2026-12-06, not yet proven by a test): after an error from the custom apps the handler renders the error and then still the list (missing `return`)
 - `watch` instead of polling every 60 s
+- `make check` fails sporadically with a data race in the log hook `onrik/logrus/filename` (found 2026-12-06 in block 10, 1 of 5 runs of `go test -race ./internal/handlers/` on `ff21193`): `Hook.Fire` writes to a package variable and `entry.Logger.Formatter` without a lock, triggered by the background cache updater in `services/app.go` logging at the same time as a test. Fix or replace the hook
 - Real client IP in the request log behind a proxy (found 2026-12-06 in block 12): chi's `ClientIPFromXFFTrustedProxies` with a new setting for the proxy address ranges (default: none, so behavior as after block 12), the request log reads the IP from `GetClientIP` instead of `r.RemoteAddr`. New key: default in `SetDefaults`, `config.yaml.example`, chart
