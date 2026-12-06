@@ -271,3 +271,29 @@ func TestURL_PathOfTheFirstRule(t *testing.T) {
 		})
 	}
 }
+
+// Without namespace in the parentRef the Gateway is in the namespace of the route.
+// The listener has the protocol HTTP, so the URL shows whether the Gateway was found
+// (https:// would be the default for a Gateway that cannot be read).
+func TestURL_ParentRefWithoutNamespace_GatewayInNamespaceOfRoute(t *testing.T) {
+	route := newSampleRoute("vaultwarden", nil)
+	unstructured.RemoveNestedField(route.Object, "spec", "parentRefs")
+	if err := unstructured.SetNestedSlice(route.Object, []any{map[string]any{
+		"name":        "envoy-internal",
+		"sectionName": "http",
+	}}, "spec", "parentRefs"); err != nil {
+		t.Fatalf("set parentRefs: %v", err)
+	}
+
+	apps := listApps(t, config.Config{DefaultEnable: true},
+		route,
+		newGateway(testNamespace, "envoy-internal", listener{name: "http", protocol: "HTTP"}),
+	)
+	if len(apps) != 1 {
+		t.Fatalf("apps = %+v, want one app", apps)
+	}
+
+	if got, want := apps[0].URL, "http://angou.example"; got != want {
+		t.Errorf("URL = %q, want %q", got, want)
+	}
+}

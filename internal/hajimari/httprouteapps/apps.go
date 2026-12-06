@@ -90,6 +90,10 @@ func (al *List) scheme(route unstructured.Unstructured) string {
 	parentRef, _ := parentRefs[0].(map[string]any)
 	name, _, _ := unstructured.NestedString(parentRef, "name")
 	namespace, _, _ := unstructured.NestedString(parentRef, "namespace")
+	if namespace == "" {
+		// As in the Gateway API: without namespace the Gateway is in the namespace of the route
+		namespace = route.GetNamespace()
+	}
 	sectionName, _, _ := unstructured.NestedString(parentRef, "sectionName")
 
 	gateway, err := al.dynClient.Resource(httproutes.GatewayResource).Namespace(namespace).
