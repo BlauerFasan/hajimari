@@ -235,7 +235,7 @@ URL (decision C):
 
 Display and status:
 
-- [ ] Name from `hajimari.io/appName`, otherwise the name of the route. Group from `hajimari.io/group`, otherwise the namespace. Icon, info and `targetBlank` from the annotations as for Ingress
+- [x] Name from `hajimari.io/appName`, otherwise the name of the route. Group from `hajimari.io/group`, otherwise the namespace. Icon, info and `targetBlank` from the annotations as for Ingress
 - [ ] Status: `backendRef` `vaultwarden` with two endpoints, one ready: total 2, available 1. With `hajimari.io/statusCheckEnabled: "false"`: without status
 - [ ] `backendRef` into another namespace or to something other than a service: does not count for the status, the app still appears
 - [ ] `GET /apps` with an Ingress and an HTTPRoute in different groups: both apps in their groups

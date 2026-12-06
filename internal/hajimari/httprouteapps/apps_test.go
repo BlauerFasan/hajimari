@@ -654,3 +654,59 @@ func TestURL_RouteWithoutHostnamesAndSectionName_Empty(t *testing.T) {
 		t.Errorf("URL = %q, want empty", got)
 	}
 }
+
+// Name, group, icon, info and targetBlank from the annotations as for Ingresses.
+func TestDisplay_FromAnnotations(t *testing.T) {
+	t.Run("with annotations", func(t *testing.T) {
+		apps := listApps(t, config.Config{DefaultEnable: true},
+			newSampleRoute("vaultwarden", map[string]string{
+				annotations.HajimariAppNameAnnotation:     "Vaultwarden",
+				annotations.HajimariGroupAnnotation:       "Security",
+				annotations.HajimariIconAnnotation:        "mdi:lock",
+				annotations.HajimariInfoAnnotation:        "Passwords",
+				annotations.HajimariTargetBlankAnnotation: "true",
+			}),
+		)
+		if len(apps) != 1 {
+			t.Fatalf("apps = %+v, want one app", apps)
+		}
+		got := apps[0]
+		if got.Name != "Vaultwarden" || got.Icon != "mdi:lock" || got.Info != "Passwords" || !got.TargetBlank {
+			t.Errorf("app = %+v, want name Vaultwarden, icon mdi:lock, info Passwords, targetBlank true", got)
+		}
+		if groups := listGroups(t, config.Config{DefaultEnable: true}, newSampleRoute("vaultwarden", map[string]string{
+			annotations.HajimariGroupAnnotation: "Security",
+		})); len(groups) != 1 || groups[0] != "Security" {
+			t.Errorf("groups = %q, want [Security]", groups)
+		}
+	})
+
+	t.Run("without annotations", func(t *testing.T) {
+		apps := listApps(t, config.Config{DefaultEnable: true}, newSampleRoute("vaultwarden", nil))
+		if len(apps) != 1 {
+			t.Fatalf("apps = %+v, want one app", apps)
+		}
+		got := apps[0]
+		if got.Name != "vaultwarden" || got.Icon != "" || got.Info != "" || got.TargetBlank {
+			t.Errorf("app = %+v, want name vaultwarden, no icon, no info, targetBlank false", got)
+		}
+		if groups := listGroups(t, config.Config{DefaultEnable: true}, newSampleRoute("vaultwarden", nil)); len(groups) != 1 || groups[0] != testNamespace {
+			t.Errorf("groups = %q, want [%s]", groups, testNamespace)
+		}
+	})
+}
+
+// listGroups returns the names of the groups of the apps from the given objects.
+func listGroups(t *testing.T, appConfig config.Config, objects ...runtime.Object) []string {
+	t.Helper()
+	logger, _ := logtest.NewNullLogger()
+	groups, err := NewList(newFakeClient(t, objects...), appConfig, logger).Populate(testNamespace).Get()
+	if err != nil {
+		t.Fatalf("list apps: %v", err)
+	}
+	var names []string
+	for _, group := range groups {
+		names = append(names, group.Group)
+	}
+	return names
+}

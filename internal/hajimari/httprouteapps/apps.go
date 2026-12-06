@@ -49,9 +49,13 @@ func (al *List) Populate(namespaces ...string) *List {
 		if len(al.appConfig.InstanceName) != 0 && !filters.ByInstanceAnnotation(route.GetAnnotations(), al.appConfig) {
 			continue
 		}
-		al.items = appgroups.Add(al.items, route.GetNamespace(), models.App{
-			Name: route.GetName(),
-			URL:  al.routeURL(route),
+		wrapper := wrappers.NewResourceWrapper(&route)
+		al.items = appgroups.Add(al.items, wrapper.GetGroup(), models.App{
+			Name:        wrapper.GetName(),
+			Icon:        wrapper.GetAnnotationValue(annotations.HajimariIconAnnotation),
+			URL:         al.routeURL(route),
+			Info:        wrapper.GetInfo(),
+			TargetBlank: wrapper.GetTargetBlank(),
 		})
 	}
 

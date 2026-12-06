@@ -67,7 +67,7 @@ Always apply, for every tool. Reasons and details: `agent-docs/workflow.md`.
 | `internal/hajimari/crdapps/` | Apps from the custom resource `Application` |
 | `internal/hajimari/httprouteapps/` | Apps from Gateway API HTTPRoutes (block 7, in progress) |
 | `internal/hajimari/customapps/` | Apps from `customApps` in the configuration |
-| `internal/kube/` | Client (in cluster or `KUBECONFIG`), lists (Ingress, `Application`, HTTPRoute), wrappers (Ingress and Application → App), namespace selection, replica status |
+| `internal/kube/` | Client (in cluster or `KUBECONFIG`), lists (Ingress, `Application`, HTTPRoute), wrappers (`ResourceWrapper` for name, group and annotations of any resource, Ingress and Application → App), namespace selection, replica status |
 | `internal/annotations/` | The `hajimari.io/*` annotations |
 | `internal/models/` | API data types (app, group, bookmark, start page, theme, search provider) |
 | `frontend/` | SvelteKit app, API types in `src/lib/types.ts`, `frontend.go` embeds `build/` |
