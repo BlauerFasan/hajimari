@@ -1,0 +1,50 @@
+// Package httprouteapps turns Gateway API HTTPRoutes into hajimari apps, with
+// the same hajimari.io annotations and filters as for Ingresses.
+package httprouteapps
+
+import (
+	"github.com/toboshii/hajimari/internal/config"
+	"github.com/toboshii/hajimari/internal/hajimari/appgroups"
+	"github.com/toboshii/hajimari/internal/hajimari/filters"
+	"github.com/toboshii/hajimari/internal/kube/lists/httproutes"
+	"github.com/toboshii/hajimari/internal/models"
+	"k8s.io/client-go/dynamic"
+)
+
+// List is used for listing hajimari apps from HTTPRoutes
+type List struct {
+	appConfig config.Config
+	err       error // Used for forwarding errors
+	items     []models.AppGroup
+	dynClient dynamic.Interface
+}
+
+// NewList creates a new instance of the apps lister
+func NewList(dynClient dynamic.Interface, appConfig config.Config) *List {
+	return &List{
+		appConfig: appConfig,
+		dynClient: dynClient,
+	}
+}
+
+// Populate fills the list with the apps from the HTTPRoutes in the given namespaces
+func (al *List) Populate(namespaces ...string) *List {
+	routes, err := httproutes.NewList(al.dynClient).Populate(namespaces...).Get()
+	al.err = err
+
+	for _, route := range routes {
+		if !filters.ByEnableAnnotation(route.GetAnnotations(), al.appConfig) {
+			continue
+		}
+		al.items = appgroups.Add(al.items, route.GetNamespace(), models.App{
+			Name: route.GetName(),
+		})
+	}
+
+	return al
+}
+
+// Get returns the apps currently present in List
+func (al *List) Get() ([]models.AppGroup, error) {
+	return al.items, al.err
+}

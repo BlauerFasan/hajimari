@@ -25,7 +25,7 @@ Sources: `AGENTS.md` ("Goal", "Status", "Core domain rules"), ADR 0002, ADR 0003
 | 4 | Characterization tests backend | ADR 0002 | done |
 | 5 | Fix bugs before the extension | ADR 0003, review 2026-12-05 | done |
 | 6 | Filters, replica status and groups independent of Ingress (Tidy First) | Preparation for 7 | done |
-| 7 | HTTPRoutes as apps | Goal, decisions C, D, E, G, H | open |
+| 7 | HTTPRoutes as apps | Goal, decisions C, D, E, G, H | in progress |
 | 8 | Chart: RBAC for HTTPRoutes and Gateways | Goal, ADR 0003 | open |
 | 9 | CI for pull requests | ADR 0001 | open |
 | 10 | Own namespace (module, image, chart) | ADR 0002, decision F | open, decision I made |
@@ -208,7 +208,7 @@ All with fake clients (dynamic for HTTPRoute and Gateway, typed for EndpointSlic
 
 Discovery:
 
-- [ ] `defaultEnable: false`, sample route with `hajimari.io/enable: "true"`: appears as an app
+- [x] `defaultEnable: false`, sample route with `hajimari.io/enable: "true"`: appears as an app
 - [ ] Same filter rules as for Ingress: `defaultEnable: true` without annotation appears, `hajimari.io/enable: "false"` does not appear, `instanceName` with `hajimari.io/instance` as in block 4
 - [ ] Route in a namespace outside `namespaceSelector`: does not appear
 - [ ] The HTTPRoute CRD is missing in the cluster (the list returns "not found"): Ingress apps and `Application` apps appear unchanged, no error in the log (decision D)

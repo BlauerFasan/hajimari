@@ -1,0 +1,102 @@
+package httprouteapps
+
+import (
+	"testing"
+
+	"github.com/toboshii/hajimari/internal/annotations"
+	"github.com/toboshii/hajimari/internal/config"
+	"github.com/toboshii/hajimari/internal/models"
+	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
+	"k8s.io/apimachinery/pkg/runtime"
+	"k8s.io/apimachinery/pkg/runtime/schema"
+	dynamicfake "k8s.io/client-go/dynamic/fake"
+)
+
+const testNamespace = "default"
+
+// Spelled out instead of httproutes.Resource, so a wrong resource in the code fails the test.
+var httpRouteResource = schema.GroupVersionResource{
+	Group:    "gateway.networking.k8s.io",
+	Version:  "v1",
+	Resource: "httproutes",
+}
+
+// newSampleRoute returns the sample route of plan.md block 7 named name in
+// testNamespace: hostname angou.example, parentRef to Gateway envoy-external
+// in namespace network with sectionName https, rule with PathPrefix /,
+// backendRef to service vaultwarden.
+func newSampleRoute(name string, routeAnnotations map[string]string) *unstructured.Unstructured {
+	metadata := map[string]any{
+		"name":      name,
+		"namespace": testNamespace,
+	}
+	if routeAnnotations != nil {
+		values := make(map[string]any, len(routeAnnotations))
+		for k, v := range routeAnnotations {
+			values[k] = v
+		}
+		metadata["annotations"] = values
+	}
+	return &unstructured.Unstructured{Object: map[string]any{
+		"apiVersion": "gateway.networking.k8s.io/v1",
+		"kind":       "HTTPRoute",
+		"metadata":   metadata,
+		"spec": map[string]any{
+			"hostnames": []any{"angou.example"},
+			"parentRefs": []any{map[string]any{
+				"name":        "envoy-external",
+				"namespace":   "network",
+				"sectionName": "https",
+			}},
+			"rules": []any{map[string]any{
+				"matches": []any{map[string]any{
+					"path": map[string]any{"type": "PathPrefix", "value": "/"},
+				}},
+				"backendRefs": []any{map[string]any{
+					"name": "vaultwarden",
+					"port": int64(80),
+				}},
+			}},
+		},
+	}}
+}
+
+// listApps lists the apps from the given objects through the public interface of the package.
+func listApps(t *testing.T, appConfig config.Config, objects ...runtime.Object) []models.App {
+	t.Helper()
+	client := dynamicfake.NewSimpleDynamicClientWithCustomListKinds(runtime.NewScheme(),
+		map[schema.GroupVersionResource]string{httpRouteResource: "HTTPRouteList"},
+		objects...,
+	)
+	groups, err := NewList(client, appConfig).Populate(testNamespace).Get()
+	if err != nil {
+		t.Fatalf("list apps: %v", err)
+	}
+	var apps []models.App
+	for _, group := range groups {
+		apps = append(apps, group.Apps...)
+	}
+	return apps
+}
+
+func appNames(apps []models.App) []string {
+	var names []string
+	for _, app := range apps {
+		names = append(names, app.Name)
+	}
+	return names
+}
+
+func TestDefaultEnableFalse_RouteWithEnableAnnotationTrue_IsShown(t *testing.T) {
+	appConfig := config.Config{DefaultEnable: false}
+
+	names := appNames(listApps(t, appConfig,
+		newSampleRoute("vaultwarden", map[string]string{annotations.HajimariEnableAnnotation: "true"}),
+		// Counter-check: without the annotation a route does not appear.
+		newSampleRoute("hidden", nil),
+	))
+
+	if len(names) != 1 || names[0] != "vaultwarden" {
+		t.Errorf("apps = %v, want [vaultwarden]", names)
+	}
+}
