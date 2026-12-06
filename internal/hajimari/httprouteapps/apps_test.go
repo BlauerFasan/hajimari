@@ -505,3 +505,18 @@ func TestURL_WithoutSectionName_WildcardListener_NotForTheDomainItself(t *testin
 		t.Errorf("warnings = %q, want one with %q", warningMessages(hook), want)
 	}
 }
+
+// Decision H: a listener without hostname matches every host.
+func TestURL_WithoutSectionName_ListenerWithoutHostname(t *testing.T) {
+	apps := listApps(t, config.Config{DefaultEnable: true},
+		newRouteWithoutSectionName("d.example"),
+		newGateway("network", "envoy-mixed", listener{name: "http", protocol: "HTTP"}),
+	)
+	if len(apps) != 1 {
+		t.Fatalf("apps = %+v, want one app", apps)
+	}
+
+	if got, want := apps[0].URL, "http://d.example"; got != want {
+		t.Errorf("URL = %q, want %q", got, want)
+	}
+}

@@ -160,9 +160,13 @@ func (al *List) Get() ([]models.AppGroup, error) {
 }
 
 // hostnameMatches reports whether a listener with listenerHostname accepts hostname:
-// the same name, or a wildcard *.example for any name with at least one more label
-// in front (c.example, not example), as in the Gateway API.
+// a listener without hostname accepts every name, otherwise the same name, or a
+// wildcard *.example any name with at least one more label in front (c.example,
+// not example), as in the Gateway API.
 func hostnameMatches(listenerHostname, hostname string) bool {
+	if listenerHostname == "" {
+		return true
+	}
 	if strings.HasPrefix(listenerHostname, "*") {
 		// ".example": the dot requires at least one more label in front
 		return strings.HasSuffix(hostname, listenerHostname[1:])
