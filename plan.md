@@ -28,11 +28,12 @@ Sources: `AGENTS.md` ("Goal", "Status", "Core domain rules"), ADR 0002, ADR 0003
 | 7 | HTTPRoutes as apps | Goal, decisions C, D, E, G, H | done, run against the cluster moved to 11 |
 | 8 | Chart: RBAC for HTTPRoutes and Gateways | Goal, ADR 0003 | done, run against the cluster moved to 11 |
 | 9 | CI for pull requests | ADR 0001 | done |
-| 10 | Own namespace (module, image, chart) | ADR 0002, decision F | open, decision I made |
+| 10 | Own namespace (module, image, chart) | ADR 0002, decision F | waits for 13, decision I made |
 | 11 | Deployment in `home-ops` | Decision F | 👤 after 10, change in the repo `home-ops` |
 | 12 | Security updates of dependencies | Decisions J, N | done |
+| 13 | Dependency updates without migration | Review of the open PRs in the original, decision O | open, before 10 |
 
-**Order:** 1 and 2 first, so every further step can be checked with `make check`. 4 captures today's behavior, 5 fixes individual bugs in a targeted way (test first each time), 6 restructures without behavior change, 7 adds HTTPRoutes. 9 and 10 can run in parallel (remote since 2026-12-05, decision I). 12 before 10, so the published image no longer contains the known vulnerabilities. 11 last.
+**Order:** 1 and 2 first, so every further step can be checked with `make check`. 4 captures today's behavior, 5 fixes individual bugs in a targeted way (test first each time), 6 restructures without behavior change, 7 adds HTTPRoutes. 9 and 10 can run in parallel (remote since 2026-12-05, decision I). 12 and 13 before 10, so the published image no longer contains the known vulnerabilities. 11 last.
 
 ## Block 1: Fix known findings
 
@@ -272,6 +273,8 @@ Remote: `github.com/BlauerFasan/hajimari` (decision I). The human sets up the ru
 
 ## Block 10: Own namespace
 
+**Blocked:** waits for block 13 (order in the overview: 12 and 13 before 10). Until block 13 is done, "go" moves on to block 13.
+
 **Decisions:**
 
 - **I** (2026-12-05): the repo is `github.com/BlauerFasan/hajimari` (former fork), module path `github.com/BlauerFasan/hajimari`, image `ghcr.io/blauerfasan/hajimari` (GHCR requires lowercase). `main` has been reset to `b07024d`. On GitHub the repo has been detached from the fork network of the original (no longer a fork). The earlier state in the fork (Renovate updates, move to SvelteKit 2, Vite 5, TypeScript 6, Node 25, new Actions, up to `a9bcc0c`) is not adopted and stays on the branch `archiv/fork-2026-04` as a template for later updates.
@@ -288,6 +291,9 @@ Remote: `github.com/BlauerFasan/hajimari` (decision I). The human sets up the ru
 - [ ] `Chart.yaml` (`home`, `sources`, `icon`, `maintainers`) and `values.yaml` (`image.repository`) point to the new address, chart version bumped
 - [ ] A **published GitHub release** (trigger of `release.yaml`: `release: published`, a tag alone is not enough) builds and publishes the image with HTTPRoute support, the digest of the image index and the digests of the platform manifests (`linux/amd64`, `linux/arm64`) are noted in the release. `image.tag` in `values.yaml` and `appVersion` in `Chart.yaml` name exactly this tag (fixed at `v0.3.1` today)
 - [ ] `helm template` with the defaults: the Deployment references exactly `<new registry>/hajimari:<published tag>`
+- [ ] `ci.yaml` and `release.yaml` run on `ubuntu-latest` (found 2026-12-06: the runner `ubuntu-20.04` no longer exists, the runs of `ci.yaml` after the merges of #10, #11 and #13 stay `queued`, original PR #146). A push to `main` builds the image
+- [ ] The actions in `ci.yaml`, `release.yaml` and `release-chart.yaml` on their current major version, pinned to the commit SHA (original PRs #216 to #219 `docker/*`, #235 `checkout`, #221 `setup-helm`, #157 `chart-releaser`), `set-output` replaced by `$GITHUB_OUTPUT`, minimal `permissions:`
+- [ ] `release-chart.yaml` with `permissions: contents: write`: the chart release is created (found 2026-12-06: after the merge of #10 `403 Resource not accessible by integration` when creating `hajimari-helm-chart-2.1.0`)
 
 ## Block 11: Deployment in `home-ops`
 
@@ -327,6 +333,42 @@ Remote: `github.com/BlauerFasan/hajimari` (decision I). The human sets up the ru
 - [x] Counter-check: run against the old `go.mod` and `go.sum` (`git stash` of the updates), `make check` exits with an error code (done with `go.mod` and `go.sum` of `7d80816`, before the module updates: `Your code is affected by 10 vulnerabilities from 2 modules.`, `make: *** [Makefile:59: check] Error 1`, exit code 2)
 - [x] Changelog entry for the updates. `AGENTS.md` ("Status", "Definition of Done") no longer names the vulnerabilities
 
+## Block 13: Dependency updates without migration
+
+**Goal:** the dependencies that can be raised without a migration are current, so the runtime image published in block 10 contains no known vulnerability that can be fixed without a migration: neither in the Go binary, nor in the embedded frontend, nor in the Alpine packages. Node is only a build tool in the build stage, not part of the runtime image.
+
+**Scope:** Go modules without client-go (decision E), frontend packages without a major jump, the base images in the `Dockerfile`. No SvelteKit, Svelte, Vite or TypeScript major (separate stage, "Later"), no client-go. Each line raises one dependency (or one group that only works together) to the version the line names, `make check` green, a commit `fix(deps):` of its own. If an update pulls client-go or needs a major jump of another package: stop and ask.
+
+**Decision:**
+
+- **O** (2026-12-06, review of the 51 open PRs in `toboshii/hajimari`, all recommendations accepted by the human): only updates without a migration now. The frontend migration (SvelteKit 2 or later, Svelte 5, Vite, TypeScript) is a separate stage afterwards, template `archiv/fork-2026-04` (decision I). All Go updates without client-go. Node in the build stage of the `Dockerfile`: 24 (LTS, the version of CI and of the local check). Base image: Alpine 3.25. Renovate runs as GitHub App (#15). Original PRs that are done or obsolete: #201 and #123 (block 12), #121, #131, #136, #237, #238 (workflows removed in #11), #128, #148, #204, #207, #254 (workflows removed in #15), #40 (favicon for the old `web/` structure, `frontend/static/favicon.png` exists).
+
+### Tests
+
+Go (each: `make check` green, `govulncheck` without finding):
+
+- [ ] `github.com/sirupsen/logrus` v1.9.2 → v1.9.3 (GO-2025-4188, original PR #212)
+- [ ] `golang.org/x/net` v0.60.0 → v0.62.0 (GO-2026-6866, GO-2026-6860, not reachable today). Afterwards GO-2025-4188, GO-2026-6866 and GO-2026-6860 no longer appear in `govulncheck -show verbose`. Every remaining finding is documented with module, version, reachable or not, and the reason it is deferred (today expected: `oauth2` and `protobuf` through client-go, decision E). A finding that is new since the review is classified, not only compared against this list
+- [ ] `github.com/go-chi/render` → v1.0.3 (#145): the API tests of `/startpage`, `/bookmarks` and `/apps` unchanged
+- [ ] `github.com/go-chi/cors` → v1.2.2 (#202): first a characterization test on the current version, a preflight request (`OPTIONS` with `Origin` and `Access-Control-Request-Method: PUT`) gets the same `Access-Control-Allow-*` headers as before (configuration in `internal/handlers/handler.go`), then the update with the test unchanged
+- [ ] `github.com/matoous/go-nanoid/v2` → v2.1.0 (#174): a new start page still gets an ID with 21 characters from `A-Za-z0-9_-`, the sample IDs from `memory.go` work
+- [ ] `github.com/chi-middleware/logrus-logger` → v0.3.0 (#156): the request log keeps its fields (the test from block 12 for `remote_ip` unchanged)
+- [ ] `github.com/onrik/logrus` → v0.11.0 (#103): log lines keep `_source`
+- [ ] `github.com/fsnotify/fsnotify` → v1.10.1 (#78) and `github.com/spf13/viper` → v1.21.0 (#98): the configuration tests from block 4 unchanged, a changed `config.yaml` is reloaded while the server runs (manual run, describe it)
+
+Frontend, without a major jump (each: `make check` green):
+
+- [ ] `svelte` 3.50.1 → 3.59.2 (XSS, last version of Svelte 3). Run in the browser with `MEMORY=true`: apps, bookmarks, search, saving a start page of your own and the YAML editor of the settings work as before
+- [ ] `js-yaml` 4.1.0 → 4.3.2 (prototype pollution, #233, used in the YAML editor of the settings, `frontend/src/lib/Modal/Modal.svelte`). Run in the browser: open the settings, change a value in the YAML, save, reload: the value stays
+- [ ] `npm audit fix` without `--force`: only `package-lock.json` changes. Acceptance: the advisories with a fix without a major jump no longer appear in `npm audit`. Every remaining finding is documented in "Status" in `AGENTS.md` with package, version, build time or runtime (part of the embedded frontend or only of the build tooling) and the reason it is deferred (today expected: `@sveltejs/kit` with `devalue` and `cookie`, `vite`, `rollup`, `esbuild`, the chain of `svelte-preprocess`, all need the frontend migration). A finding that is new since the review is classified, not only compared against this list
+- [ ] `tslib` 2.9.1 (#94), `@types/js-yaml` 4.0.9 (#153), `svelte-portal` 2.2.1 (#164), `@iconify/svelte` 3.1.6 (#125), `@fontsource/roboto` 5.3.0 (#139), `codemirror` 5.65.21 (#102, stays on 5, `.github/renovate/allowedVersions.json5`): run in the browser as above
+
+Images (`Dockerfile`):
+
+- [ ] Runtime image `alpine` 3.17 → 3.25 (3.17 is end of life, #129) and build stage `node` 16 → 24: `docker build` succeeds, the container starts with `MEMORY=true` and a mounted `config.yaml`, `curl /apps` and `/startpage/` answer 200, the process runs as user `hajimari`
+- [ ] The built runtime image is scanned for known vulnerabilities in the OS packages and the binary (scanner with a fixed version, run through `docker`, command and version in the `Makefile` or documented in `AGENTS.md`). Acceptance as for the audits below: no finding with a fix that block 13 can apply, every remaining finding documented
+- [ ] Changelog entry for the updates. `AGENTS.md` ("Stack", "Status") names the new versions and the remaining findings of `govulncheck`, `npm audit` and the image scan, each with the reason it is deferred
+
 ## Later (not yet for "go")
 
 - Spotify search in the defaults and in `config.yaml.example`: `searchUrl` starts with `hhttps://`
@@ -334,7 +376,9 @@ Remote: `github.com/BlauerFasan/hajimari` (decision I). The human sets up the ru
 - `crdapps.Populate`: with `instanceName` set, `Application`s are not filtered by `hajimari.io/instance` (the "instance filter" only builds the list again, without a filter). Ingresses are filtered. Intended or a bug? Decision of the human, before block 7 (HTTPRoutes get the Ingress rules)
 - `StartpageCtx`: with an empty ID, `err.Error()` is called on `nil`
 - `services/app.go`: cache and mutex as package variables, goroutine without end, interval fixed at 60 s (block 5 fixes the missing read lock)
-- Updates: Go version, stable SvelteKit, Node in the image (16 today), Alpine, client-go. An unreviewed earlier attempt lives on `archiv/fork-2026-04` (decision I), only as a template, do not adopt it unreviewed
+- Stage of its own (decision O): frontend migration to a stable SvelteKit (2 or later) with Svelte 5, Vite, TypeScript, `svelte-check`, `svelte-preprocess`, `@sveltejs/adapter-static`, `@iconify/svelte` 5, `codemirror` 6 (original PRs #75, #99, #124, #138, #176, #179, #180, #190, #199, #236, #252). Fixes the remaining `npm audit` findings. An unreviewed earlier attempt lives on `archiv/fork-2026-04` (decision I, SvelteKit 2.8.3, Svelte 4), only as a template, do not adopt it unreviewed
+- Update client-go (original PR #81, `k8s.io/*` v0.37), afterwards `golang.org/x/oauth2` and `google.golang.org/protobuf` without known vulnerabilities (decision E). Go 1.27 for the build image (original PR #123 names 1.27.4)
+- Horizontal scrollbar in Chrome (original issue #88, PR #101): `width: 100vw` on `html` and `body` in `frontend/src/app.css:41` includes the width of the vertical scrollbar. First a check in the browser (Chrome and Firefox, with many apps and long URLs), then `100%` as in #101
 - Tests for the frontend (Vitest)
 - Raise the Helm library `common` from 0.2.2 to the current major version (5.x), adjust values, transition for existing installations
 - Add `agent-docs/`, `.claude/`, `plan.md` to `.dockerignore`
