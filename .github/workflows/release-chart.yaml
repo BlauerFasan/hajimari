@@ -7,6 +7,10 @@ on:
     paths:
       - "charts/hajimari/**"
 
+# chart-releaser creates the GitHub release and pushes the index to gh-pages
+permissions:
+  contents: write
+
 jobs:
   release:
     runs-on: ubuntu-latest
