@@ -6,6 +6,7 @@ import (
 	"context"
 	"fmt"
 
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime/schema"
@@ -38,6 +39,10 @@ func (rl *List) Populate(namespaces ...string) *List {
 			Resource(Resource).
 			Namespace(namespace).
 			List(context.Background(), metav1.ListOptions{})
+		if apierrors.IsNotFound(err) {
+			// The HTTPRoute CRD is not installed: no HTTPRoutes, not an error (plan.md, decision D)
+			continue
+		}
 		if err != nil {
 			rl.err = fmt.Errorf("list HTTPRoutes in namespace %q: %w", namespace, err)
 			continue

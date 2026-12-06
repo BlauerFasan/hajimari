@@ -18,6 +18,7 @@ import (
 	"github.com/toboshii/hajimari/internal/models"
 	"github.com/toboshii/hajimari/internal/services"
 	networkingv1 "k8s.io/api/networking/v1"
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -237,5 +238,27 @@ func TestListApps_HTTPRouteOutsideNamespaceSelector_IsNotShown(t *testing.T) {
 	want := []string{"crd-app", "custom-app", "ingress-app", "route-default"}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("apps = %q, want %q", got, want)
+	}
+}
+
+// plan.md block 7, decision D: without the HTTPRoute CRD the API server answers
+// 404 Not Found. That is not an error: the other sources appear unchanged and
+// nothing is logged at level error.
+func TestListApps_HTTPRouteCRDMissing_NoErrorAndOtherSourcesAppear(t *testing.T) {
+	dynClient := newDynamicClientWithApplication()
+	dynClient.PrependReactor("list", "httproutes", func(k8stesting.Action) (bool, runtime.Object, error) {
+		// What the real API server returns for a resource type it does not know.
+		return true, nil, apierrors.NewNotFound(schema.GroupResource{Group: "gateway.networking.k8s.io", Resource: "httproutes"}, "")
+	})
+	logger, hook := logtest.NewNullLogger()
+
+	got := listAppNames(t, newAppServer(t, logger, "", newKubeClientWithIngress(), dynClient), "/")
+
+	want := []string{"crd-app", "custom-app", "ingress-app"}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("apps = %q, want %q", got, want)
+	}
+	if errorLogs := errorMessages(hook); len(errorLogs) != 0 {
+		t.Errorf("error log = %q, want none", errorLogs)
 	}
 }

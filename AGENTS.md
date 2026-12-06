@@ -41,7 +41,7 @@ Always apply, for every tool. Reasons and details: `agent-docs/workflow.md`.
   - `golangci-lint` had 30 findings on `8569789` (21 `errcheck`, fixed in block 5, 9 `staticcheck`, fixed in block 6). Since block 6 `make check` runs it without a baseline and without issue limits: every finding fails.
   - `govulncheck` reports 12 reachable vulnerabilities in `golang.org/x/net`, `golang.org/x/text` and `github.com/go-chi/chi/v5` (block 12). Until then `make check` shows them without failing (`Error 1 (ignored)`).
 - **CI does not check pull requests**, except for chart changes. `ci.yaml` only builds an image after a push to `main`.
-- **HTTPRoutes are read, but not complete yet** (`plan.md`, block 7): they appear in `/apps` with name and filters, URL, group annotation, icon and status are still missing. A missing HTTPRoute CRD is still logged as an error (decision D, next line in block 7). The chart has no RBAC for them yet (block 8).
+- **HTTPRoutes are read, but not complete yet** (`plan.md`, block 7): they appear in `/apps` with name and filters, URL, group annotation, icon and status are still missing. A missing HTTPRoute CRD is skipped without an error (decision D). The chart has no RBAC for them yet (block 8).
 - **Module path, image and chart** still point to `toboshii` (`go.mod`, `ghcr.io/toboshii/hajimari`, `Chart.yaml`). The switch to `github.com/BlauerFasan/hajimari` and `ghcr.io/blauerfasan/hajimari` is a block of its own in `plan.md` (block 10).
 
 ## Stack
