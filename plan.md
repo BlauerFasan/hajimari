@@ -347,7 +347,7 @@ Remote: `github.com/BlauerFasan/hajimari` (decision I). The human sets up the ru
 
 Go (each: `make check` green, `govulncheck` without finding):
 
-- [ ] `github.com/sirupsen/logrus` v1.9.2 → v1.9.3 (GO-2025-4188, original PR #212)
+- [x] `github.com/sirupsen/logrus` v1.9.2 → v1.9.3 (GO-2025-4188, original PR #212)
 - [ ] `golang.org/x/net` v0.60.0 → v0.62.0 (GO-2026-6866, GO-2026-6860, not reachable today). Afterwards GO-2025-4188, GO-2026-6866 and GO-2026-6860 no longer appear in `govulncheck -show verbose`. Every remaining finding is documented with module, version, reachable or not, and the reason it is deferred (today expected: `oauth2` and `protobuf` through client-go, decision E). A finding that is new since the review is classified, not only compared against this list
 - [ ] `github.com/go-chi/render` → v1.0.3 (#145): the API tests of `/startpage`, `/bookmarks` and `/apps` unchanged
 - [ ] `github.com/go-chi/cors` → v1.2.2 (#202): first a characterization test on the current version, a preflight request (`OPTIONS` with `Origin` and `Access-Control-Request-Method: PUT`) gets the same `Access-Control-Allow-*` headers as before (configuration in `internal/handlers/handler.go`), then the update with the test unchanged
