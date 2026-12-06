@@ -68,7 +68,7 @@ func (al *List) Get() ([]models.AppGroup, error) {
 func convertIngressesToHajimariApps(ingresses []v1.Ingress, rsg util.ReplicaStatusGetter) (appGroups []models.AppGroup) {
 	for _, ingress := range ingresses {
 		logger.Debugf("Found ingress with Name '%v' in Namespace '%v'", ingress.Name, ingress.Namespace)
-		replicaStatus := rsg.GetEndpointStatuses(ingress)
+		replicaStatus := rsg.GetEndpointStatuses(ingress.Namespace, serviceNames(ingress)...)
 
 		wrapper := wrappers.NewIngressWrapper(&ingress)
 
@@ -115,4 +115,22 @@ func convertIngressesToHajimariApps(ingresses []v1.Ingress, rsg util.ReplicaStat
 
 	}
 	return
+}
+
+// serviceNames returns the names of the services the Ingress routes to
+func serviceNames(ingress v1.Ingress) []string {
+	serviceNames := []string{}
+
+	if ingress.Spec.DefaultBackend != nil {
+		serviceNames = append(serviceNames, ingress.Spec.DefaultBackend.Service.Name)
+	}
+	if len(ingress.Spec.Rules) > 0 {
+		for _, rule := range ingress.Spec.Rules {
+			for _, path := range rule.HTTP.Paths {
+				serviceNames = append(serviceNames, path.Backend.Service.Name)
+			}
+		}
+	}
+
+	return serviceNames
 }
