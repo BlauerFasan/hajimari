@@ -324,7 +324,7 @@ Remote: `github.com/BlauerFasan/hajimari` (decision I). The human sets up the ru
 - [x] `github.com/go-chi/chi/v5` raised from v5.0.8 to at least v5.3.0 (GO-2026-5777, `X-Forwarded-For` spoofing in `middleware.RealIP`, used in `internal/handlers/handler.go:26`, and GO-2026-5775). `make check` green, the tests from block 4 unchanged
 - [x] `golang.org/x/net` raised to at least v0.60.0 and `golang.org/x/text` to at least v0.39.0 (10 vulnerabilities, reached through client-go). `make check` green. Result: `x/net` v0.60.0, `x/text` v0.42.0, `x/sys` v0.48.0, `x/term` v0.46.0, the lowest versions `x/net` v0.60.0 allows (it requires `x/text` v0.42.0). client-go stays at 0.25.2
 - [x] `govulncheck` reports no reachable vulnerability. The leading `-` before `govulncheck` in the `Makefile` is removed, so `make check` fails on any finding
-- [ ] Counter-check: run against the old `go.mod` and `go.sum` (`git stash` of the updates), `make check` exits with an error code
+- [x] Counter-check: run against the old `go.mod` and `go.sum` (`git stash` of the updates), `make check` exits with an error code (done with `go.mod` and `go.sum` of `7d80816`, before the module updates: `Your code is affected by 10 vulnerabilities from 2 modules.`, `make: *** [Makefile:59: check] Error 1`, exit code 2)
 - [ ] Changelog entry for the updates. `AGENTS.md` ("Status", "Definition of Done") no longer names the vulnerabilities
 
 ## Later (not yet for "go")
