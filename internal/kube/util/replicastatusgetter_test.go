@@ -36,3 +36,17 @@ func TestGetEndpointStatuses_ServiceWithThreeEndpointsTwoReady(t *testing.T) {
 		t.Errorf("available replicas = %d, want 2", got)
 	}
 }
+
+func TestGetEndpointStatuses_ServiceWithoutEndpointSlice(t *testing.T) {
+	// Counter-check: an EndpointSlice of another service must not count.
+	client := fake.NewSimpleClientset(newEndpointSlice("default", "other", true))
+
+	status := NewReplicaStatusGetter(client).GetEndpointStatuses("default", "web")
+
+	if got := status.GetReplicas(); got != 0 {
+		t.Errorf("replicas = %d, want 0", got)
+	}
+	if got := status.GetAvailableReplicas(); got != 0 {
+		t.Errorf("available replicas = %d, want 0", got)
+	}
+}

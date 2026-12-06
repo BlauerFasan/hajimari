@@ -185,7 +185,7 @@ Failure of a source (`internal/services/app.go`, fakes for all sources, necessar
 
 - [x] The filters `enable` and `instance` work on the annotations (`map[string]string`) and the configuration instead of `v1.Ingress`. The filter tests from block 4 run unchanged
 - [x] The replica status takes namespace and service name instead of an Ingress. Test with a fake client: service `web` with three endpoints, two of them ready, gives total 3 and available 2
-- [ ] Counter-check replica status: a service without an EndpointSlice gives 0 and 0, without a crash
+- [x] Counter-check replica status: a service without an EndpointSlice gives 0 and 0, without a crash
 - [ ] The 9 `staticcheck` findings from decision J are fixed (comparison to `true` in `replicastatusgetter.go:72`, `ObjectMeta.` selectors in `wrappers/app.go:29` and `wrappers/ingress.go:37`, `:42`, the capitalized error string and the selector in `replicastatusgetter.go` already went away with the replica status refactoring, `nil` check before `len` in `wrappers/ingress.go:111`, `:126`, `:139`). Afterwards `golangci-lint` without baseline reports no finding, and the baseline in the `Makefile` is removed
 - [ ] Sorting an app into its group is one shared function instead of a copy each in `ingressapps` and `crdapps` (rule of two). Test: two apps of the same group and one of another give two groups in the order of their first appearance
 - [ ] Two Ingresses, the first without endpoints, the second with two ready endpoints: the second shows total 2 and available 2 (today 0/0, because the replica status keeps the error of the previous app). Exception to the scope of the block: a commit `fix:` of its own with a changelog entry, found during the replica status refactoring
