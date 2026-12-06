@@ -1,8 +1,8 @@
 package wrappers
 
 import (
-	"github.com/toboshii/hajimari/internal/annotations"
-	utilStrings "github.com/toboshii/hajimari/internal/util/strings"
+	"github.com/BlauerFasan/hajimari/internal/annotations"
+	utilStrings "github.com/BlauerFasan/hajimari/internal/util/strings"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 

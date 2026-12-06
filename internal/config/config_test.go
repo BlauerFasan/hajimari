@@ -4,8 +4,8 @@ import (
 	"reflect"
 	"testing"
 
+	"github.com/BlauerFasan/hajimari/internal/config"
 	"github.com/spf13/viper"
-	"github.com/toboshii/hajimari/internal/config"
 )
 
 // resetViper clears the global viper state before and after a test,

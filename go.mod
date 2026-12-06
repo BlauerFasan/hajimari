@@ -1,4 +1,4 @@
-module github.com/toboshii/hajimari
+module github.com/BlauerFasan/hajimari
 
 go 1.26.0
 

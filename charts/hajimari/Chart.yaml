@@ -4,19 +4,19 @@ description: |
     Hajimari is a beautiful & customizable browser startpage/dashboard with 
     Kubernetes application discovery
 name: hajimari
-version: 2.1.0
+version: 2.2.0
 kubeVersion: ">=1.16.0-0"
 keywords:
 - hajimari
 - startpage
 - dashboard
-home: https://github.com/toboshii/hajimari/tree/master/charts/hajimari
-icon: https://raw.githubusercontent.com/toboshii/hajimari/main/assets/logo.png
+home: https://github.com/BlauerFasan/hajimari/tree/main/charts/hajimari
+icon: https://raw.githubusercontent.com/BlauerFasan/hajimari/main/assets/logo.png
 sources:
-- https://github.com/toboshii/hajimari
+- https://github.com/BlauerFasan/hajimari
 maintainers:
-- name: toboshii
-  email: toboshii@users.noreply.github.com
+- name: BlauerFasan
+  url: https://github.com/BlauerFasan
 dependencies:
 - name: common
   version: 0.2.2

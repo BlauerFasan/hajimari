@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/toboshii/hajimari/internal/models"
+	"github.com/BlauerFasan/hajimari/internal/models"
 )
 
 func TestAdd_GroupsInOrderOfFirstAppearance(t *testing.T) {

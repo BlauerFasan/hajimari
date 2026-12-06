@@ -1,15 +1,15 @@
 package crdapps
 
 import (
+	"github.com/BlauerFasan/hajimari/internal/annotations"
+	"github.com/BlauerFasan/hajimari/internal/config"
+	"github.com/BlauerFasan/hajimari/internal/hajimari/appgroups"
+	"github.com/BlauerFasan/hajimari/internal/kube/lists/crdapps"
+	"github.com/BlauerFasan/hajimari/internal/kube/types/v1alpha1"
+	"github.com/BlauerFasan/hajimari/internal/kube/wrappers"
+	"github.com/BlauerFasan/hajimari/internal/log"
+	"github.com/BlauerFasan/hajimari/internal/models"
 	"github.com/mitchellh/mapstructure"
-	"github.com/toboshii/hajimari/internal/annotations"
-	"github.com/toboshii/hajimari/internal/config"
-	"github.com/toboshii/hajimari/internal/hajimari/appgroups"
-	"github.com/toboshii/hajimari/internal/kube/lists/crdapps"
-	"github.com/toboshii/hajimari/internal/kube/types/v1alpha1"
-	"github.com/toboshii/hajimari/internal/kube/wrappers"
-	"github.com/toboshii/hajimari/internal/log"
-	"github.com/toboshii/hajimari/internal/models"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/client-go/dynamic"
 )

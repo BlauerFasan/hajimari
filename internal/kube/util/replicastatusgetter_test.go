@@ -3,7 +3,7 @@ package util
 import (
 	"testing"
 
-	"github.com/toboshii/hajimari/internal/util/pointer"
+	"github.com/BlauerFasan/hajimari/internal/util/pointer"
 	discoveryv1 "k8s.io/api/discovery/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/client-go/kubernetes/fake"

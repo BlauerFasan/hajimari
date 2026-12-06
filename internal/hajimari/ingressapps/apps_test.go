@@ -3,10 +3,10 @@ package ingressapps
 import (
 	"testing"
 
-	"github.com/toboshii/hajimari/internal/annotations"
-	"github.com/toboshii/hajimari/internal/config"
-	"github.com/toboshii/hajimari/internal/models"
-	"github.com/toboshii/hajimari/internal/util/pointer"
+	"github.com/BlauerFasan/hajimari/internal/annotations"
+	"github.com/BlauerFasan/hajimari/internal/config"
+	"github.com/BlauerFasan/hajimari/internal/models"
+	"github.com/BlauerFasan/hajimari/internal/util/pointer"
 	discoveryv1 "k8s.io/api/discovery/v1"
 	networkingv1 "k8s.io/api/networking/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"

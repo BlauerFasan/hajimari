@@ -5,8 +5,8 @@ import (
 	"sort"
 	"testing"
 
-	"github.com/toboshii/hajimari/internal/config"
-	"github.com/toboshii/hajimari/internal/kube/util"
+	"github.com/BlauerFasan/hajimari/internal/config"
+	"github.com/BlauerFasan/hajimari/internal/kube/util"
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/client-go/kubernetes/fake"

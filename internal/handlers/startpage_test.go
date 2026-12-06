@@ -10,13 +10,13 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/BlauerFasan/hajimari/internal/config"
+	"github.com/BlauerFasan/hajimari/internal/handlers"
+	"github.com/BlauerFasan/hajimari/internal/log"
+	"github.com/BlauerFasan/hajimari/internal/models"
+	"github.com/BlauerFasan/hajimari/internal/services"
+	"github.com/BlauerFasan/hajimari/internal/stores"
 	"github.com/spf13/viper"
-	"github.com/toboshii/hajimari/internal/config"
-	"github.com/toboshii/hajimari/internal/handlers"
-	"github.com/toboshii/hajimari/internal/log"
-	"github.com/toboshii/hajimari/internal/models"
-	"github.com/toboshii/hajimari/internal/services"
-	"github.com/toboshii/hajimari/internal/stores"
 )
 
 // useDefaultConfig gives the global viper configuration, which the handlers read,

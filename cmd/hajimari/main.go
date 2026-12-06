@@ -4,11 +4,11 @@ import (
 	"errors"
 	"net/http"
 
+	"github.com/BlauerFasan/hajimari/internal/config"
+	"github.com/BlauerFasan/hajimari/internal/handlers"
+	"github.com/BlauerFasan/hajimari/internal/log"
 	"github.com/fsnotify/fsnotify"
 	"github.com/spf13/viper"
-	"github.com/toboshii/hajimari/internal/config"
-	"github.com/toboshii/hajimari/internal/handlers"
-	"github.com/toboshii/hajimari/internal/log"
 )
 
 var (

@@ -150,7 +150,7 @@
 
     <footer>
         <a
-            href="https://github.com/toboshii/hajimari"
+            href="https://github.com/BlauerFasan/hajimari"
             target="_blank"
             rel="external noopener noreferrer"><Icon icon="mdi:github-box" /></a
         >

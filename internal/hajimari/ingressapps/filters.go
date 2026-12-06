@@ -1,8 +1,8 @@
 package ingressapps
 
 import (
-	"github.com/toboshii/hajimari/internal/config"
-	"github.com/toboshii/hajimari/internal/hajimari/filters"
+	"github.com/BlauerFasan/hajimari/internal/config"
+	"github.com/BlauerFasan/hajimari/internal/hajimari/filters"
 	v1 "k8s.io/api/networking/v1"
 )
 

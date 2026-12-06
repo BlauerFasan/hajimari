@@ -4,9 +4,9 @@
 package filters
 
 import (
-	"github.com/toboshii/hajimari/internal/annotations"
-	"github.com/toboshii/hajimari/internal/config"
-	"github.com/toboshii/hajimari/internal/util/strings"
+	"github.com/BlauerFasan/hajimari/internal/annotations"
+	"github.com/BlauerFasan/hajimari/internal/config"
+	"github.com/BlauerFasan/hajimari/internal/util/strings"
 )
 
 // ByEnableAnnotation reports whether a resource with the given annotations is

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/toboshii/hajimari/internal/kube"
+	"github.com/BlauerFasan/hajimari/internal/kube"
 )
 
 // plan.md block 5: without a readable Kubernetes configuration the clients

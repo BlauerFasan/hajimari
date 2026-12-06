@@ -6,10 +6,10 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/BlauerFasan/hajimari/internal/config"
 	"github.com/sirupsen/logrus"
 	logtest "github.com/sirupsen/logrus/hooks/test"
 	"github.com/spf13/viper"
-	"github.com/toboshii/hajimari/internal/config"
 	networkingv1 "k8s.io/api/networking/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
