@@ -128,6 +128,7 @@ func listAppNames(t *testing.T, server *httptest.Server, path string) []string {
 // plan.md block 5, first line: an error in one source must not suppress the others
 // (ADR 0003, point 6). Replaces the two characterization tests from block 4
 // (no Kubernetes apps at all when the Ingresses fail, crash when the Applications fail).
+// plan.md block 7 adds the HTTPRoutes as third source.
 func TestListApps_OneSourceFails_OtherSourcesStillAppear(t *testing.T) {
 	tests := []struct {
 		name string
@@ -139,19 +140,26 @@ func TestListApps_OneSourceFails_OtherSourcesStillAppear(t *testing.T) {
 	}{
 		{
 			name:     "positive control: no source fails",
-			wantApps: []string{"crd-app", "custom-app", "ingress-app"},
+			wantApps: []string{"crd-app", "custom-app", "ingress-app", "route-app"},
 		},
 		{
 			name:            "listing Ingresses fails",
 			failingResource: "ingresses",
-			wantApps:        []string{"crd-app", "custom-app"},
+			wantApps:        []string{"crd-app", "custom-app", "route-app"},
 			wantLog:         []string{"Ingress", `"default"`, "ingresses unavailable"},
 		},
 		{
 			name:            "listing Applications fails",
 			failingResource: "applications",
-			wantApps:        []string{"custom-app", "ingress-app"},
+			wantApps:        []string{"custom-app", "ingress-app", "route-app"},
 			wantLog:         []string{"Application", `"default"`, "applications unavailable"},
+		},
+		// plan.md block 7: the HTTPRoutes as third source.
+		{
+			name:            "listing HTTPRoutes fails",
+			failingResource: "httproutes",
+			wantApps:        []string{"crd-app", "custom-app", "ingress-app"},
+			wantLog:         []string{"HTTPRoute", `"default"`, "httproutes unavailable"},
 		},
 	}
 
@@ -161,7 +169,7 @@ func TestListApps_OneSourceFails_OtherSourcesStillAppear(t *testing.T) {
 		for _, tt := range tests {
 			t.Run(fmt.Sprintf("%s, instanceName %q", tt.name, instanceName), func(t *testing.T) {
 				kubeClient := newKubeClientWithIngress()
-				dynClient := newDynamicClientWithApplication()
+				dynClient := newDynamicClientWithApplication(newHTTPRoute("route-app", "default"))
 				switch tt.failingResource {
 				case "ingresses":
 					// Like the real typed client, the reactor returns an empty list together with the error.
@@ -172,6 +180,10 @@ func TestListApps_OneSourceFails_OtherSourcesStillAppear(t *testing.T) {
 					// Like the real dynamic client, the reactor returns no list together with the error.
 					dynClient.PrependReactor("list", "applications", func(k8stesting.Action) (bool, runtime.Object, error) {
 						return true, nil, errors.New("applications unavailable")
+					})
+				case "httproutes":
+					dynClient.PrependReactor("list", "httproutes", func(k8stesting.Action) (bool, runtime.Object, error) {
+						return true, nil, errors.New("httproutes unavailable")
 					})
 				}
 				logger, hook := logtest.NewNullLogger()
