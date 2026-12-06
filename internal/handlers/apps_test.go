@@ -262,3 +262,25 @@ func TestListApps_HTTPRouteCRDMissing_NoErrorAndOtherSourcesAppear(t *testing.T)
 		t.Errorf("error log = %q, want none", errorLogs)
 	}
 }
+
+// plan.md block 7, counter-check to decision D: any other error than a missing
+// CRD, for example missing RBAC, is logged with the source and the namespace,
+// and the other sources still appear.
+func TestListApps_HTTPRoutesForbidden_LoggedAndOtherSourcesAppear(t *testing.T) {
+	dynClient := newDynamicClientWithApplication()
+	dynClient.PrependReactor("list", "httproutes", func(k8stesting.Action) (bool, runtime.Object, error) {
+		return true, nil, apierrors.NewForbidden(schema.GroupResource{Group: "gateway.networking.k8s.io", Resource: "httproutes"}, "", errors.New("no RBAC"))
+	})
+	logger, hook := logtest.NewNullLogger()
+
+	got := listAppNames(t, newAppServer(t, logger, "", newKubeClientWithIngress(), dynClient), "/")
+
+	want := []string{"crd-app", "custom-app", "ingress-app"}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("apps = %q, want %q", got, want)
+	}
+	wantLog := []string{"HTTPRoute", `"default"`, "forbidden"}
+	if errorLogs := errorMessages(hook); !containsEntryWithAll(errorLogs, wantLog) {
+		t.Errorf("error log = %q, want an entry with %q", errorLogs, wantLog)
+	}
+}
