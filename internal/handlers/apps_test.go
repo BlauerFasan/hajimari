@@ -367,3 +367,36 @@ func TestListApps_SameGroupFromThreeSources_OneGroup(t *testing.T) {
 		t.Errorf("groups home = %q, want %q", homeGroups, want)
 	}
 }
+
+// plan.md block 7, counter-check to decision G: group names are compared
+// case-sensitively, home and Home stay two groups (as today).
+func TestListApps_GroupsDifferingInCase_StaySeparate(t *testing.T) {
+	kubeClient := fake.NewSimpleClientset(&networkingv1.Ingress{
+		ObjectMeta: metav1.ObjectMeta{
+			Name:        "ingress-app",
+			Namespace:   "default",
+			Annotations: map[string]string{annotations.HajimariGroupAnnotation: "home"},
+		},
+	})
+	route := newHTTPRoute("route-app", "default")
+	route.SetAnnotations(map[string]string{annotations.HajimariGroupAnnotation: "Home"})
+	logger, _ := logtest.NewNullLogger()
+	server := newAppServer(t, logger, "", kubeClient, newDynamicClientWithApplication(route))
+
+	var groups []models.AppGroup
+	if resp := do(t, http.MethodGet, server.URL+"/", "", &groups); resp.StatusCode != http.StatusOK {
+		t.Fatalf("GET /apps status = %d, want %d", resp.StatusCode, http.StatusOK)
+	}
+
+	got := map[string][]string{}
+	for _, group := range groups {
+		for _, app := range group.Apps {
+			got[group.Group] = append(got[group.Group], app.Name)
+		}
+	}
+	for group, want := range map[string][]string{"home": {"ingress-app"}, "Home": {"route-app"}} {
+		if !reflect.DeepEqual(got[group], want) {
+			t.Errorf("group %q = %q, want %q (all groups: %v)", group, got[group], want, got)
+		}
+	}
+}
