@@ -287,7 +287,7 @@ Remote: `github.com/BlauerFasan/hajimari` (decision I). The human sets up the ru
 
 - [x] `go.mod` and all imports with the new module path, `make check` green
 - [x] `ci.yaml` and `release.yaml` push to the new registry, `Dockerfile` has the new `org.opencontainers.image.source`
-- [ ] `Chart.yaml` (`home`, `sources`, `icon`, `maintainers`) and `values.yaml` (`image.repository`) point to the new address, chart version bumped
+- [x] `Chart.yaml` (`home`, `sources`, `icon`, `maintainers`) and `values.yaml` (`image.repository`) point to the new address, chart version bumped
 - [ ] `grep -rn toboshii` only finds the reference to the original (decision P): a new line in `README.md` ("continued from `toboshii/hajimari`", ADR 0002), `docs/adr/`, `docs/plan/`, `plan.md` and the description of the original in `AGENTS.md`. Everything else points to `BlauerFasan`: links in the frontend (`+error.svelte`, `Modal.svelte`), CI badge in `README.md`, sample `Application` in `README.md` and the chart, `.github/CODEOWNERS` (`@BlauerFasan`), the status in `AGENTS.md`
 - [ ] A **published GitHub release** (trigger of `release.yaml`: `release: published`, a tag alone is not enough) builds and publishes the image with HTTPRoute support, the digest of the image index and the digests of the platform manifests (`linux/amd64`, `linux/arm64`) are noted in the release. `image.tag` in `values.yaml` and `appVersion` in `Chart.yaml` name exactly this tag (fixed at `v0.3.1` today)
 - [ ] `helm template` with the defaults: the Deployment references exactly `<new registry>/hajimari:<published tag>`
