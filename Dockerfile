@@ -1,4 +1,4 @@
-FROM docker.io/node:16.20-alpine AS build-frontend
+FROM docker.io/node:24.13-alpine AS build-frontend
 
 WORKDIR /build
 
@@ -37,7 +37,7 @@ RUN \
     && \
     chmod +x hajimari
 
-FROM docker.io/alpine:3.17
+FROM docker.io/alpine:3.25
 
 RUN \
     apk add --no-cache \

@@ -367,7 +367,7 @@ Frontend, without a major jump (each: `make check` green):
 
 Images (`Dockerfile`):
 
-- [ ] Runtime image `alpine` 3.17 → 3.25 (3.17 is end of life, #129) and build stage `node` 16 → 24: `docker build` succeeds, the container starts with `MEMORY=true` and a mounted `config.yaml`, `curl /apps` and `/startpage/` answer 200, the process runs as user `hajimari`
+- [x] Runtime image `alpine` 3.17 → 3.25 (3.17 is end of life, #129) and build stage `node` 16 → 24: `docker build` succeeds, the container starts with `MEMORY=true` and a mounted `config.yaml`, `curl /apps` and `/startpage/` answer 200, the process runs as user `hajimari`. Done: `alpine:3.25` (3.25.0) and `node:24.13-alpine` (v24.13.1). `docker build` exit code 0 (the two known style warnings of the `Dockerfile`), container with `MEMORY=true` and `config.yaml` mounted read-only at `/config`: `/apps`, `/startpage/`, `/` 200, `tini` and `hajimari` run as `uid=100(hajimari)`
 - [ ] The built runtime image is scanned for known vulnerabilities in the OS packages and the binary (scanner with a fixed version, run through `docker`, command and version in the `Makefile` or documented in `AGENTS.md`). Acceptance as for the audits below: no finding with a fix that block 13 can apply, every remaining finding documented
 - [ ] Changelog entry for the updates. `AGENTS.md` ("Stack", "Status") names the new versions and the remaining findings of `govulncheck`, `npm audit` and the image scan, each with the reason it is deferred
 
