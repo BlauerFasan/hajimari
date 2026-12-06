@@ -391,3 +391,22 @@ func TestURL_WithoutSectionName_MixedGateway_ListenerOfTheHostname(t *testing.T)
 		})
 	}
 }
+
+// Decision H: two matching listeners for the same host (typically ports 80 and 443),
+// one of them HTTPS: https://.
+func TestURL_WithoutSectionName_HTTPAndHTTPSForTheSameHost_HTTPS(t *testing.T) {
+	apps := listApps(t, config.Config{DefaultEnable: true},
+		newRouteWithoutSectionName("a.example"),
+		newGateway("network", "envoy-mixed",
+			listener{name: "http", protocol: "HTTP", hostname: "a.example"},
+			listener{name: "https", protocol: "HTTPS", hostname: "a.example"},
+		),
+	)
+	if len(apps) != 1 {
+		t.Fatalf("apps = %+v, want one app", apps)
+	}
+
+	if got, want := apps[0].URL, "https://a.example"; got != want {
+		t.Errorf("URL = %q, want %q", got, want)
+	}
+}
