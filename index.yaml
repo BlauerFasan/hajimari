@@ -3,6 +3,32 @@ entries:
   hajimari:
   - apiVersion: v2
     appVersion: v0.3.1
+    created: "2026-12-06T11:18:36.232072374Z"
+    dependencies:
+    - name: common
+      repository: https://bjw-s-labs.github.io/helm-charts/
+      version: 0.2.2
+    description: 'Hajimari is a beautiful & customizable browser startpage/dashboard
+      with  Kubernetes application discovery '
+    digest: a2bfacdad20ee952f2706a4405d32afefb78a7db0ec127c55745da2cb29c87ee
+    home: https://github.com/BlauerFasan/hajimari/tree/main/charts/hajimari
+    icon: https://raw.githubusercontent.com/BlauerFasan/hajimari/main/assets/logo.png
+    keywords:
+    - hajimari
+    - startpage
+    - dashboard
+    kubeVersion: '>=1.16.0-0'
+    maintainers:
+    - name: BlauerFasan
+      url: https://github.com/BlauerFasan
+    name: hajimari
+    sources:
+    - https://github.com/BlauerFasan/hajimari
+    urls:
+    - https://github.com/BlauerFasan/hajimari/releases/download/hajimari-helm-chart-2.2.0/hajimari-2.2.0.tgz
+    version: 2.2.0
+  - apiVersion: v2
+    appVersion: v0.3.1
     created: "2022-10-04T23:47:26.112239109Z"
     dependencies:
     - name: common
@@ -157,4 +183,4 @@ entries:
     urls:
     - https://github.com/toboshii/hajimari/releases/download/hajimari-helm-chart-1.1.0/hajimari-1.1.0.tgz
     version: 1.1.0
-generated: "2022-10-04T23:47:26.112278109Z"
+generated: "2026-12-06T11:18:36.23210265Z"
