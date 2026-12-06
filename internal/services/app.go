@@ -7,7 +7,9 @@ import (
 
 	"github.com/sirupsen/logrus"
 	"github.com/toboshii/hajimari/internal/config"
+	"github.com/toboshii/hajimari/internal/hajimari/appgroups"
 	"github.com/toboshii/hajimari/internal/hajimari/crdapps"
+	"github.com/toboshii/hajimari/internal/hajimari/httprouteapps"
 	"github.com/toboshii/hajimari/internal/hajimari/ingressapps"
 	"github.com/toboshii/hajimari/internal/kube/util"
 	"github.com/toboshii/hajimari/internal/log"
@@ -109,11 +111,25 @@ func getKubeApps(logger *logrus.Logger, getKubeClient KubeClientFunc, getDynamic
 		logger.Errorf("Could not read all Application apps, the other sources are still shown: %v", err)
 	}
 
-	// Merge together
+	// Collect HTTPRoute apps
 
-	ingressApps = append(ingressApps, crdApps...)
+	httpRouteApps, err := httprouteapps.NewList(kubeClient, dynClient, *appConfig, logger).Populate(namespaces...).Get()
+	if err != nil {
+		logger.Errorf("Could not read all HTTPRoute apps, the other sources are still shown: %v", err)
+	}
 
-	return ingressApps
+	// Merge together: groups with the same name from different sources become one
+	// group, in the order Ingress, HTTPRoute, Application (decision G).
+	var kubeApps []models.AppGroup
+	for _, source := range [][]models.AppGroup{ingressApps, httpRouteApps, crdApps} {
+		for _, group := range source {
+			for _, app := range group.Apps {
+				kubeApps = appgroups.Add(kubeApps, group.Group, app)
+			}
+		}
+	}
+
+	return kubeApps
 }
 
 func startKubeAppCacheUpdater(logger *logrus.Logger, ticker *time.Ticker, updaterChan chan struct{}, getKubeClient KubeClientFunc, getDynamicClient DynamicClientFunc) {

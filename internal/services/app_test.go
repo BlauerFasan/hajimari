@@ -34,7 +34,8 @@ func TestAppCache_ReadDuringUpdate_NoRace(t *testing.T) {
 	})
 	dynClient := dynamicfake.NewSimpleDynamicClientWithCustomListKinds(runtime.NewScheme(),
 		map[schema.GroupVersionResource]string{
-			{Group: "hajimari.io", Version: "v1alpha1", Resource: "applications"}: "ApplicationList",
+			{Group: "hajimari.io", Version: "v1alpha1", Resource: "applications"}:       "ApplicationList",
+			{Group: "gateway.networking.k8s.io", Version: "v1", Resource: "httproutes"}: "HTTPRouteList",
 		})
 	getKubeClient := func() (kubernetes.Interface, error) { return kubeClient, nil }
 	getDynamicClient := func() (dynamic.Interface, error) { return dynClient, nil }

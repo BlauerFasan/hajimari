@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Apps are also discovered from Gateway API HTTPRoutes (`gateway.networking.k8s.io/v1`), with the same `hajimari.io/*` annotations, filters and `namespaceSelector` as Ingresses. **With `defaultEnable: true`, every HTTPRoute without `hajimari.io/enable: "false"` now appears.** Set `hajimari.io/enable: "false"` on routes that should stay hidden.
+
 ### Fixed
 
 - An error while reading one source of apps no longer hides the others: if listing the Ingresses or the `Application`s fails, `/apps` still shows the apps of the other source and the custom apps. Before, a failing Ingress list removed all Kubernetes apps, and a failing `Application` list crashed Hajimari. The error is logged with the source and the namespace.
@@ -18,3 +22,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Errors while writing an API response or closing a frontend file are logged instead of silently ignored.
 - The replica status of an app no longer depends on the app before it. Before, once an Ingress without endpoints was listed, all following apps showed 0 of 0 replicas, even when they were ready.
 - An endpoint without a ready condition no longer crashes the replica status. As the Kubernetes API defines, it counts as ready.
+- Apps of the same group from different sources (Ingress, HTTPRoute, `Application`) appear in one group, in the order Ingress, HTTPRoute, `Application`. Before, an Ingress and an `Application` with the same group showed two groups of that name.

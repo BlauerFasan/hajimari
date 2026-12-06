@@ -25,7 +25,7 @@ Sources: `AGENTS.md` ("Goal", "Status", "Core domain rules"), ADR 0002, ADR 0003
 | 4 | Characterization tests backend | ADR 0002 | done |
 | 5 | Fix bugs before the extension | ADR 0003, review 2026-12-05 | done |
 | 6 | Filters, replica status and groups independent of Ingress (Tidy First) | Preparation for 7 | done |
-| 7 | HTTPRoutes as apps | Goal, decisions C, D, E, G, H | open |
+| 7 | HTTPRoutes as apps | Goal, decisions C, D, E, G, H | done, run against the cluster moved to 8 |
 | 8 | Chart: RBAC for HTTPRoutes and Gateways | Goal, ADR 0003 | open |
 | 9 | CI for pull requests | ADR 0001 | open |
 | 10 | Own namespace (module, image, chart) | ADR 0002, decision F | open, decision I made |
@@ -208,38 +208,39 @@ All with fake clients (dynamic for HTTPRoute and Gateway, typed for EndpointSlic
 
 Discovery:
 
-- [ ] `defaultEnable: false`, sample route with `hajimari.io/enable: "true"`: appears as an app
-- [ ] Same filter rules as for Ingress: `defaultEnable: true` without annotation appears, `hajimari.io/enable: "false"` does not appear, `instanceName` with `hajimari.io/instance` as in block 4
-- [ ] Route in a namespace outside `namespaceSelector`: does not appear
-- [ ] The HTTPRoute CRD is missing in the cluster (the list returns "not found"): Ingress apps and `Application` apps appear unchanged, no error in the log (decision D)
-- [ ] Counter-check: another error when reading the HTTPRoutes (for example "forbidden") is logged with the namespace, Ingress and `Application` apps still appear
-- [ ] Each of the three sources (Ingress, HTTPRoute, `Application`) fails individually at the fake client, with and without `instanceName`: `/apps` shows the apps of the other two, no crash
+- [x] `defaultEnable: false`, sample route with `hajimari.io/enable: "true"`: appears as an app
+- [x] Same filter rules as for Ingress: `defaultEnable: true` without annotation appears, `hajimari.io/enable: "false"` does not appear, `instanceName` with `hajimari.io/instance` as in block 4
+- [x] Route in a namespace outside `namespaceSelector`: does not appear
+- [x] The HTTPRoute CRD is missing in the cluster (the list returns "not found"): Ingress apps and `Application` apps appear unchanged, no error in the log (decision D)
+- [x] Counter-check: another error when reading the HTTPRoutes (for example "forbidden") is logged with the namespace, Ingress and `Application` apps still appear
+- [x] Each of the three sources (Ingress, HTTPRoute, `Application`) fails individually at the fake client, with and without `instanceName`: `/apps` shows the apps of the other two, no crash
 
 URL (decision C):
 
-- [ ] Sample route, listener `https` with protocol `HTTPS`: URL `https://angou.example`
-- [ ] Listener with protocol `HTTP`: the URL starts with `http://`
-- [ ] First path `PathPrefix /app/`: URL `https://angou.example/app`. Rule without `matches`: URL without path
-- [ ] `parentRef` without `namespace`: Gateway in the namespace of the route
-- [ ] `parentRef` with a `sectionName` that does not exist in the Gateway: `https://` with a warning (decision C)
-- [ ] Mixed Gateway without `sectionName` in the `parentRef`: listener `HTTP` for `a.example`, listener `HTTPS` for `b.example`. Route with hostname `a.example`: `http://a.example`. Route with hostname `b.example`: `https://b.example` (decision H)
-- [ ] Without `sectionName`, two matching listeners (`HTTP` and `HTTPS` for the same host, typically ports 80 and 443): `https://` (decision H)
-- [ ] Without `sectionName`, no listener matches the hostname of the route: `https://` with a warning (decision H)
-- [ ] A route with `hostnames: [a.example, b.example]`, mixed Gateway without `sectionName` (`HTTP` only for `a.example`, `HTTPS` only for `b.example`): URL `http://a.example`, not `https://a.example` (listener and URL belong to the same host)
-- [ ] Without `sectionName`, listener with wildcard `*.example` and protocol `HTTPS`: a route with `c.example` gets `https://c.example`
-- [ ] Gateway missing or not readable: URL with `https://`, warning in the log with namespace and name of the Gateway
-- [ ] `hajimari.io/url` set: exactly this URL, an invalid value gives an empty URL (as for Ingress)
-- [ ] Without `hostnames`: the hostname of the listener, if set and without wildcard. Otherwise and for wildcard hostnames (`*.example`): URL empty
+- [x] Sample route, listener `https` with protocol `HTTPS`: URL `https://angou.example`
+- [x] Listener with protocol `HTTP`: the URL starts with `http://`
+- [x] First path `PathPrefix /app/`: URL `https://angou.example/app`. Rule without `matches`: URL without path
+- [x] `parentRef` without `namespace`: Gateway in the namespace of the route
+- [x] `parentRef` with a `sectionName` that does not exist in the Gateway: `https://` with a warning (decision C)
+- [x] Mixed Gateway without `sectionName` in the `parentRef`: listener `HTTP` for `a.example`, listener `HTTPS` for `b.example`. Route with hostname `a.example`: `http://a.example`. Route with hostname `b.example`: `https://b.example` (decision H)
+- [x] Without `sectionName`, two matching listeners (`HTTP` and `HTTPS` for the same host, typically ports 80 and 443): `https://` (decision H)
+- [x] Without `sectionName`, no listener matches the hostname of the route: `https://` with a warning (decision H)
+- [x] A route with `hostnames: [a.example, b.example]`, mixed Gateway without `sectionName` (`HTTP` only for `a.example`, `HTTPS` only for `b.example`): URL `http://a.example`, not `https://a.example` (listener and URL belong to the same host)
+- [x] Without `sectionName`, listener with wildcard `*.example` and protocol `HTTPS`: a route with `c.example` gets `https://c.example`
+- [x] Without `sectionName`, a listener without hostname and protocol `HTTP`: a route with `d.example` gets `http://d.example` (decision H, a listener without hostname matches every host)
+- [x] Gateway missing or not readable: URL with `https://`, warning in the log with namespace and name of the Gateway
+- [x] `hajimari.io/url` set: exactly this URL, an invalid value gives an empty URL (as for Ingress)
+- [x] Without `hostnames`: the hostname of the listener, if set and without wildcard. Otherwise and for wildcard hostnames (`*.example`): URL empty
+- [x] Without `hostnames` and without `sectionName` in the `parentRef`: URL empty, no listener is guessed (decided 2026-12-06, `hajimari.io/url` sets the URL for such routes)
 
 Display and status:
 
-- [ ] Name from `hajimari.io/appName`, otherwise the name of the route. Group from `hajimari.io/group`, otherwise the namespace. Icon, info and `targetBlank` from the annotations as for Ingress
-- [ ] Status: `backendRef` `vaultwarden` with two endpoints, one ready: total 2, available 1. With `hajimari.io/statusCheckEnabled: "false"`: without status
-- [ ] `backendRef` into another namespace or to something other than a service: does not count for the status, the app still appears
-- [ ] `GET /apps` with an Ingress and an HTTPRoute in different groups: both apps in their groups
-- [ ] Ingress, HTTPRoute and `Application` with the same group `home`: exactly one group `home` with all three apps, order Ingress, HTTPRoute, `Application` (decision G)
-- [ ] Counter-check: groups `home` and `Home` stay separate (case matters, as today)
-- [ ] Run against a real cluster with Envoy Gateway (locally with `KUBECONFIG`, read-only): the annotated routes from `home-ops` appear with the correct URL, show the output of `curl localhost:3000/apps`
+- [x] Name from `hajimari.io/appName`, otherwise the name of the route. Group from `hajimari.io/group`, otherwise the namespace. Icon, info and `targetBlank` from the annotations as for Ingress
+- [x] Status: `backendRef` `vaultwarden` with two endpoints, one ready: total 2, available 1. With `hajimari.io/statusCheckEnabled: "false"`: without status
+- [x] `backendRef` into another namespace or to something other than a service: does not count for the status, the app still appears. A route without a counting `backendRef` (for example only a redirect): no status and no error in the log
+- [x] `GET /apps` with an Ingress and an HTTPRoute in different groups: both apps in their groups
+- [x] Ingress, HTTPRoute and `Application` with the same group `home`: exactly one group `home` with all three apps, order Ingress, HTTPRoute, `Application` (decision G)
+- [x] Counter-check: groups `home` and `Home` stay separate (case matters, as today)
 
 ## Block 8: Chart: RBAC for HTTPRoutes and Gateways
 
@@ -253,6 +254,7 @@ Display and status:
 - [ ] Counter-check: no verb other than `get` and `list` in the ClusterRole
 - [ ] Chart version bumped, `appVersion` matches the image, `README.md` generated from `README.md.gotmpl`
 - [ ] `make chart-check` green
+- [ ] Run against a real cluster with Envoy Gateway (locally with `KUBECONFIG`, read-only): the annotated routes from `home-ops` appear with the correct URL, show the output of `curl localhost:3000/apps` (moved from block 7 on 2026-12-06)
 
 ## Block 9: CI for pull requests
 
@@ -335,4 +337,7 @@ Remote: `github.com/BlauerFasan/hajimari` (decision I). The human sets up the ru
 - Only show routes of certain Gateways (for example only `envoy-internal`)
 - Ingress and HTTPRoute for the same app: detect duplicate entries
 - Update the Kubernetes libraries, afterwards possibly a typed Gateway API client instead of the dynamic one
+- `handlers/apps.go` (found 2026-12-06, from reading the code, not yet proven by a test): `copy` of the cached groups is shallow, so `append` to `kubeApps[i].Apps` can write into the backing array of the cache. Two concurrent `GET /apps` would race there. First a test that fails with `go test -race`
+- `handlers/apps.go` (found 2026-12-06, not yet proven by a test): the merge of the custom apps removes entries from `customApps` while ranging over it, custom groups can be skipped or handled twice
+- `handlers/apps.go` (found 2026-12-06, not yet proven by a test): after an error from the custom apps the handler renders the error and then still the list (missing `return`)
 - `watch` instead of polling every 60 s
